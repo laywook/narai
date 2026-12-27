@@ -60,7 +60,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('deck.name')), 'Device deck');
     await tester.tap(find.byKey(const Key('deck.language')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Indonesian').last);
+    await tester.tap(find.text('🇮🇩 Indonesian').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('deck.save')));
     await tester.pumpAndSettle();

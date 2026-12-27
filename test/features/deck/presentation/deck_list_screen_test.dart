@@ -106,7 +106,7 @@ void main() {
 
     await tester.tap(find.byKey(_languageField));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Bahasa Indonesia').last);
+    await tester.tap(find.text('🇮🇩 Bahasa Indonesia').last);
     await tester.pumpAndSettle();
     expect(save().onPressed, isNotNull);
 
@@ -115,7 +115,7 @@ void main() {
 
     expect(find.text('Bahasa'), findsOneWidget);
     expect(find.textContaining('Bahasa Indonesia'), findsOneWidget);
-    expect(find.text('Bahasa Indonesia · 0 entri'), findsOneWidget);
+    expect(find.text('🇮🇩 Bahasa Indonesia · 0 entri'), findsOneWidget);
     expect(find.text('0 jatuh tempo'), findsOneWidget);
   });
 
@@ -135,7 +135,7 @@ void main() {
 
     expect(find.text('Bahasa'), findsOneWidget);
     expect(find.text('English'), findsOneWidget);
-    expect(find.textContaining('Inggris'), findsOneWidget);
+    expect(find.textContaining('🇬🇧 Inggris'), findsOneWidget);
   });
 
   testWidgets('a due Deck can be reviewed directly from the list', (
