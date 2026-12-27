@@ -57,7 +57,9 @@ class EnrichEntry {
       '- "decoys": exactly five plausible wrong meanings in the target '
       'language. Match the word\'s part of speech and word form. Keep every '
       'decoy to at most 48 characters and never use more '
-      '";"-separated meanings than the gloss. Each meaning may add '
+      '";"-separated meanings than the gloss. If the gloss has several '
+      'meanings, prefer decoys with as many, all of them wrong and '
+      'separated by ";" in the same style. Each meaning may add '
       'optional parenthetical context. A decoy may reuse the gloss\'s base '
       'word only with a different parenthetical context that makes it '
       'incorrect. Never use a synonym or another correct translation.\n'
@@ -151,7 +153,7 @@ class EnrichEntry {
       gloss: cleanGloss,
       example: example,
       translation: translation is String ? translation.trim() : '',
-      decoys: decoys,
+      decoys: mostSensesFirst(decoys),
     );
   }
 

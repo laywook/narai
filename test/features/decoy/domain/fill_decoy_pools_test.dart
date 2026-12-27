@@ -438,6 +438,35 @@ void main() {
     expect(await DriftStudyRepository(db).dueCards(now), hasLength(2));
   });
 
+  test('meaning Decoys prefer Glosses with several meanings', () async {
+    Entry noun(String kanji, String reading, String gloss) => Entry(
+      id: 0,
+      kanji: kanji,
+      reading: reading,
+      gloss: gloss,
+      glossLanguage: GlossLanguage.id,
+      partOfSpeech: const ['n'],
+    );
+    await add(noun('猫', 'ねこ', 'kucing'));
+    await add(noun('本', 'ほん', 'buku'));
+    await add(noun('山', 'やま', 'gunung'));
+    await add(noun('池', 'いけ', 'kolam; empang'));
+    await add(noun('空', 'そら', 'langit; angkasa; udara'));
+    final several = await add(noun('印', 'しるし', 'tanda; simbol'));
+    final single = await add(noun('机', 'つくえ', 'meja'));
+
+    expect((await decoys.poolFor(several.id, Face.gloss))!.decoys, [
+      'kolam; empang',
+      'kucing',
+      'buku',
+    ]);
+    expect((await decoys.poolFor(single.id, Face.gloss))!.decoys, [
+      'kucing',
+      'buku',
+      'gunung',
+    ]);
+  });
+
   test('meaning Decoys exclude an Entry spelled the same way', () async {
     Entry noun(String kanji, String reading, String gloss) => Entry(
       id: 0,

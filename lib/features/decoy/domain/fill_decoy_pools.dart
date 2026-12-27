@@ -1,6 +1,7 @@
 import '../../dictionary/domain/dictionary.dart';
 import '../../note/domain/entry.dart';
 import '../../note/domain/face.dart';
+import '../../note/domain/gloss.dart';
 import 'decoy_guard.dart';
 import 'decoy_pool.dart';
 import 'decoy_validator.dart';
@@ -299,14 +300,17 @@ class FillDecoyPools {
 
       case Face.gloss:
         final others = await decoys.entriesInDeck(deckId);
-        final candidates = ordered([
-          for (final other in others)
-            if (other.id != entry.id &&
-                other.reading != entry.reading &&
-                other.kanji != entry.kanji &&
-                _sharesPartOfSpeech(entry, other))
-              other.gloss,
-        ]);
+        // Glosses with more meanings than the answer are dropped below.
+        final candidates = ordered(
+          mostSensesFirst([
+            for (final other in others)
+              if (other.id != entry.id &&
+                  other.reading != entry.reading &&
+                  other.kanji != entry.kanji &&
+                  _sharesPartOfSpeech(entry, other))
+                other.gloss,
+          ]),
+        );
         final items = validator.valid(
           face: face,
           answer: entry.gloss,

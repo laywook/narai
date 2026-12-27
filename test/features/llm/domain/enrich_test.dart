@@ -170,6 +170,20 @@ void main() {
     expect(result.decoys, hasLength(5));
   });
 
+  test('puts suggested Decoys with several meanings first', () async {
+    final client = FakeLlmClient(
+      jsonEncode({
+        'gloss': 'mengambil; membawa',
+        'decoys': ['tidur', 'makan; minum', 'duduk', 'lari; lompat'],
+      }),
+    );
+
+    final result = await EnrichEntry(client)
+        .call(word: '取る', reading: 'とる', language: GlossLanguage.id);
+
+    expect(result.decoys, ['makan; minum', 'lari; lompat', 'tidur', 'duduk']);
+  });
+
   test('rejects a suggested Gloss over 48 characters', () async {
     for (final gloss in ['${'a' * 20}; ${'b' * 20}; ccccc', 'a' * 49]) {
       final client = FakeLlmClient(jsonEncode({'gloss': gloss}));

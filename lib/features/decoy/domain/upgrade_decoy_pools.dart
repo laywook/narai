@@ -6,6 +6,7 @@ import '../../dictionary/domain/dictionary.dart';
 import '../../llm/domain/llm.dart';
 import '../../note/domain/entry.dart';
 import '../../note/domain/face.dart';
+import '../../note/domain/gloss.dart';
 import 'decoy_pool.dart';
 import 'decoy_validator.dart';
 import 'generation_job.dart';
@@ -32,7 +33,7 @@ class UpgradeDecoyPools {
   final DecoyValidator validator;
   final int batchSize;
 
-  static const promptVersion = 'decoys-v7';
+  static const promptVersion = 'decoys-v8';
 
   static const _candidateCount = 5;
 
@@ -67,8 +68,9 @@ class UpgradeDecoyPools {
       'same ids as keys and, for each, exactly five short plausible but '
       'incorrect meanings in the target language. Keep every decoy to at '
       'most 48 characters and never use more ";"-separated meanings than '
-      'the gloss. Match the word\'s part of speech and word '
-      'form. Each meaning may add optional parenthetical context. A decoy '
+      'the gloss. If the gloss has several meanings, prefer decoys with as '
+      'many, all of them wrong and separated by ";" in the same style. '
+      'Match the word\'s part of speech and word form. Each meaning may add optional parenthetical context. A decoy '
       'may reuse the gloss\'s base word only with a different parenthetical '
       'context that makes it incorrect. Never use a correct translation, a '
       'synonym or another valid answer. If an Entry has "keep" or '
@@ -280,7 +282,8 @@ class UpgradeDecoyPools {
       var progressed = false;
       for (final target in eligible) {
         final id = target.entry.id;
-        final kept = validated[id] ?? const <String>[];
+        final valid = validated[id] ?? const <String>[];
+        final kept = face == Face.gloss ? mostSensesFirst(valid) : valid;
         if (kept.length < 3) {
           _problems[(generation, id, face)] = rejections[id] ?? const [];
           failed.add(target);

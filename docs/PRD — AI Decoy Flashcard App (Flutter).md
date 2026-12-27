@@ -132,7 +132,7 @@ Each pool stores exactly 3 decoys, so every question shows 4 options. The genera
 
 A new Indonesian deck with few notes has little for source 3 to draw on, so its first cards may have weaker decoys until the user types some or adds a key.
 
-**Precedence and status.** Sources rank manual first, then LLM, then fallback. Each pool is `pending`, `ready` or `failed`, and until it is ready its cards use the fallback sources. Each pool records the prompt version that produced it, so pools can be regenerated selectively after prompts improve; the current background decoy prompt version is `decoys-v7`. Any pool can be edited in the note editor, which makes it `manual`. When a key or consent is added later, the LLM upgrade regenerates `fallback` meaning pools and `fallback` or `dictionary` kanji pools; it never overwrites `manual` pools. Existing pools are not automatically backfilled or rewritten until that normal edit/regeneration flow.
+**Precedence and status.** Sources rank manual first, then LLM, then fallback. Each pool is `pending`, `ready` or `failed`, and until it is ready its cards use the fallback sources. Each pool records the prompt version that produced it, so pools can be regenerated selectively after prompts improve; the current background decoy prompt version is `decoys-v8`. Any pool can be edited in the note editor, which makes it `manual`. When a key or consent is added later, the LLM upgrade regenerates `fallback` meaning pools and `fallback` or `dictionary` kanji pools; it never overwrites `manual` pools. Existing pools are not automatically backfilled or rewritten until that normal edit/regeneration flow.
 
 **Bad decoy.** During review, the user can mark an option as a bad decoy. It is removed from the pool, and that pool is refilled back to 3.
 
@@ -142,7 +142,7 @@ Meanings and meaning decoys are generated directly in the deck's language. They 
 
 - Each deck has a `meaningLang` that is separate from the app's UI language. Indonesian and English come first.
 - JMdict's English gloss is used only inside the prompt, to pin down which sense of the word is meant.
-- Meanings are 1 to 3 words, with any number of `;`-separated senses within 48 characters, and optional short parenthetical context. All 4 options share the answer's form; for example, Indonesian verbs keep the same affix style (*menyerah*, *memutuskan*, *melanjutkan*). Decoys may use fewer senses than the answer, never more.
+- Meanings are 1 to 3 words, with any number of `;`-separated senses within 48 characters, and optional short parenthetical context. All 4 options share the answer's form; for example, Indonesian verbs keep the same affix style (*menyerah*, *memutuskan*, *melanjutkan*). Decoys with as many senses as the answer are preferred; they may use fewer, never more.
 - The example sentence comes with a translation into `meaningLang`.
 - Changing a deck's language regenerates only its meaning pools. Kanji and reading pools stay as they are.
 

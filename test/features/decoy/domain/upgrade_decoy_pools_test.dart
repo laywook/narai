@@ -296,7 +296,7 @@ void main() {
     for (final entry in saved) {
       final pool = (await decoys.poolFor(entry.id, Face.gloss))!;
       expect(pool.source, DecoySources.llm);
-      expect(pool.promptVersion, 'decoys-v7');
+      expect(pool.promptVersion, 'decoys-v8');
       expect(pool.status, DecoyPoolStatus.ready);
       expect(pool.decoys, ['merah', 'biru', 'hijau']);
     }
@@ -367,7 +367,7 @@ void main() {
     },
   );
 
-  test('AI meaning decoys may use fewer senses than the gloss', () async {
+  test('AI meaning decoys prefer several senses but may use fewer', () async {
     final entry = await addEntry(
       '溺れる',
       'おぼれる',
@@ -393,7 +393,15 @@ void main() {
     final pool = (await decoys.poolFor(entry.id, Face.gloss))!;
     expect(pool.status, DecoyPoolStatus.ready);
     expect(pool.source, DecoySources.llm);
-    expect(pool.decoys, ['tenggelam (karena berat)', 'anjing', 'burung; ikan']);
+    expect(pool.decoys, [
+      'burung; ikan',
+      'ikan; batu',
+      'tenggelam (karena berat)',
+    ]);
+    expect(
+      client.requests.first.system,
+      contains('prefer decoys with as many'),
+    );
   });
 
   test('the verifier only drops candidates', () async {
