@@ -1,104 +1,52 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Narai icon palette: indigo #1E2A5A, card cream #F4F2EC, hanko #D9452B.
-const naraiSeedColor = Color(0xFF1E2A5A);
+/// Bundled for Latin letters only; Japanese text falls back to its own font.
+const uiFontFamily = 'ZenKakuGothicNew';
 
-/// Named colours for correctness and Grades, contrast-checked against their
-/// paired surface or foreground in both themes (WCAG AA, at least 4.5:1).
+/// The red pen and the red sheet a learner covers answers with. Red covers an
+/// answer, marks one, or warns before deleting; ordinary buttons are never red.
 @immutable
 class NaraiColors extends ThemeExtension<NaraiColors> {
   const NaraiColors({
-    required this.correct,
-    required this.onCorrect,
-    required this.incorrect,
-    required this.onIncorrect,
-    required this.gradeAgain,
-    required this.gradeHard,
-    required this.gradeGood,
-    required this.gradeEasy,
-    required this.hanko,
-    required this.onHanko,
+    required this.pen,
+    required this.sheet,
+    required this.onSheet,
   });
 
-  final Color correct;
-  final Color onCorrect;
-  final Color incorrect;
-  final Color onIncorrect;
-  final Color gradeAgain;
-  final Color gradeHard;
-  final Color gradeGood;
-  final Color gradeEasy;
+  /// Answers and pen marks, readable as text on the page.
+  final Color pen;
 
-  /// The icon's stamp red. Never shown while answering, where red means wrong.
-  final Color hanko;
-  final Color onHanko;
+  /// The sheet that covers answers, and the 習 seal.
+  final Color sheet;
+  final Color onSheet;
 
   static const light = NaraiColors(
-    correct: Color(0xFF1B6E3A),
-    onCorrect: Color(0xFFFFFFFF),
-    incorrect: Color(0xFFB3261E),
-    onIncorrect: Color(0xFFFFFFFF),
-    gradeAgain: Color(0xFFB3261E),
-    gradeHard: Color(0xFF7A4F00),
-    gradeGood: Color(0xFF1B6E3A),
-    gradeEasy: Color(0xFF005A8C),
-    // Darker than the icon's #D9452B, which is too faint for small text.
-    hanko: Color(0xFFC23A22),
-    onHanko: Color(0xFFFFFFFF),
+    pen: Color(0xFF9A3F40),
+    sheet: Color(0xFF9A3F40),
+    onSheet: Color(0xFFFFFFFF),
   );
 
   static const dark = NaraiColors(
-    correct: Color(0xFF7FD99B),
-    onCorrect: Color(0xFF00391A),
-    incorrect: Color(0xFFFFB4AB),
-    onIncorrect: Color(0xFF690005),
-    gradeAgain: Color(0xFFFFB4AB),
-    gradeHard: Color(0xFFF2C46B),
-    gradeGood: Color(0xFF7FD99B),
-    gradeEasy: Color(0xFF8FD3FF),
-    hanko: Color(0xFFF08A72),
-    onHanko: Color(0xFF3B0A00),
+    pen: Color(0xFFDD7D79),
+    sheet: Color(0xFF9A3F40),
+    onSheet: Color(0xFFFFFFFF),
   );
 
   @override
-  NaraiColors copyWith({
-    Color? correct,
-    Color? onCorrect,
-    Color? incorrect,
-    Color? onIncorrect,
-    Color? gradeAgain,
-    Color? gradeHard,
-    Color? gradeGood,
-    Color? gradeEasy,
-    Color? hanko,
-    Color? onHanko,
-  }) => NaraiColors(
-    correct: correct ?? this.correct,
-    onCorrect: onCorrect ?? this.onCorrect,
-    incorrect: incorrect ?? this.incorrect,
-    onIncorrect: onIncorrect ?? this.onIncorrect,
-    gradeAgain: gradeAgain ?? this.gradeAgain,
-    gradeHard: gradeHard ?? this.gradeHard,
-    gradeGood: gradeGood ?? this.gradeGood,
-    gradeEasy: gradeEasy ?? this.gradeEasy,
-    hanko: hanko ?? this.hanko,
-    onHanko: onHanko ?? this.onHanko,
-  );
+  NaraiColors copyWith({Color? pen, Color? sheet, Color? onSheet}) =>
+      NaraiColors(
+        pen: pen ?? this.pen,
+        sheet: sheet ?? this.sheet,
+        onSheet: onSheet ?? this.onSheet,
+      );
 
   @override
   NaraiColors lerp(ThemeExtension<NaraiColors>? other, double t) {
     if (other is! NaraiColors) return this;
     return NaraiColors(
-      correct: Color.lerp(correct, other.correct, t)!,
-      onCorrect: Color.lerp(onCorrect, other.onCorrect, t)!,
-      incorrect: Color.lerp(incorrect, other.incorrect, t)!,
-      onIncorrect: Color.lerp(onIncorrect, other.onIncorrect, t)!,
-      gradeAgain: Color.lerp(gradeAgain, other.gradeAgain, t)!,
-      gradeHard: Color.lerp(gradeHard, other.gradeHard, t)!,
-      gradeGood: Color.lerp(gradeGood, other.gradeGood, t)!,
-      gradeEasy: Color.lerp(gradeEasy, other.gradeEasy, t)!,
-      hanko: Color.lerp(hanko, other.hanko, t)!,
-      onHanko: Color.lerp(onHanko, other.onHanko, t)!,
+      pen: Color.lerp(pen, other.pen, t)!,
+      sheet: Color.lerp(sheet, other.sheet, t)!,
+      onSheet: Color.lerp(onSheet, other.onSheet, t)!,
     );
   }
 }
@@ -108,115 +56,97 @@ extension NaraiThemeX on BuildContext {
       Theme.of(this).extension<NaraiColors>() ?? NaraiColors.light;
 }
 
-/// Material 3 light theme from the shared seed.
 ThemeData naraiLightTheme() => _theme(Brightness.light);
 
-/// Material 3 dark theme from the same seed, with off-white on dark grey so
-/// thin Mincho strokes stay readable.
 ThemeData naraiDarkTheme() => _theme(Brightness.dark);
 
-ThemeData naraiTheme({Brightness brightness = Brightness.light}) =>
-    _theme(brightness);
+/// One flat page colour: every surface container defaults to [ColorScheme.surface],
+/// so lines, not fills, separate things.
+ColorScheme _colorScheme(Brightness brightness) =>
+    brightness == Brightness.light
+    ? const ColorScheme(
+        brightness: Brightness.light,
+        primary: Color(0xFF1E2A5A),
+        onPrimary: Color(0xFFFFFFFF),
+        secondary: Color(0xFF1E2A5A),
+        onSecondary: Color(0xFFFFFFFF),
+        error: Color(0xFF9A3F40),
+        onError: Color(0xFFFFFFFF),
+        surface: Color(0xFFFFFFFF),
+        onSurface: Color(0xFF141B3C),
+        onSurfaceVariant: Color(0xFF5A5F76),
+        outline: Color(0xFF6B7089),
+        outlineVariant: Color(0xFFDDDFE6),
+        inverseSurface: Color(0xFF141B3C),
+        onInverseSurface: Color(0xFFFFFFFF),
+        inversePrimary: Color(0xFFE9E6DE),
+        surfaceTint: Colors.transparent,
+      )
+    : const ColorScheme(
+        brightness: Brightness.dark,
+        primary: Color(0xFFE9E6DE),
+        onPrimary: Color(0xFF12183A),
+        secondary: Color(0xFFE9E6DE),
+        onSecondary: Color(0xFF12183A),
+        error: Color(0xFFDD7D79),
+        onError: Color(0xFF12183A),
+        surface: Color(0xFF12183A),
+        onSurface: Color(0xFFE9E7EE),
+        onSurfaceVariant: Color(0xFFAEB3C9),
+        outline: Color(0xFF6E7494),
+        outlineVariant: Color(0xFF363C5E),
+        inverseSurface: Color(0xFFE9E7EE),
+        onInverseSurface: Color(0xFF12183A),
+        inversePrimary: Color(0xFF1E2A5A),
+        surfaceTint: Colors.transparent,
+      );
 
-ColorScheme _colorScheme(Brightness brightness) {
-  final base = ColorScheme.fromSeed(
-    seedColor: naraiSeedColor,
-    brightness: brightness,
-  );
-  if (brightness == Brightness.light) {
-    return base.copyWith(
-      // The generated primary is paler than the icon's indigo.
-      primary: naraiSeedColor,
-      surface: const Color(0xFFEFECE4),
-      onSurface: const Color(0xFF1B253B),
-      onSurfaceVariant: const Color(0xFF4A5165),
-      surfaceContainerLowest: const Color(0xFFFFFFFF),
-      surfaceContainerLow: const Color(0xFFFCFBF8),
-      // Menus and dialogs are paper like the cards, not a darker beige.
-      surfaceContainer: const Color(0xFFFCFBF8),
-      surfaceContainerHigh: const Color(0xFFFCFBF8),
-      surfaceContainerHighest: const Color(0xFFDDD9CC),
-      outline: const Color(0xFF77756E),
-      outlineVariant: const Color(0xFFC9C6BC),
-    );
-  }
+TextTheme _textTheme(TextTheme base) {
+  TextStyle? style(TextStyle? from, double size, double line, bool bold) =>
+      from?.copyWith(
+        fontSize: size,
+        height: line / size,
+        fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+        letterSpacing: 0,
+      );
   return base.copyWith(
-    surface: const Color(0xFF141A2E),
-    onSurface: const Color(0xFFECE9E2),
-    onSurfaceVariant: const Color(0xFFC5C8D6),
-    surfaceContainerLowest: const Color(0xFF0E1425),
-    surfaceContainerLow: const Color(0xFF212A45),
-    surfaceContainer: const Color(0xFF25304E),
-    surfaceContainerHigh: const Color(0xFF2A3556),
-    surfaceContainerHighest: const Color(0xFF313D60),
-    outline: const Color(0xFF8F93A3),
-    outlineVariant: const Color(0xFF3D4560),
+    displayLarge: style(base.displayLarge, 58, 67, false),
+    headlineMedium: style(base.headlineMedium, 34, 42, true),
+    headlineSmall: style(base.headlineSmall, 25, 32, true),
+    titleLarge: style(base.titleLarge, 23, 31, true),
+    titleMedium: style(base.titleMedium, 19, 26, true),
+    titleSmall: style(base.titleSmall, 17, 24, true),
+    bodyLarge: style(base.bodyLarge, 17, 25, false),
+    bodyMedium: style(base.bodyMedium, 15, 22, false),
+    bodySmall: style(base.bodySmall, 14, 20, false),
+    labelLarge: style(base.labelLarge, 17, 24, true),
+    labelMedium: style(base.labelMedium, 14, 20, false),
+    labelSmall: style(base.labelSmall, 13, 17, false),
   );
 }
 
-TextTheme _textTheme(TextTheme base) => base.copyWith(
-  displayLarge: base.displayLarge?.copyWith(
-    fontSize: 58,
-    fontWeight: FontWeight.w500,
-    height: 1.15,
-    letterSpacing: -0.5,
-  ),
-  headlineSmall: base.headlineSmall?.copyWith(
-    fontSize: 24,
-    fontWeight: FontWeight.w600,
-    height: 1.25,
-  ),
-  titleLarge: base.titleLarge?.copyWith(
-    fontSize: 22,
-    fontWeight: FontWeight.w600,
-    height: 1.25,
-  ),
-  titleMedium: base.titleMedium?.copyWith(
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
-    height: 1.35,
-  ),
-  titleSmall: base.titleSmall?.copyWith(
-    fontSize: 14,
-    fontWeight: FontWeight.w600,
-    height: 1.35,
-  ),
-  bodyLarge: base.bodyLarge?.copyWith(fontSize: 16, height: 1.5),
-  bodyMedium: base.bodyMedium?.copyWith(fontSize: 14, height: 1.45),
-  bodySmall: base.bodySmall?.copyWith(fontSize: 12, height: 1.4),
-  labelLarge: base.labelLarge?.copyWith(
-    fontSize: 14,
-    fontWeight: FontWeight.w600,
-    letterSpacing: 0.1,
-  ),
-  labelMedium: base.labelMedium?.copyWith(
-    fontSize: 12,
-    fontWeight: FontWeight.w600,
-  ),
-);
-
 ThemeData _theme(Brightness brightness) {
   final scheme = _colorScheme(brightness);
-  final base = ThemeData(useMaterial3: true, colorScheme: scheme);
+  final disabled = brightness == Brightness.light
+      ? const Color(0xFF6B7089)
+      : const Color(0xFF7F86A3);
+  final base = ThemeData(
+    colorScheme: scheme,
+    disabledColor: disabled,
+    fontFamily: uiFontFamily,
+  );
   final textTheme = _textTheme(base.textTheme);
-  final inputBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(12),
-    borderSide: BorderSide(color: scheme.outlineVariant),
+  const square = RoundedRectangleBorder();
+  // Menus and dialogs share the page's colour, so a line sets them apart.
+  final outlined = RoundedRectangleBorder(
+    side: BorderSide(color: scheme.outline),
   );
-  final focusedBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(12),
-    borderSide: BorderSide(color: scheme.primary, width: 1.5),
-  );
-  final errorBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(12),
-    borderSide: BorderSide(color: scheme.error),
-  );
-  final buttonShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(12),
-  );
+  UnderlineInputBorder underline(Color color, [double width = 1]) =>
+      UnderlineInputBorder(
+        borderSide: BorderSide(color: color, width: width),
+      );
 
   return base.copyWith(
-    scaffoldBackgroundColor: scheme.surface,
     textTheme: textTheme,
     extensions: [
       brightness == Brightness.dark ? NaraiColors.dark : NaraiColors.light,
@@ -226,92 +156,88 @@ ThemeData _theme(Brightness brightness) {
       foregroundColor: scheme.onSurface,
       elevation: 0,
       scrolledUnderElevation: 0,
-      surfaceTintColor: Colors.transparent,
-      titleTextStyle: textTheme.titleLarge?.copyWith(
-        fontSize: 20,
-        color: scheme.onSurface,
-      ),
-      iconTheme: IconThemeData(color: scheme.onSurfaceVariant),
+      titleTextStyle: textTheme.titleMedium?.copyWith(color: scheme.onSurface),
+      iconTheme: IconThemeData(color: scheme.onSurface),
     ),
     cardTheme: CardThemeData(
       elevation: 0,
       margin: EdgeInsets.zero,
-      color: scheme.surfaceContainerLow,
-      surfaceTintColor: Colors.transparent,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6)),
-      ),
+      shape: Border(top: BorderSide(color: scheme.outlineVariant)),
     ),
     inputDecorationTheme: InputDecorationThemeData(
-      filled: true,
-      fillColor: scheme.surfaceContainerLowest,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      border: inputBorder,
-      enabledBorder: inputBorder,
-      focusedBorder: focusedBorder,
-      errorBorder: errorBorder,
-      focusedErrorBorder: errorBorder.copyWith(
-        borderSide: BorderSide(color: scheme.error, width: 1.5),
-      ),
-      disabledBorder: inputBorder.copyWith(
-        borderSide: BorderSide(
-          color: scheme.outlineVariant.withValues(alpha: 0.5),
-        ),
-      ),
+      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+      border: underline(scheme.outline),
+      enabledBorder: underline(scheme.outline),
+      focusedBorder: underline(scheme.onSurface, 2),
+      errorBorder: underline(scheme.error),
+      focusedErrorBorder: underline(scheme.error, 2),
+      disabledBorder: underline(scheme.outlineVariant),
       labelStyle: textTheme.bodyMedium?.copyWith(
         color: scheme.onSurfaceVariant,
       ),
-      floatingLabelStyle: textTheme.bodyMedium?.copyWith(color: scheme.primary),
+      floatingLabelStyle: textTheme.bodyMedium?.copyWith(
+        color: scheme.onSurfaceVariant,
+      ),
       helperStyle: textTheme.bodySmall?.copyWith(
         color: scheme.onSurfaceVariant,
       ),
-      hintStyle: textTheme.bodyMedium?.copyWith(
-        color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-      ),
+      hintStyle: textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(64, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        shape: buttonShape,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        disabledBackgroundColor: Colors.transparent,
+        disabledForegroundColor: disabled,
+        shape: square,
         textStyle: textTheme.labelLarge,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(64, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        shape: buttonShape,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        foregroundColor: scheme.onSurface,
+        disabledForegroundColor: disabled,
+        shape: square,
+        side: BorderSide(color: scheme.outline),
         textStyle: textTheme.labelLarge,
-        side: BorderSide(color: scheme.outlineVariant),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        minimumSize: const Size(48, 40),
+        minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        foregroundColor: scheme.onSurface,
+        disabledForegroundColor: disabled,
+        shape: square,
         textStyle: textTheme.labelLarge,
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: scheme.primary,
       foregroundColor: scheme.onPrimary,
-      elevation: 1,
-      focusElevation: 2,
-      hoverElevation: 2,
-      highlightElevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 0,
+      focusElevation: 0,
+      hoverElevation: 0,
+      highlightElevation: 0,
+      shape: square,
       extendedTextStyle: textTheme.labelLarge,
     ),
+    popupMenuTheme: PopupMenuThemeData(
+      elevation: 0,
+      shape: outlined,
+      labelTextStyle: WidgetStatePropertyAll(
+        textTheme.bodyLarge?.copyWith(color: scheme.onSurface),
+      ),
+    ),
     dialogTheme: DialogThemeData(
-      backgroundColor: scheme.surfaceContainerHigh,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      titleTextStyle: textTheme.titleLarge?.copyWith(color: scheme.onSurface),
-      contentTextStyle: textTheme.bodyMedium?.copyWith(color: scheme.onSurface),
+      elevation: 0,
+      shape: outlined,
+      titleTextStyle: textTheme.headlineSmall?.copyWith(
+        color: scheme.onSurface,
+      ),
+      contentTextStyle: textTheme.bodyLarge?.copyWith(color: scheme.onSurface),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
@@ -319,7 +245,7 @@ ThemeData _theme(Brightness brightness) {
       contentTextStyle: textTheme.bodyMedium?.copyWith(
         color: scheme.onInverseSurface,
       ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: square,
     ),
     dividerTheme: DividerThemeData(
       color: scheme.outlineVariant,
@@ -327,12 +253,16 @@ ThemeData _theme(Brightness brightness) {
       space: 24,
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
-      color: scheme.primary,
-      linearTrackColor: scheme.surfaceContainerHighest,
+      color: scheme.onSurface,
+      linearTrackColor: scheme.outlineVariant,
     ),
     listTileTheme: ListTileThemeData(
       iconColor: scheme.onSurfaceVariant,
       textColor: scheme.onSurface,
+      titleTextStyle: textTheme.bodyLarge,
+      subtitleTextStyle: textTheme.bodyMedium?.copyWith(
+        color: scheme.onSurfaceVariant,
+      ),
     ),
   );
 }

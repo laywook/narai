@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import '../../features/settings/domain/settings.dart';
 
 const minchoFontFamily = 'ZenOldMincho';
-const textbookFontFamily = 'UDDigiKyokasho';
+const textbookFontFamily = 'KleeOne';
 const questionFontFileName = 'zen-old-mincho.ttf';
 
 /// Loads the downloaded Zen Old Mincho font into Flutter's font registry once
@@ -51,9 +51,6 @@ class QuestionFontController extends ChangeNotifier {
   String? familyFor(QuestionFont setting) => switch (setting) {
     QuestionFont.mincho => _minchoLoaded ? minchoFontFamily : null,
     QuestionFont.gothic => null,
-    // shortcut: no OFL textbook font is downloaded yet; uses an installed
-    // textbook font if the device has one, else the system fallback. Upgrade
-    // when a redistributable textbook font is added to the manifest.
     QuestionFont.textbook => textbookFontFamily,
   };
 }

@@ -854,7 +854,7 @@ abstract class AppLocalizations {
   /// No description provided for @attributionFont.
   ///
   /// In id, this message translates to:
-  /// **'Zen Old Mincho © 2021 The Zen Old Mincho Project Authors, SIL Open Font License 1.1.'**
+  /// **'Zen Old Mincho © 2021, Zen Kaku Gothic New © 2022, Klee One © 2020, dan BIZ UDMincho © 2022 oleh The Zen Old Mincho, Zen Kaku Gothic, Klee, dan BIZ UDMincho Project Authors, SIL Open Font License 1.1.'**
   String get attributionFont;
 
   /// No description provided for @attributionChanges.
@@ -1492,6 +1492,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ini menggantikan semua dek, entri, kartu, ulasan, dan pengaturan saat ini. Kunci API tidak ada di cadangan dan harus dimasukkan lagi.'**
   String get backupImportConfirmBody;
+
+  /// No description provided for @decreaseNumber.
+  ///
+  /// In id, this message translates to:
+  /// **'Kurangi: {label}'**
+  String decreaseNumber(String label);
+
+  /// No description provided for @increaseNumber.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah: {label}'**
+  String increaseNumber(String label);
 }
 
 class _AppLocalizationsDelegate

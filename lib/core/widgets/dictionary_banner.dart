@@ -58,15 +58,16 @@ class DictionaryDownloadBanner extends StatelessWidget {
           key: const Key('dictionary.downloading'),
           padding: const EdgeInsets.fromLTRB(16, 8, 8, 12),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
+              // Large text moves the button below instead of squeezing.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Expanded(
-                    child: Text(
-                      '${l10n.dictionaryDownloading} · '
-                      '${_megabytes(received)} / ${_megabytes(total)} MB',
-                    ),
+                  Text(
+                    '${l10n.dictionaryDownloading} · '
+                    '${_megabytes(received)} / ${_megabytes(total)} MB',
                   ),
                   TextButton(
                     key: const Key('dictionary.cancel'),

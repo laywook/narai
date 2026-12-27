@@ -118,7 +118,7 @@ flutter test
 
 AI features are opt-in per provider: adding a key shows a data-sharing notice,
 and the choice is revocable from the provider menu. The About screen carries
-the JMdict, JLPT and Zen Old Mincho credits. Release crash reporting uses Sentry
+the JMdict, JLPT and font credits. Release crash reporting uses Sentry
 and stays off unless a DSN is supplied:
 
 ```sh
@@ -185,9 +185,10 @@ Report security problems privately, as described in
 ## Licences
 
 The app code is under the [MIT License](LICENSE). That licence does not cover
-the data and font the app downloads: the Dictionary Packs are CC BY-SA 4.0, and
-the [Zen Old Mincho](https://github.com/googlefonts/zen-oldmincho) font is under
-the [SIL Open Font License 1.1](https://openfontlicense.org).
+the data and fonts: the Dictionary Packs are CC BY-SA 4.0, and the downloaded
+[Zen Old Mincho](https://github.com/googlefonts/zen-oldmincho) and the
+[bundled fonts](assets/fonts/README.md) are under the
+[SIL Open Font License 1.1](https://openfontlicense.org).
 
 ### Dictionary data
 

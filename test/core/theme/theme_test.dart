@@ -11,7 +11,7 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  test('light and dark themes both ship as Material 3 from one seed', () {
+  test('light and dark themes both ship as Material 3', () {
     final light = naraiLightTheme();
     final dark = naraiDarkTheme();
 
@@ -20,11 +20,9 @@ void main() {
     expect(light.brightness, Brightness.light);
     expect(dark.brightness, Brightness.dark);
     expect(light.colorScheme.primary, isNot(dark.colorScheme.primary));
-    expect(naraiTheme().brightness, Brightness.light);
-    expect(naraiTheme(brightness: Brightness.dark).brightness, Brightness.dark);
   });
 
-  test('dark Mincho uses off-white on dark grey, not white on black', () {
+  test('dark Mincho uses off-white on dark blue, not white on black', () {
     final dark = naraiDarkTheme();
     expect(dark.colorScheme.surface, isNot(Colors.black));
     expect(dark.colorScheme.onSurface.computeLuminance(), greaterThan(0.7));
@@ -34,74 +32,46 @@ void main() {
     );
   });
 
-  test('semantic colours meet WCAG AA in both themes', () {
-    for (final theme in [naraiLightTheme(), naraiDarkTheme()]) {
-      final colors = theme.extension<NaraiColors>()!;
-      final surface = theme.colorScheme.surface;
-      expect(
-        _contrast(colors.onCorrect, colors.correct),
-        greaterThanOrEqualTo(4.5),
-      );
-      expect(
-        _contrast(colors.onIncorrect, colors.incorrect),
-        greaterThanOrEqualTo(4.5),
-      );
-      expect(
-        _contrast(colors.onHanko, colors.hanko),
-        greaterThanOrEqualTo(4.5),
-      );
-      for (final background in [
-        surface,
-        theme.colorScheme.surfaceContainerLow,
-      ]) {
-        expect(_contrast(colors.hanko, background), greaterThanOrEqualTo(4.5));
-        expect(
-          _contrast(theme.colorScheme.primary, background),
-          greaterThanOrEqualTo(4.5),
-        );
-      }
-      expect(
-        _contrast(theme.colorScheme.onPrimary, theme.colorScheme.primary),
-        greaterThanOrEqualTo(4.5),
-      );
-      expect(_contrast(colors.gradeAgain, surface), greaterThanOrEqualTo(4.5));
-      expect(_contrast(colors.gradeHard, surface), greaterThanOrEqualTo(4.5));
-      expect(_contrast(colors.gradeGood, surface), greaterThanOrEqualTo(4.5));
-      expect(_contrast(colors.gradeEasy, surface), greaterThanOrEqualTo(4.5));
-    }
-  });
-
-  test('surface containers and feedback tints keep readable contrast', () {
-    for (final theme in [naraiLightTheme(), naraiDarkTheme()]) {
+  for (final (name, theme) in [
+    ('light', naraiLightTheme()),
+    ('dark', naraiDarkTheme()),
+  ]) {
+    test('$name text meets WCAG AA on every colour it sits on', () {
       final scheme = theme.colorScheme;
       final colors = theme.extension<NaraiColors>()!;
-      final surfaces = [
-        scheme.surface,
-        scheme.surfaceContainerLowest,
-        scheme.surfaceContainerLow,
-        scheme.surfaceContainerHigh,
-      ];
-      for (final surface in surfaces) {
-        expect(_contrast(scheme.onSurface, surface), greaterThanOrEqualTo(4.5));
+      for (final (text, background) in [
+        (scheme.onSurface, scheme.surface),
+        (scheme.onSurfaceVariant, scheme.surface),
+        (theme.disabledColor, scheme.surface),
+        (scheme.primary, scheme.surface),
+        (colors.pen, scheme.surface),
+        (scheme.error, scheme.surface),
+        (scheme.onPrimary, scheme.primary),
+        (scheme.onSecondary, scheme.secondary),
+        (scheme.onError, scheme.error),
+        (scheme.onInverseSurface, scheme.inverseSurface),
+        (colors.onSheet, colors.sheet),
+      ]) {
+        expect(_contrast(text, background), greaterThanOrEqualTo(4.5));
       }
+    });
+
+    test('$name surfaces are one flat colour, separated by lines', () {
+      final scheme = theme.colorScheme;
       expect(
-        _contrast(scheme.onSurfaceVariant, scheme.surface),
-        greaterThanOrEqualTo(4.5),
+        {
+          theme.scaffoldBackgroundColor,
+          scheme.surfaceContainerLowest,
+          scheme.surfaceContainerLow,
+          scheme.surfaceContainer,
+          scheme.surfaceContainerHigh,
+          scheme.surfaceContainerHighest,
+        },
+        {scheme.surface},
       );
-      expect(
-        _contrast(scheme.onSurfaceVariant, scheme.surfaceContainerLow),
-        greaterThanOrEqualTo(4.5),
-      );
-      for (final feedback in [colors.correct, colors.incorrect]) {
-        final tint = Color.alphaBlend(
-          feedback.withValues(alpha: 0.12),
-          scheme.surface,
-        );
-        expect(_contrast(feedback, tint), greaterThanOrEqualTo(4.5));
-      }
       expect(theme.cardTheme.elevation, 0);
-      expect(theme.inputDecorationTheme.filled, isTrue);
-      expect(theme.inputDecorationTheme.border, isA<OutlineInputBorder>());
-    }
-  });
+      expect(theme.inputDecorationTheme.filled, isFalse);
+      expect(theme.inputDecorationTheme.border, isA<UnderlineInputBorder>());
+    });
+  }
 }

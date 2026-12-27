@@ -434,7 +434,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attributionFont =>
-      'Zen Old Mincho © 2021 The Zen Old Mincho Project Authors, SIL Open Font License 1.1.';
+      'Zen Old Mincho © 2021, Zen Kaku Gothic New © 2022, Klee One © 2020 and BIZ UDMincho © 2022 by The Zen Old Mincho, Zen Kaku Gothic, Klee and BIZ UDMincho Project Authors, SIL Open Font License 1.1.';
 
   @override
   String get attributionChanges =>
@@ -797,4 +797,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupImportConfirmBody =>
       'This replaces all current decks, entries, cards, reviews and settings. API keys are not in the backup and must be entered again.';
+
+  @override
+  String decreaseNumber(String label) {
+    return 'Decrease: $label';
+  }
+
+  @override
+  String increaseNumber(String label) {
+    return 'Increase: $label';
+  }
 }

@@ -175,7 +175,7 @@
   "attributionTitle": "About",
   "attributionJmdict": "JMdict © Electronic Dictionary Research and Development Group (EDRDG), CC BY-SA 4.0.",
   "attributionJlpt": "JLPT vocabulary lists © Jonathan Waller (tanos.co.uk), CC BY.",
-  "attributionFont": "Zen Old Mincho © 2021 The Zen Old Mincho Project Authors, SIL Open Font License 1.1.",
+  "attributionFont": "Zen Old Mincho © 2021, Zen Kaku Gothic New © 2022, Klee One © 2020 and BIZ UDMincho © 2022 by The Zen Old Mincho, Zen Kaku Gothic, Klee and BIZ UDMincho Project Authors, SIL Open Font License 1.1.",
   "attributionChanges": "The dictionary is reduced to words, readings, parts of speech, and short definitions. The JLPT dictionary keeps only N5–N1 words. Changes follow the CC BY-SA 4.0 licence.",
   "jlptLevel": "JLPT N{level}",
   "posNoun": "noun",
@@ -420,5 +420,21 @@
     }
   },
   "backupImportConfirmTitle": "Restore backup?",
-  "backupImportConfirmBody": "This replaces all current decks, entries, cards, reviews and settings. API keys are not in the backup and must be entered again."
+  "backupImportConfirmBody": "This replaces all current decks, entries, cards, reviews and settings. API keys are not in the backup and must be entered again.",
+  "decreaseNumber": "Decrease: {label}",
+  "@decreaseNumber": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "increaseNumber": "Increase: {label}",
+  "@increaseNumber": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  }
 }

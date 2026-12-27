@@ -48,6 +48,7 @@ void main() {
       100,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.pumpAndSettle();
     await tester.tap(confirm);
     await tester.pumpAndSettle();
   }
@@ -115,6 +116,7 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.pumpAndSettle();
     expect(
       find.descendant(of: row, matching: find.text('JLPT N5–N1')),
       findsOneWidget,
