@@ -988,6 +988,9 @@ typedef _QuestionSpacing = ({
   double below,
 });
 
+/// A one-line option: its largest text line plus padding, or the minimum height.
+double _optionHeight(TextScaler scaler) => max(56, scaler.scale(32) + 24);
+
 /// The tight spacing takes no more height than a question without a card, so
 /// short screens and large text do not scroll more because of it.
 _QuestionSpacing _questionSpacing(
@@ -996,13 +999,12 @@ _QuestionSpacing _questionSpacing(
   double footerHeight,
 ) {
   final scaler = MediaQuery.textScalerOf(context);
-  final option = max(56, scaler.scale(22) + 24);
   final used =
       14 + // progress bar and its gap
       scaler.scale(20) +
       scaler.scale(67) + // the largest prompt line
       scaler.scale(24) +
-      4 * (option + 12) +
+      4 * (_optionHeight(scaler) + 12) +
       footerHeight;
   // The roomy spacing itself, plus one option that wraps.
   final stacked =
@@ -1050,7 +1052,7 @@ double _glossFontSize(
       spacing.above +
       card.vertical +
       spacing.gap +
-      4 * (56 + spacing.optionGap) +
+      4 * (_optionHeight(scaler) + spacing.optionGap) +
       spacing.below;
   final textHeight = scaler.scale(20) + scaler.scale(24);
   final maxHeight =
@@ -1156,6 +1158,8 @@ class _OptionButton extends StatelessWidget {
           ),
           padding: EdgeInsets.zero,
           textStyle: theme.textTheme.titleMedium?.copyWith(
+            fontSize: japanese ? 26 : 18,
+            height: japanese ? 1.2 : null,
             fontFamily: questionFamily,
             locale: japanese ? const Locale('ja') : null,
           ),
