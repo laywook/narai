@@ -221,7 +221,6 @@ void main() {
     expect(find.byType(HankoStamp), findsOneWidget);
     final card = (await db.select(db.cards).get()).single;
     expect(card.due.isAfter(DateTime.now()), isFalse);
-    expect(card.revisitPending, isTrue);
 
     await tester.tap(find.byKey(const Key('review.done')));
     await tester.pumpAndSettle();
@@ -237,7 +236,6 @@ void main() {
     await tester.pumpAndSettle();
 
     final revisited = (await db.select(db.cards).get()).single;
-    expect(revisited.revisitPending, isFalse);
     expect(
       revisited.due.difference(DateTime.now()).inHours,
       inInclusiveRange(23, 25),

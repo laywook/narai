@@ -51,33 +51,18 @@ class SubmitAnswer {
       card: sessionCard.card,
       dayBoundaryHour: dayBoundaryHour,
     );
-    // A wrong Card stays due today until its later-Round revisit happens, even
-    // across sessions. That revisit sets the next-day due date and clears the
-    // pending flag; its retries still update FSRS memory state.
-    final (due, revisitPending) = switch (sessionCard.retry) {
-      SessionRetry.laterRound => (now.add(const Duration(days: 1)), false),
-      SessionRetry.sameRound => (
-        sessionCard.card.due ?? now,
-        sessionCard.card.revisitPending,
-      ),
-      SessionRetry.none when !correct => (sessionCard.card.due ?? now, true),
-      SessionRetry.none => (scheduled.due, false),
-    };
-    final schedule = due == scheduled.due
-        ? scheduled
-        : ScheduledCard(
-            due: due,
+    // A repeat updates FSRS memory state but leaves the Card due today, so a
+    // later Round or session asks for it once more.
+    final schedule = sessionCard.repeat
+        ? ScheduledCard(
+            due: now,
             stability: scheduled.stability,
             difficulty: scheduled.difficulty,
             state: scheduled.state,
-          );
+          )
+        : scheduled;
 
-    await reviews.record(
-      review,
-      schedule,
-      leechThreshold: leechThreshold,
-      revisitPending: revisitPending,
-    );
+    await reviews.record(review, schedule, leechThreshold: leechThreshold);
     return review;
   }
 }

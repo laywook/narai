@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import '../../note/domain/card.dart';
 import '../../settings/domain/settings.dart';
 import 'build_session.dart';
 import 'grade.dart';
@@ -33,7 +32,7 @@ class RoundRecap {
   final int roundNo;
   final List<SessionAnswer> answers;
 
-  /// Cards still waiting after this Round: due Cards plus requeues, within the
+  /// Cards still waiting after this Round: due Cards, wrong ones included, within the
   /// daily limits.
   final int remaining;
 
@@ -60,8 +59,9 @@ class SessionTotals {
   final int averageMs;
 }
 
-/// A sitting of Rounds over due Cards. It owns the in-session requeue: a wrong
-/// Card comes back at the end of its Round, then once more in a later Round.
+/// A sitting of Rounds over due Cards. It owns the in-session repeat: a wrong
+/// Card comes back at the end of its Round. It also stays due today, so a later
+/// Round presents it like any other Card.
 class ReviewSession {
   ReviewSession({
     required this.deckId,
@@ -91,15 +91,14 @@ class ReviewSession {
   final List<SessionAnswer> _roundAnswers = [];
   final List<SessionAnswer> _allAnswers = [];
   final List<SessionCard> _retry = [];
-  final List<SessionCard> _later = [];
   final Set<int> _answeredCardIds = {};
+  final Set<int> _roundCardIds = {};
 
-  /// The Cards of this session, fixed at the start. Cards that unlock or get
-  /// their Decoys meanwhile wait for the next session.
+  /// The Cards this session still has to finish, fixed at the start. Cards that
+  /// unlock or get their Decoys meanwhile wait for the next session.
   Set<int> _sessionCardIds = const {};
   DateTime? _dayStart;
   int _reviewsToday = 0;
-  int _normalInRound = 0;
   int _dueTotal = 0;
   SessionCard? _current;
   Review? _lastReview;
@@ -206,31 +205,16 @@ class ReviewSession {
       final answer = SessionAnswer(card: card, review: review);
       _roundAnswers.add(answer);
       _allAnswers.add(answer);
-      if (_requeues(card.card, review)) {
-        if (review.correct && card.retry == SessionRetry.none) {
-          _later.add(
-            card.reshuffled(retry: SessionRetry.none, random: _random),
-          );
-        } else {
-          _retry.add(
-            card.reshuffled(retry: SessionRetry.sameRound, random: _random),
-          );
-          if (!review.correct && card.retry == SessionRetry.none) {
-            _later.add(
-              card.reshuffled(retry: SessionRetry.laterRound, random: _random),
-            );
-          }
-        }
+      if (review.grade != Grade.again) {
+        if (!card.repeat) _sessionCardIds.remove(card.card.id);
+      } else if ((!review.correct || card.repeat) &&
+          card.card.lapses + 1 < settings.leechThreshold) {
+        _retry.add(card);
       }
       return review;
     } finally {
       _busy = false;
     }
-  }
-
-  bool _requeues(Card card, Review review) {
-    final lapses = card.lapses + (review.grade == Grade.again ? 1 : 0);
-    return review.grade == Grade.again && lapses < settings.leechThreshold;
   }
 
   /// Leaves the answered Card for the next due Card or this Round's retry; when
@@ -262,9 +246,8 @@ class ReviewSession {
       _roundAnswers.clear();
       _recap = null;
       _phase = ReviewPhase.card;
-      _normalInRound = 0;
-      _retry.addAll(_later);
-      _later.clear();
+      _roundCardIds.clear();
+      _retry.clear();
       await _advance(now);
     } finally {
       _busy = false;
@@ -310,7 +293,7 @@ class ReviewSession {
       card: card.card,
       entry: card.entry,
       decoySet: decoySet,
-      retry: card.retry,
+      repeat: card.repeat,
       random: _random,
     );
   }
@@ -328,23 +311,17 @@ class ReviewSession {
 
   Future<SessionCard?> _nextPresentable(DateTime now) async {
     if (_reviewsToday >= settings.dailyReviews) return null;
-    if (_normalInRound < settings.roundSize) {
+    if (_roundCardIds.length < settings.roundSize) {
       final card = await build(
         now,
         deckId: deckId,
         settings: settings,
-        skip: _answeredCardIds,
+        skip: _roundCardIds,
         only: _sessionCardIds,
       );
       if (card != null) {
         _answeredCardIds.add(card.card.id);
-        if (card.card.revisitPending) {
-          return card.reshuffled(
-            retry: SessionRetry.laterRound,
-            random: _random,
-          );
-        }
-        _normalInRound++;
+        _roundCardIds.add(card.card.id);
         return card;
       }
     }
@@ -360,12 +337,11 @@ class ReviewSession {
       if (fresh == null || fresh.suspended) continue;
       final decoySet = await study.decoySetFor(fresh.entryId, fresh.answerFace);
       if (decoySet == null) continue;
-      _answeredCardIds.add(fresh.id);
       return SessionCard(
         card: fresh,
         entry: queued.entry,
         decoySet: decoySet,
-        retry: queued.retry,
+        repeat: true,
         random: _random,
       );
     }
@@ -401,19 +377,13 @@ class ReviewSession {
   Future<int> _remaining() async {
     final reviewsLeft = settings.dailyReviews - _reviewsToday;
     if (reviewsLeft <= 0) return 0;
-    final unseen = await build.available(
+    final available = await build.available(
       _clock(),
       deckId: deckId,
       settings: settings,
-      skip: _answeredCardIds,
       only: _sessionCardIds,
     );
-    var remaining = unseen.length;
-    for (final queued in [..._retry, ..._later]) {
-      final card = await study.cardById(queued.card.id);
-      if (card != null && !card.suspended) remaining++;
-    }
-    return min(remaining, reviewsLeft);
+    return min(available.length, reviewsLeft);
   }
 }
 

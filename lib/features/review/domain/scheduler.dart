@@ -30,16 +30,16 @@ abstract interface class Scheduler {
   });
 }
 
-/// FSRS with its default weights. A one-minute relearning step keeps a lapsed
-/// Card inside the current session; a first wrong answer is kept short here for
-/// the same reason, while every correct answer graduates through FSRS.
+/// FSRS with its default weights and no learning steps, so every correct answer
+/// is due at least a day later. "Again" is kept to one minute here, which leaves
+/// the Card due today.
 class FsrsScheduler implements Scheduler {
   FsrsScheduler({fsrs.Scheduler? engine})
     : _engine =
           engine ??
           fsrs.Scheduler(
             learningSteps: const [],
-            relearningSteps: const [Duration(minutes: 1)],
+            relearningSteps: const [],
             enableFuzzing: false,
           );
 
@@ -79,17 +79,18 @@ class FsrsScheduler implements Scheduler {
       reviewDateTime: now.toUtc(),
     );
 
-    final shortAgain =
-        grade == Grade.again &&
-        (state == CardState.fresh || state == CardState.learning);
+    final again = grade == Grade.again;
+    final learning = state == CardState.fresh || state == CardState.learning;
 
     return ScheduledCard(
-      due: shortAgain
+      due: again
           ? now.add(const Duration(minutes: 1))
           : _sameZone(result.card.due, now),
       stability: result.card.stability!,
       difficulty: result.card.difficulty!,
-      state: shortAgain ? CardState.learning : _cardState(result.card.state),
+      state: again
+          ? (learning ? CardState.learning : CardState.relearning)
+          : _cardState(result.card.state),
     );
   }
 

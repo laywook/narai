@@ -62,7 +62,6 @@ void main() {
       lapses: source.lapses,
       buriedUntil: source.buriedUntil,
       suspended: source.suspended,
-      revisitPending: source.revisitPending,
     );
   }
 
@@ -156,21 +155,17 @@ void main() {
         review(Grade.again, correct: false),
         schedule(),
         leechThreshold: 2,
-        revisitPending: true,
       );
       final first = await storedCard();
       expect(first.suspended, isFalse);
-      expect(first.revisitPending, isTrue);
 
       await reviews.record(
         review(Grade.again, correct: false),
         schedule(),
         leechThreshold: 2,
-        revisitPending: true,
       );
       final second = await storedCard();
       expect(second.suspended, isTrue);
-      expect(second.revisitPending, isFalse);
 
       await reviews.unsuspendForEntry(cardRow.entryId);
       final edited = await storedCard();
@@ -194,15 +189,6 @@ void main() {
     await reviews.unsuspendForEntry(cardRow.entryId);
 
     expect((await storedCard()).lapses, 1);
-  });
-
-  test('revisit pending is persisted', () async {
-    await reviews.record(
-      review(Grade.again, correct: false),
-      schedule(),
-      revisitPending: true,
-    );
-    expect((await storedCard()).revisitPending, isTrue);
   });
 
   test('a Review Log carries its Session and Round', () async {

@@ -43,10 +43,7 @@ void main() {
   final now = DateTime.utc(2026, 12, 7, 10);
   final today = now.subtract(const Duration(hours: 1));
 
-  SessionCard reviewCard({
-    SessionRetry retry = SessionRetry.none,
-    bool revisitPending = false,
-  }) => SessionCard(
+  SessionCard reviewCard({bool repeat = false}) => SessionCard(
     card: Card(
       id: card.id,
       entryId: card.entryId,
@@ -56,11 +53,10 @@ void main() {
       state: CardState.review,
       stability: 4,
       difficulty: 5,
-      revisitPending: revisitPending,
     ),
     entry: entry,
     decoySet: decoySet,
-    retry: retry,
+    repeat: repeat,
     random: Random(1),
   );
 
@@ -102,7 +98,7 @@ void main() {
     },
   );
 
-  test('a wrong choice is recorded as again and stays due today', () async {
+  test('a wrong choice is recorded as again', () async {
     final review = await submitAnswer(
       sessionCard: reviewCard(),
       chosen: 'anjing',
@@ -112,47 +108,21 @@ void main() {
 
     expect(review.correct, isFalse);
     expect(review.grade, Grade.again);
-    expect(reviews.recordedSchedule!.due, today);
-    expectFsrsStatePreserved();
-    expect(reviews.recordedRevisitPending, isTrue);
+    expect(reviews.recordedSchedule, same(scheduler.next));
   });
 
-  test('a correct same-Round retry stays due today with FSRS state', () async {
+  test('a correct repeat stays due today with FSRS state', () async {
     final review = await submitAnswer(
-      sessionCard: reviewCard(
-        retry: SessionRetry.sameRound,
-        revisitPending: true,
-      ),
+      sessionCard: reviewCard(repeat: true),
       chosen: 'kucing',
       responseMs: 1200,
       now: now,
     );
 
     expect(review.grade, Grade.easy);
-    expect(reviews.recordedSchedule!.due, today);
+    expect(reviews.recordedSchedule!.due, now);
     expectFsrsStatePreserved();
-    expect(reviews.recordedRevisitPending, isTrue);
   });
-
-  test(
-    'a correct later-Round retry is due the next day with FSRS state',
-    () async {
-      final review = await submitAnswer(
-        sessionCard: reviewCard(
-          retry: SessionRetry.laterRound,
-          revisitPending: true,
-        ),
-        chosen: 'kucing',
-        responseMs: 1200,
-        now: now,
-      );
-
-      expect(review.grade, Grade.easy);
-      expect(reviews.recordedSchedule!.due, now.add(const Duration(days: 1)));
-      expectFsrsStatePreserved();
-      expect(reviews.recordedRevisitPending, isFalse);
-    },
-  );
 
   test('a guessed correct choice is recorded as again', () async {
     final review = await submitAnswer(
@@ -167,7 +137,6 @@ void main() {
     expect(review.guessed, isTrue);
     expect(review.grade, Grade.again);
     expect(reviews.recordedSchedule, same(scheduler.next));
-    expect(reviews.recordedRevisitPending, isFalse);
   });
 
   test('a capped answer is stored at 60 s and graded hard', () async {
@@ -220,7 +189,6 @@ class FakeScheduler implements Scheduler {
 class FakeReviewRepository implements ReviewRepository {
   Review? recorded;
   ScheduledCard? recordedSchedule;
-  bool? recordedRevisitPending;
   GradingHistory history = const GradingHistory([]);
 
   @override
@@ -228,11 +196,9 @@ class FakeReviewRepository implements ReviewRepository {
     Review review,
     ScheduledCard schedule, {
     int leechThreshold = 8,
-    bool revisitPending = false,
   }) async {
     recorded = review;
     recordedSchedule = schedule;
-    recordedRevisitPending = revisitPending;
   }
 
   @override

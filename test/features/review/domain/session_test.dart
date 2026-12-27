@@ -67,7 +67,7 @@ void main() {
 
       expect(session.phase, ReviewPhase.card);
       expect(session.current?.card.id, 1);
-      expect(session.current?.retry, SessionRetry.sameRound);
+      expect(session.current?.repeat, isTrue);
       // The requeue schedules from the first attempt's FSRS state.
       expect(session.current?.card.state, CardState.review);
 
@@ -89,7 +89,7 @@ void main() {
       await session.startNextRound();
       expect(session.roundNo, 2);
       expect(session.current?.card.id, 1);
-      expect(session.current?.retry, SessionRetry.laterRound);
+      expect(session.current?.repeat, isFalse);
 
       await session.submit('kucing', 500);
       await session.next();
@@ -148,103 +148,88 @@ void main() {
     expect(reviews.logs.map((log) => log.roundNo), [1, 1, 1, 2]);
   });
 
+  test('a returning wrong Card takes a slot in the next Round', () async {
+    final study = FakeStudy(4);
+    final reviews = FakeReviews(study);
+    final session = sessionFor(study, reviews, roundSize: 2);
+
+    await session.start();
+    for (final chosen in ['anjing', 'kucing', 'kucing']) {
+      await session.submit(chosen, 500);
+      await session.next();
+    }
+    expect(session.recap!.answers.map((a) => a.card.card.id), [1, 2, 1]);
+    expect(session.recap!.remaining, 3);
+
+    await session.startNextRound();
+    for (var i = 0; i < 2; i++) {
+      await session.submit('kucing', 500);
+      await session.next();
+    }
+    expect(session.phase, ReviewPhase.recap);
+    expect(session.recap!.answers.map((a) => a.card.card.id), [1, 3]);
+    expect(session.recap!.remaining, 1);
+  });
+
+  test('a guessed correct again waits for the next Round', () async {
+    final study = FakeStudy(1);
+    final reviews = FakeReviews(study);
+    final session = sessionFor(study, reviews, roundSize: 1);
+
+    await session.start();
+    await session.submit('kucing', 500, guessed: true);
+    await session.next();
+
+    expect(session.phase, ReviewPhase.recap);
+    expect(session.recap!.roundNo, 1);
+    expect(session.recap!.size, 1);
+    expect(session.recap!.remaining, 1);
+    expect(session.recap!.last, isFalse);
+
+    await session.startNextRound();
+    expect(session.current?.card.id, 1);
+    expect(session.current?.repeat, isFalse);
+
+    await session.submit('kucing', 500);
+    await session.next();
+    expect(session.phase, ReviewPhase.recap);
+    expect(session.recap!.last, isTrue);
+  });
+
   test(
-    'a pending revisit from an earlier session does not use a normal slot',
-    () async {
-      final study = FakeStudy(3);
-      final first = study.cards.first;
-      study.cards[0] = Card(
-        id: first.id,
-        entryId: first.entryId,
-        promptFace: first.promptFace,
-        answerFace: first.answerFace,
-        due: first.due,
-        revisitPending: true,
-      );
-      final reviews = FakeReviews(study);
-      final session = sessionFor(study, reviews, roundSize: 2);
-
-      await session.start();
-      expect(session.current?.card.id, 1);
-      expect(session.current?.retry, SessionRetry.laterRound);
-
-      await session.submit('kucing', 500);
-      await session.next();
-      expect(session.current?.card.id, 2);
-      expect(session.current?.retry, SessionRetry.none);
-
-      await session.submit('kucing', 500);
-      await session.next();
-      expect(session.current?.card.id, 3);
-      expect(session.current?.retry, SessionRetry.none);
-
-      await session.submit('kucing', 500);
-      await session.next();
-
-      expect(session.phase, ReviewPhase.recap);
-      expect(session.recap!.size, 3);
-      expect(session.recap!.remaining, 0);
-      expect(session.recap!.last, isTrue);
-      expect(reviews.logs.map((log) => log.roundNo), [1, 1, 1]);
-    },
-  );
-
-  test(
-    'a guessed correct again waits for the next Round without a revisit flag',
+    'a Card wrong again in a later Round stays due until right first try',
     () async {
       final study = FakeStudy(1);
       final reviews = FakeReviews(study);
       final session = sessionFor(study, reviews, roundSize: 1);
 
       await session.start();
-      await session.submit('kucing', 500, guessed: true);
+      await session.submit('anjing', 500);
       await session.next();
-
-      expect(session.phase, ReviewPhase.recap);
-      expect(session.recap!.roundNo, 1);
-      expect(session.recap!.size, 1);
-      expect(session.recap!.remaining, 1);
-      expect(session.recap!.last, isFalse);
-      expect((await study.cardById(1))!.revisitPending, isFalse);
-
+      await session.submit('kucing', 500);
+      await session.next();
       await session.startNextRound();
-      expect(session.current?.card.id, 1);
-      expect(session.current?.retry, SessionRetry.none);
+
+      expect(session.current?.repeat, isFalse);
+      await session.submit('anjing', 500);
+      await session.next();
+      expect(session.current?.repeat, isTrue);
 
       await session.submit('kucing', 500);
       await session.next();
+
       expect(session.phase, ReviewPhase.recap);
+      expect(session.recap!.roundNo, 2);
+      expect(session.recap!.size, 2);
+      expect(session.recap!.remaining, 1);
+
+      await session.startNextRound();
+      await session.submit('kucing', 500);
+      await session.next();
       expect(session.recap!.last, isTrue);
+      expect(reviews.logs.map((log) => log.roundNo), [1, 1, 2, 2, 3]);
     },
   );
-
-  test('a wrong later-Round retry stays in that Round once', () async {
-    final study = FakeStudy(1);
-    final reviews = FakeReviews(study);
-    final session = sessionFor(study, reviews, roundSize: 1);
-
-    await session.start();
-    await session.submit('anjing', 500);
-    await session.next();
-    await session.submit('kucing', 500);
-    await session.next();
-    await session.startNextRound();
-
-    expect(session.current?.retry, SessionRetry.laterRound);
-    await session.submit('anjing', 500);
-    await session.next();
-    expect(session.current?.retry, SessionRetry.sameRound);
-
-    await session.submit('kucing', 500);
-    await session.next();
-
-    expect(session.phase, ReviewPhase.recap);
-    expect(session.recap!.roundNo, 2);
-    expect(session.recap!.size, 2);
-    expect(session.recap!.remaining, 0);
-    expect(session.recap!.last, isTrue);
-    expect(reviews.logs.map((log) => log.roundNo), [1, 1, 2, 2]);
-  });
 
   test('reshow rebuilds the options from the refilled pool', () async {
     final study = FakeStudy(1);
@@ -578,7 +563,6 @@ class FakeStudy implements StudyRepository {
   final List<Card> cards;
   final Map<int, Entry> entries;
   final Map<int, DecoySet> decoys;
-  final Set<int> answered = {};
   final Set<int> reviewedEntries = {};
 
   @override
@@ -588,7 +572,7 @@ class FakeStudy implements StudyRepository {
     bool shuffled = false,
   }) async => [
     for (final card in cards)
-      if (!answered.contains(card.id) && !card.due!.isAfter(now)) card,
+      if (!card.suspended && !card.due!.isAfter(now)) card,
   ];
 
   @override
@@ -623,13 +607,12 @@ class FakeReviews implements ReviewRepository {
     Review review,
     ScheduledCard schedule, {
     int leechThreshold = 8,
-    bool revisitPending = false,
   }) async {
     logs.add(review);
-    study.answered.add(review.cardId);
     final index = study.cards.indexWhere((card) => card.id == review.cardId);
     final card = study.cards[index];
     study.reviewedEntries.add(card.entryId);
+    final lapses = card.lapses + (review.grade == Grade.again ? 1 : 0);
     study.cards[index] = Card(
       id: card.id,
       entryId: card.entryId,
@@ -641,8 +624,8 @@ class FakeReviews implements ReviewRepository {
       state: schedule.state,
       lastReviewedAt: review.reviewedAt,
       reps: card.reps + 1,
-      lapses: card.lapses + (review.grade == Grade.again ? 1 : 0),
-      revisitPending: revisitPending,
+      lapses: lapses,
+      suspended: review.grade == Grade.again && lapses >= leechThreshold,
     );
   }
 
@@ -682,7 +665,11 @@ class FakeScheduler implements Scheduler {
   }) {
     this.dayBoundaryHour = dayBoundaryHour;
     return ScheduledCard(
-      due: now.add(const Duration(days: 1)),
+      due: now.add(
+        grade == Grade.again
+            ? const Duration(minutes: 1)
+            : const Duration(days: 1),
+      ),
       stability: 3,
       difficulty: 5,
       state: CardState.review,

@@ -88,14 +88,73 @@ void main() {
     expect(log.sessionId, isNotNull);
     expect(log.roundNo, 1);
   });
+
+  testWidgets('a wrong Card repeats, then takes a slot in a later Round', (
+    tester,
+  ) async {
+    await _seedEntry(
+      db,
+      (await db.select(db.decks).get()).single.id,
+      const Entry(
+        id: 0,
+        kanji: '虎',
+        reading: 'とら',
+        gloss: 'harimau',
+        glossLanguage: GlossLanguage.id,
+      ),
+    );
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('deck.startReview')));
+    await tester.pumpAndSettle();
+
+    // The session order is random, so answer whichever Card is showing.
+    Future<void> answer({required bool correctly}) async {
+      final gloss = find.text('猫').evaluate().isNotEmpty
+          ? 'kucing'
+          : 'harimau';
+      await tester.tap(find.text(correctly ? gloss : 'burung'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+    }
+
+    await answer(correctly: false);
+    await answer(correctly: true);
+    expect(find.text('1 of 2 correct'), findsOneWidget);
+    expect(find.text('2 cards remaining'), findsOneWidget);
+
+    await tester.tap(find.text('Next round'));
+    await tester.pumpAndSettle();
+    await answer(correctly: true);
+    expect(find.text('1 of 1 correct'), findsOneWidget);
+    expect(find.text('1 cards remaining'), findsOneWidget);
+
+    await tester.tap(find.text('Next round'));
+    await tester.pumpAndSettle();
+    await answer(correctly: true);
+    expect(find.text('1 of 1 correct'), findsOneWidget);
+    expect(find.byKey(const Key('review.done')), findsOneWidget);
+
+    final logs = await db.select(db.reviewLogs).get();
+    expect(logs.map((log) => log.roundNo), [1, 1, 2, 3]);
+    expect(logs[1].cardId, logs[0].cardId);
+    expect({logs[2].cardId, logs[3].cardId}, hasLength(2));
+    final tomorrow = DateTime.now().add(const Duration(hours: 23));
+    for (final id in {for (final log in logs) log.cardId}) {
+      final card = await (db.select(
+        db.cards,
+      )..where((row) => row.id.equals(id))).getSingle();
+      expect(card.due.isAfter(tomorrow), isTrue);
+    }
+  });
 }
 
-/// One due kanji→gloss Card with a ready gloss pool; the other directions are
-/// scheduled for later so the UI test always sees 猫 and kucing.
 Future<void> _seedReview(AppDatabase db) async {
-  final now = DateTime.now();
-  final deck = await DriftDeckRepository(db)
-      .create(name: 'Test deck', language: GlossLanguage.id, now: now);
+  final deck = await DriftDeckRepository(db).create(
+    name: 'Test deck',
+    language: GlossLanguage.id,
+    now: DateTime.now(),
+  );
   const entry = Entry(
     id: 0,
     kanji: '猫',
@@ -103,8 +162,15 @@ Future<void> _seedReview(AppDatabase db) async {
     gloss: 'kucing',
     glossLanguage: GlossLanguage.id,
   );
+  await _seedEntry(db, deck.id, entry);
+}
+
+/// One due kanji→gloss Card with a ready gloss pool; the other directions are
+/// scheduled for later so the UI test always sees the kanji and its gloss.
+Future<void> _seedEntry(AppDatabase db, int deckId, Entry entry) async {
+  final now = DateTime.now();
   final saved = await DriftEntryRepository(db)
-      .add(deck.id, entry, materialiseCards(entry), now);
+      .add(deckId, entry, materialiseCards(entry), now);
 
   for (final face in Face.values) {
     await db

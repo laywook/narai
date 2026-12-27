@@ -76,7 +76,6 @@ class Card {
     this.lapses = 0,
     this.buriedUntil,
     this.suspended = false,
-    this.revisitPending = false,
   });
 
   final int id;
@@ -96,8 +95,4 @@ class Card {
   final int lapses;
   final DateTime? buriedUntil;
   final bool suspended;
-
-  /// A wrong answer has a later-Round revisit still owed, keeping it due until
-  /// that revisit happens across Round and session boundaries.
-  final bool revisitPending;
 }

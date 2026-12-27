@@ -8,16 +8,13 @@ import '../../settings/domain/settings.dart';
 import 'repositories.dart';
 import 'study_day.dart';
 
-/// Where a Card's presentation sits in the wrong-answer requeue sequence.
-enum SessionRetry { none, sameRound, laterRound }
-
 /// A Card ready to present, with its one correct option and three Decoys.
 class SessionCard {
   SessionCard({
     required this.card,
     required this.entry,
     required this.decoySet,
-    this.retry = SessionRetry.none,
+    this.repeat = false,
     Random? random,
   }) : options = ([entry.valueFor(card.answerFace), ...decoySet.decoys])
          ..shuffle(random);
@@ -25,21 +22,13 @@ class SessionCard {
   final Card card;
   final Entry entry;
   final DecoySet decoySet;
-  final SessionRetry retry;
+
+  /// Shown again at the end of the Round that got it wrong.
+  final bool repeat;
   final List<String> options;
 
   String get prompt => entry.valueFor(card.promptFace);
   String get answer => entry.valueFor(card.answerFace);
-
-  /// The same Card with freshly shuffled options for a requeue.
-  SessionCard reshuffled({required SessionRetry retry, Random? random}) =>
-      SessionCard(
-        card: card,
-        entry: entry,
-        decoySet: decoySet,
-        retry: retry,
-        random: random,
-      );
 }
 
 class BuildSession {
@@ -49,7 +38,7 @@ class BuildSession {
 
   /// A random presentable Card due in the study day of [now], passing over
   /// suspended and locked Cards. [skip] holds Cards already presented in the
-  /// current session; [only] limits the choice to that session's Cards.
+  /// current Round; [only] limits the choice to that session's Cards.
   Future<SessionCard?> call(
     DateTime now, {
     int? deckId,

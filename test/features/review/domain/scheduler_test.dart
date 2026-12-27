@@ -87,6 +87,22 @@ void main() {
     expect(next.due, now.add(const Duration(minutes: 1)));
   });
 
+  test('a slow correct answer on a relearning Card waits at least a day', () {
+    final next = scheduler.schedule(
+      now: now,
+      grade: Grade.hard,
+      card: card(
+        state: CardState.relearning,
+        stability: 2,
+        difficulty: 6,
+        lastReviewedAt: now.subtract(const Duration(minutes: 1)),
+      ),
+    );
+
+    expect(next.state, CardState.review);
+    expect(next.due.difference(now).inDays, greaterThanOrEqualTo(1));
+  });
+
   test('a learning Card graduates after a correct answer', () {
     final learning = card(
       state: CardState.learning,

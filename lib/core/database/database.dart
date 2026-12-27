@@ -48,6 +48,8 @@ class Cards extends Table {
   DateTimeColumn get buriedUntil => dateTime().nullable()();
   BoolColumn get unlocked => boolean().withDefault(const Constant(true))();
   BoolColumn get suspended => boolean().withDefault(const Constant(false))();
+
+  /// Unused; kept so existing databases and backups need no migration.
   BoolColumn get revisitPending =>
       boolean().withDefault(const Constant(false))();
 }

@@ -325,7 +325,6 @@ class FakeReviews implements ReviewRepository {
     Review review,
     ScheduledCard schedule, {
     int leechThreshold = 8,
-    bool revisitPending = false,
   }) => throw UnimplementedError();
 
   @override
