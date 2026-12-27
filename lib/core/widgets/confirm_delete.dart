@@ -8,13 +8,31 @@ import 'action_bar.dart';
 import 'page_body.dart';
 import 'red_sheet.dart';
 
-/// Lays a red sheet over the page before [name] is deleted for good. [action]
-/// labels the button that does it, and [nameStyle] sets a study word's font.
+/// Asks before [name] is deleted for good; see [confirmOnRedSheet].
 Future<bool> confirmDelete(
   BuildContext context, {
   required String name,
   required String body,
   required String action,
+  TextStyle? nameStyle,
+}) => confirmOnRedSheet(
+  context,
+  title: AppLocalizations.of(context).deleteTitle(name),
+  name: name,
+  body: body,
+  action: action,
+  nameStyle: nameStyle,
+);
+
+/// Lays a red sheet over the page before something is lost for good. [action]
+/// labels the button that does it, and [nameStyle] sets the font of a study
+/// word [name] in the [title].
+Future<bool> confirmOnRedSheet(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String action,
+  String name = '',
   TextStyle? nameStyle,
 }) async {
   // Or closing the sheet would open the keyboard again.
@@ -31,7 +49,8 @@ Future<bool> confirmDelete(
     sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
         ? AnimationStyle.noAnimation
         : null,
-    builder: (context) => _DeleteSheet(
+    builder: (context) => _ConfirmSheet(
+      title: title,
       name: name,
       body: body,
       action: action,
@@ -41,14 +60,16 @@ Future<bool> confirmDelete(
   return confirmed ?? false;
 }
 
-class _DeleteSheet extends StatelessWidget {
-  const _DeleteSheet({
+class _ConfirmSheet extends StatelessWidget {
+  const _ConfirmSheet({
+    required this.title,
     required this.name,
     required this.body,
     required this.action,
     required this.nameStyle,
   });
 
+  final String title;
   final String name;
   final String body;
   final String action;
@@ -58,7 +79,6 @@ class _DeleteSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final onSheet = context.semanticColors.onSheet;
-    final title = AppLocalizations.of(context).deleteTitle(name);
     final at = title.lastIndexOf(name);
 
     return Theme(
@@ -136,7 +156,7 @@ class _DeleteSheet extends StatelessWidget {
                     onPressed: () => Navigator.of(context).pop(false),
                   ),
                   ActionBarItem(
-                    key: const Key('delete.confirm'),
+                    key: const Key('sheet.confirm'),
                     label: action,
                     primary: true,
                     onPressed: () => Navigator.of(context).pop(true),

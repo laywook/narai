@@ -26,12 +26,17 @@ final reviewCountProvider = FutureProvider<int>(
 /// reminder may count Cards that no longer exist.
 void refreshAfterDelete(WidgetRef ref) {
   ref.invalidate(reviewCountProvider);
+  planReminder(ref);
+}
+
+/// Call after the Cards that are due changed.
+void planReminder(WidgetRef ref) {
   final reminders = ref.read(reminderServiceProvider);
   if (reminders == null) return;
   unawaited(
     ref
         .read(appSettingsProvider.future)
         .then(reminders.sync)
-        .catchError((_) {}),
+        .catchError((_) => false),
   );
 }

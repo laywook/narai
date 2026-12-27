@@ -4,6 +4,20 @@ enum ThemeSetting { system, light, dark }
 /// Which typeface the review question area uses.
 enum QuestionFont { mincho, gothic, textbook }
 
+/// The language of the app's own texts and its reminder.
+enum AppLanguage {
+  id,
+  en;
+
+  /// The first of the phone's languages the app has, otherwise English.
+  static AppLanguage ofPhone(Iterable<String> languageCodes) {
+    for (final code in languageCodes) {
+      if (values.asNameMap()[code] case final language?) return language;
+    }
+    return en;
+  }
+}
+
 abstract final class SettingsKeys {
   static const roundSize = 'round_size';
   static const dayBoundary = 'day_boundary';
@@ -12,6 +26,7 @@ abstract final class SettingsKeys {
   static const leechThreshold = 'leech_threshold';
   static const unlockStability = 'unlock_stability';
   static const theme = 'theme';
+  static const language = 'app_language';
   static const questionFont = 'question_font';
   static const autoAdvance = 'auto_advance';
   static const coverAnswers = 'cover_answers';
@@ -31,6 +46,7 @@ class AppSettings {
     this.reminderEnabled = false,
     this.reminderTime = '08:00',
     this.theme = ThemeSetting.system,
+    this.language,
     this.questionFont = QuestionFont.mincho,
     this.autoAdvance = false,
     this.coverAnswers = true,
@@ -54,6 +70,9 @@ class AppSettings {
   final String reminderTime;
 
   final ThemeSetting theme;
+
+  /// Null follows the phone, until the user chooses one.
+  final AppLanguage? language;
   final QuestionFont questionFont;
 
   /// Whether a correct answer moves to the next Card by itself.
@@ -72,6 +91,7 @@ class AppSettings {
     bool? reminderEnabled,
     String? reminderTime,
     ThemeSetting? theme,
+    AppLanguage? language,
     QuestionFont? questionFont,
     bool? autoAdvance,
     bool? coverAnswers,
@@ -85,6 +105,7 @@ class AppSettings {
     reminderEnabled: reminderEnabled ?? this.reminderEnabled,
     reminderTime: reminderTime ?? this.reminderTime,
     theme: theme ?? this.theme,
+    language: language ?? this.language,
     questionFont: questionFont ?? this.questionFont,
     autoAdvance: autoAdvance ?? this.autoAdvance,
     coverAnswers: coverAnswers ?? this.coverAnswers,

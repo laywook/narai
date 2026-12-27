@@ -46,29 +46,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get deckSettings => 'Pengaturan dek';
 
   @override
-  String get enabledDirections => 'Arah yang aktif';
+  String get newEntriesPerDay => 'Kata baru per hari';
 
   @override
-  String get dailyLimits => 'Batas harian';
+  String get reviewsPerDay => 'Kartu per hari';
 
   @override
-  String get newEntriesPerDay => 'Entri baru per hari';
+  String get roundSize => 'Kartu per ronde';
 
   @override
-  String get reviewsPerDay => 'Ulasan per hari';
+  String get leechThreshold => 'Batas lupa per kartu';
 
   @override
-  String get roundSize => 'Ukuran ronde';
-
-  @override
-  String get leechThreshold => 'Lupa sebelum ditangguhkan';
-
-  @override
-  String get unlockStability => 'Stabilitas untuk membuka (hari)';
-
-  @override
-  String get unlockStabilityHelp =>
-      'Arti→kanji dan arti→bacaan tetap tersembunyi sampai arah mengenali mencapai stabilitas ini.';
+  String get unlockStability => 'Soal arti setelah (hari)';
 
   @override
   String get dayBoundary => 'Hari dimulai pukul';
@@ -84,9 +74,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsSaveError => 'Pengaturan gagal disimpan.';
-
-  @override
-  String get invalidSettings => 'Masukkan angka lebih dari nol.';
 
   @override
   String get selectDirection => 'Biarkan setidaknya satu arah aktif.';
@@ -133,7 +120,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get decoyPoolFailed => 'Sebagian pengecoh gagal dibuat.';
 
   @override
-  String get decoysRegenerated => 'Kumpulan pengecoh dibuat ulang.';
+  String get decoysRegenerated => 'Pengecoh dibuat ulang.';
 
   @override
   String get regenerateError => 'Pengecoh gagal dibuat ulang.';
@@ -393,7 +380,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get dictionaryPackKeep => 'Tetap pakai kamus ini';
 
   @override
-  String get attributionTitle => 'Tentang';
+  String get attributionTitle => 'Tentang Narai';
 
   @override
   String get attributionJmdict =>
@@ -502,7 +489,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get gradeEasy => 'Mudah';
 
   @override
-  String get llmProviders => 'Penyedia LLM';
+  String get llmProviders => 'Penyedia AI';
 
   @override
   String get llmProvidersEmpty =>
@@ -525,11 +512,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get deleteProvider => 'Hapus penyedia';
-
-  @override
-  String deleteProviderConfirm(String label) {
-    return 'Hapus $label? Kunci API dan catatan penggunaannya ikut dihapus.';
-  }
 
   @override
   String get providerType => 'Penyedia';
@@ -572,9 +554,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get providerEnabled => 'Aktif';
 
   @override
-  String get providerDisabled => 'nonaktif';
-
-  @override
   String get providerSaveError => 'Penyedia gagal disimpan.';
 
   @override
@@ -582,7 +561,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String aiConsentBody(String provider) {
-    return 'Dengan menyetujui, kata, bacaan, arti, kelas kata, dan beberapa jawaban dari dek yang sama akan dikirim ke $provider untuk membuat saran dan pengecoh. Tidak ada data lain yang dikirim. Anda dapat mencabut izin ini kapan saja.';
+    return 'Dengan menyetujui, kata, bacaan, arti, kelas kata, dan beberapa jawaban dari dek yang sama akan dikirim ke $provider untuk membuat saran dan pengecoh. Tidak ada data lain yang dikirim. Kamu bisa mencabut izin ini kapan saja.';
   }
 
   @override
@@ -598,13 +577,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get aiConsentRevoked => 'Izin AI dicabut.';
 
   @override
-  String get aiConsentOff => 'izin AI mati';
+  String get grantAiConsent => 'Izinkan';
 
   @override
-  String get grantAiConsent => 'Izinkan AI';
-
-  @override
-  String get revokeAiConsent => 'Cabut izin AI';
+  String get revokeAiConsent => 'Cabut izin';
 
   @override
   String get invalidProvider =>
@@ -632,17 +608,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String usageTokensToday(String tokens) {
-    return 'Hari ini: $tokens token';
+    return '$tokens token hari ini';
   }
 
   @override
   String usageToday(String tokens, String cost) {
-    return 'Hari ini: $tokens token · ~$cost (perkiraan, model bawaan)';
-  }
-
-  @override
-  String usageTask(String task, int input, int cached, int output) {
-    return '$task: $input masuk · $cached cache · $output keluar';
+    return '$tokens token hari ini, sekitar $cost';
   }
 
   @override
@@ -650,14 +621,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Batas harian tercapai. Permintaan AI bisa dilanjutkan besok.';
 
   @override
-  String get taskRouting => 'Perutean tugas';
+  String get taskRouting => 'Penyedia per tugas';
 
   @override
   String get taskRoutingHelp =>
       'Pilih penyedia untuk tiap tugas. Biarkan model kosong untuk memakai bawaan penyedia; model verifikasi yang lebih murah disarankan.';
 
   @override
-  String get routeAutomatic => 'Otomatis (prioritas penyedia)';
+  String get routeAutomatic => 'Otomatis';
 
   @override
   String get routeProvider => 'Penyedia';
@@ -666,22 +637,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get routeModel => 'Model (opsional)';
 
   @override
-  String get taskDecoys => 'Pembuatan pengecoh';
+  String get taskDecoys => 'Pengecoh';
 
   @override
   String get taskVerify => 'Verifikasi';
 
   @override
-  String get taskEnrich => 'Pengayaan';
+  String get taskEnrich => 'Saran';
 
   @override
   String get settings => 'Pengaturan';
-
-  @override
-  String get more => 'Lainnya';
-
-  @override
-  String get appearance => 'Tampilan';
 
   @override
   String get theme => 'Tema';
@@ -696,20 +661,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get themeDark => 'Gelap';
 
   @override
-  String get questionFont => 'Font pertanyaan';
+  String get questionFont => 'Huruf soal';
 
   @override
-  String get questionFontMincho => 'Mincho (gaya JLPT)';
+  String get questionFontMincho => 'Mincho';
 
   @override
-  String get questionFontGothic => 'Gothic (font sistem)';
+  String get questionFontGothic => 'Gothic';
 
   @override
-  String get questionFontTextbook => 'Gaya buku teks';
-
-  @override
-  String get questionFontHelp =>
-      'Font Mincho diunduh bersama kamus. Font sistem dipakai sampai unduhan selesai.';
+  String get questionFontTextbook => 'Buku teks';
 
   @override
   String get autoAdvance => 'Lanjut otomatis saat benar';
@@ -719,19 +680,16 @@ class AppLocalizationsId extends AppLocalizations {
       'Kartu berikutnya muncul sesaat kemudian. Jawaban salah tetap menunggu tombol Berikutnya.';
 
   @override
-  String get backup => 'Cadangan';
+  String get exportBackup => 'Ekspor cadangan';
 
   @override
-  String get exportBackup => 'Ekspor basis data';
-
-  @override
-  String get importBackup => 'Impor basis data';
+  String get importBackup => 'Impor cadangan';
 
   @override
   String get backupExported => 'Cadangan tersimpan.';
 
   @override
-  String get backupExportError => 'Gagal mengekspor basis data.';
+  String get backupExportError => 'Cadangan gagal diekspor.';
 
   @override
   String get backupImported => 'Cadangan dipulihkan.';
@@ -752,7 +710,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get backupImportConfirmBody =>
-      'Ini menggantikan semua dek, entri, kartu, ulasan, dan pengaturan saat ini. Kunci API tidak ada di cadangan dan harus dimasukkan lagi.';
+      'Ini menggantikan semua dek, kata, kartu, ulasan, dan pengaturan saat ini. Kunci API tidak ada di cadangan dan harus dimasukkan lagi.';
 
   @override
   String decreaseNumber(String label) {
@@ -895,10 +853,89 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String deleteDeckBody(int count) {
-    return '$count kata di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor basis data di Pengaturan dulu.';
+    return '$count kata di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor cadangan di Pengaturan dulu.';
   }
 
   @override
   String get decoysNotMade =>
       'Pengecoh tidak cukup. Kamu bisa menulisnya sendiri.';
+
+  @override
+  String get deckDirections => 'Arah soal';
+
+  @override
+  String get directionCorner => 'soal, lalu jawaban';
+
+  @override
+  String directionLabel(String prompt, String answer) {
+    return '$prompt ke $answer';
+  }
+
+  @override
+  String get directionsHelp =>
+      'Soal dari arti baru muncul setelah kamu mulai hafal katanya.';
+
+  @override
+  String deckLanguageFixed(String language) {
+    String _temp0 = intl.Intl.selectLogic(language, {
+      'id': 'bahasa Indonesia',
+      'other': 'bahasa Inggris',
+    });
+    return 'Arti dalam $_temp0. Untuk bahasa lain, buat dek baru.';
+  }
+
+  @override
+  String get decoysStillMissing =>
+      'Pengecoh dibuat ulang. Sebagian kata masih kekurangan pengecoh.';
+
+  @override
+  String get reviewAllDecks => 'Ulasan di semua dek';
+
+  @override
+  String get reminderRefused =>
+      'Pengingat dimatikan lagi. Izinkan notifikasi Narai di pengaturan ponsel dulu.';
+
+  @override
+  String get switchOn => 'Nyala';
+
+  @override
+  String get switchOff => 'Mati';
+
+  @override
+  String get appLanguage => 'Bahasa aplikasi';
+
+  @override
+  String get questionFontPending =>
+      'Mincho diunduh bersama kamus. Sampai selesai, font sistem yang dipakai.';
+
+  @override
+  String get providersHelp =>
+      'Dicoba berurutan. Kalau yang pertama gagal, Narai memakai yang berikutnya.';
+
+  @override
+  String get providersPrivacy =>
+      'Yang dikirim hanya kata, bacaan, arti, kelas kata, dan beberapa jawaban dari dek yang sama. Kunci API disimpan di ponselmu.';
+
+  @override
+  String providerOrder(int number) {
+    return 'Urutan $number';
+  }
+
+  @override
+  String get providerInactive => 'Nonaktif, jadi tidak dipakai';
+
+  @override
+  String get providerNotAllowed => 'Belum diizinkan, jadi belum dipakai';
+
+  @override
+  String get edit => 'Ubah';
+
+  @override
+  String get deleteProviderBody =>
+      'Kunci API dan catatan penggunaannya ikut dihapus.';
+
+  @override
+  String usageTodayUnder(String tokens, String cost) {
+    return '$tokens token hari ini, di bawah $cost';
+  }
 }

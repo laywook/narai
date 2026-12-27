@@ -114,7 +114,7 @@ void main() {
     await tester.scrollUntilVisible(
       row,
       200,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     expect(

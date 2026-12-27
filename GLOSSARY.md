@@ -104,7 +104,11 @@ _Avoid_: Difficulty
 
 **Gloss Language**:
 The language a Deck's Glosses and gloss Decoys are written in. One per Deck, chosen when the Deck is created and never changed; a Card's options always share it.
-_Avoid_: Locale (that is the UI language), translation
+_Avoid_: App Language, translation
+
+**App Language**:
+The language of the app's own texts and its reminder. It follows the phone until one is chosen in Settings.
+_Avoid_: Locale, Gloss Language
 
 **Reviewable Entry**:
 An Entry whose every existing Answer Face has a ready Decoy Pool with three valid Decoys. Only the Cards of a Reviewable Entry enter a Review Session.
@@ -127,5 +131,5 @@ A user-supplied API key, model and base URL that the app calls directly. The key
 _Avoid_: AI service, backend
 
 **AI Consent**:
-The user's explicit permission for one LLM Provider to receive the word, Reading, Gloss, part of speech and same-Deck answers. Stored per provider, required before any data-bearing request, and revocable from the provider menu.
+The user's explicit permission for one LLM Provider to receive the word, Reading, Gloss, part of speech and same-Deck answers. Stored per provider, required before any data-bearing request, and revocable on the AI providers page.
 _Avoid_: Privacy setting, opt-in toggle

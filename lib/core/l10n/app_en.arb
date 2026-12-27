@@ -18,20 +18,16 @@
     }
   },
   "deckSettings": "Deck settings",
-  "enabledDirections": "Enabled directions",
-  "dailyLimits": "Daily limits",
-  "newEntriesPerDay": "New entries per day",
-  "reviewsPerDay": "Reviews per day",
-  "roundSize": "Round size",
-  "leechThreshold": "Lapses before suspension",
-  "unlockStability": "Unlock stability (days)",
-  "unlockStabilityHelp": "Gloss→kanji and Gloss→reading stay hidden until recognition directions reach this stability.",
+  "newEntriesPerDay": "New words per day",
+  "reviewsPerDay": "Cards per day",
+  "roundSize": "Cards per round",
+  "leechThreshold": "Lapse limit per card",
+  "unlockStability": "Meaning questions after (days)",
   "dayBoundary": "Day starts at",
   "reminders": "Daily reminder",
   "reminderTime": "Reminder time",
   "deckSaveError": "Could not save the deck.",
   "settingsSaveError": "Could not save the settings.",
-  "invalidSettings": "Enter a number greater than zero.",
   "selectDirection": "Keep at least one direction enabled.",
   "answerPrompt": "Choose the correct meaning",
   "answerPromptReading": "Choose the correct reading",
@@ -46,7 +42,7 @@
   "decoyReportError": "Could not report the decoy.",
   "regenerateDecoys": "Regenerate all decoys",
   "decoyPoolFailed": "Some decoys could not be made.",
-  "decoysRegenerated": "Decoy pools regenerated.",
+  "decoysRegenerated": "Decoys regenerated.",
   "regenerateError": "Could not regenerate decoys.",
   "replaceManualTitle": "Replace these decoys?",
   "replaceManualBody": "This pool is marked as edited by you. Regenerating replaces its decoys.",
@@ -150,7 +146,7 @@
   "dictionaryPackName": "{pack, select, full{Full JMdict} other{JLPT N5–N1}}",
   "dictionaryPackDetails": "{pack, select, full{About 295,000 words, most without a JLPT level. Downloads about 26 MB, uses about 65 MB.} other{About 8,800 words for the JLPT exams. Downloads about 25 MB, uses about 25 MB.}}",
   "dictionaryPackKeep": "Keep this dictionary",
-  "attributionTitle": "About",
+  "attributionTitle": "About Narai",
   "attributionJmdict": "JMdict © Electronic Dictionary Research and Development Group (EDRDG), CC BY-SA 4.0.",
   "attributionJlpt": "JLPT vocabulary lists © Jonathan Waller (tanos.co.uk), CC BY.",
   "attributionFont": "Zen Old Mincho © 2021, Zen Kaku Gothic New © 2022, Klee One © 2020 and BIZ UDMincho © 2022 by The Zen Old Mincho, Zen Kaku Gothic, Klee and BIZ UDMincho Project Authors, SIL Open Font License 1.1.",
@@ -222,7 +218,7 @@
   "gradeHard": "Hard",
   "gradeGood": "Good",
   "gradeEasy": "Easy",
-  "llmProviders": "LLM providers",
+  "llmProviders": "AI providers",
   "llmProvidersEmpty": "No providers yet. Add one to generate meaning decoys.",
   "addProvider": "Add provider",
   "editProvider": "Edit provider",
@@ -230,14 +226,6 @@
   "deleteDeck": "Delete deck",
   "deleteError": "Could not delete.",
   "deleteProvider": "Delete provider",
-  "deleteProviderConfirm": "Delete {label}? Its API key and usage records are removed.",
-  "@deleteProviderConfirm": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
   "providerType": "Provider",
   "providerTypeCustom": "Custom (OpenAI-compatible)",
   "providerLabel": "Label",
@@ -251,10 +239,9 @@
   "providerCostCapHint": "Estimated from the default model's price.",
   "providerPriority": "Priority (lower first)",
   "providerEnabled": "Enabled",
-  "providerDisabled": "disabled",
   "providerSaveError": "Could not save the provider.",
   "aiConsentTitle": "Allow AI?",
-  "aiConsentBody": "If you agree, the word, reading, gloss, part of speech and a few answers from the same deck are sent to {provider} to make suggestions and decoys. Nothing else is sent. You can revoke this consent at any time.",
+  "aiConsentBody": "If you agree, the word, reading, meaning, part of speech and a few answers from the same deck are sent to {provider} to make suggestions and decoys. Nothing else is sent. You can revoke this consent at any time.",
   "@aiConsentBody": {
     "placeholders": {
       "provider": {
@@ -266,9 +253,8 @@
   "aiConsentDecline": "Not now",
   "aiConsentGranted": "AI consent granted.",
   "aiConsentRevoked": "AI consent revoked.",
-  "aiConsentOff": "AI consent off",
-  "grantAiConsent": "Allow AI",
-  "revokeAiConsent": "Revoke AI consent",
+  "grantAiConsent": "Allow",
+  "revokeAiConsent": "Revoke consent",
   "invalidProvider": "Fill in the label, model and base URL. Caps must be greater than zero.",
   "insecureBaseUrl": "Use an https:// address. http:// is only allowed for localhost and private networks.",
   "noApiKey": "Add an API key first.",
@@ -289,7 +275,7 @@
       }
     }
   },
-  "usageTokensToday": "Today: {tokens} tokens",
+  "usageTokensToday": "{tokens} tokens today",
   "@usageTokensToday": {
     "placeholders": {
       "tokens": {
@@ -297,7 +283,7 @@
       }
     }
   },
-  "usageToday": "Today: {tokens} tokens · ~{cost} (estimate, default model)",
+  "usageToday": "{tokens} tokens today, about {cost}",
   "@usageToday": {
     "placeholders": {
       "tokens": {
@@ -308,51 +294,30 @@
       }
     }
   },
-  "usageTask": "{task}: {input} in · {cached} cached · {output} out",
-  "@usageTask": {
-    "placeholders": {
-      "task": {
-        "type": "String"
-      },
-      "input": {
-        "type": "int"
-      },
-      "cached": {
-        "type": "int"
-      },
-      "output": {
-        "type": "int"
-      }
-    }
-  },
   "dailyCapReached": "Daily cap reached. AI requests can resume tomorrow.",
-  "taskRouting": "Task routing",
+  "taskRouting": "Provider per task",
   "taskRoutingHelp": "Choose a provider per task. Leave the model blank to use the provider's default; a cheaper verify model is a good idea.",
-  "routeAutomatic": "Automatic (provider priority)",
+  "routeAutomatic": "Automatic",
   "routeProvider": "Provider",
   "routeModel": "Model (optional)",
-  "taskDecoys": "Decoy generation",
+  "taskDecoys": "Decoys",
   "taskVerify": "Verification",
-  "taskEnrich": "Enrichment",
+  "taskEnrich": "Suggestions",
   "settings": "Settings",
-  "more": "More",
-  "appearance": "Appearance",
   "theme": "Theme",
   "themeSystem": "System",
   "themeLight": "Light",
   "themeDark": "Dark",
   "questionFont": "Question font",
-  "questionFontMincho": "Mincho (JLPT style)",
-  "questionFontGothic": "Gothic (system font)",
-  "questionFontTextbook": "Textbook style",
-  "questionFontHelp": "Mincho is downloaded with the dictionary. The system font is used until the download completes.",
+  "questionFontMincho": "Mincho",
+  "questionFontGothic": "Gothic",
+  "questionFontTextbook": "Textbook",
   "autoAdvance": "Continue automatically when correct",
   "autoAdvanceHelp": "The next card appears after a moment. Wrong answers still wait for Next.",
-  "backup": "Backup",
-  "exportBackup": "Export database",
-  "importBackup": "Import database",
+  "exportBackup": "Export backup",
+  "importBackup": "Import backup",
   "backupExported": "Backup saved.",
-  "backupExportError": "Could not export the database.",
+  "backupExportError": "Could not export the backup.",
   "backupImported": "Backup restored.",
   "backupImportError": "Could not import the backup.",
   "backupInvalidFile": "This is not a valid Narai backup.",
@@ -368,7 +333,7 @@
     }
   },
   "backupImportConfirmTitle": "Restore backup?",
-  "backupImportConfirmBody": "This replaces all current decks, entries, cards, reviews and settings. API keys are not in the backup and must be entered again.",
+  "backupImportConfirmBody": "This replaces all current decks, words, cards, reviews and settings. API keys are not in the backup and must be entered again.",
   "decreaseNumber": "Decrease: {label}",
   "@decreaseNumber": {
     "placeholders": {
@@ -519,7 +484,7 @@
     }
   },
   "deleteEntryBody": "Its cards, decoys and review history are removed for good.",
-  "deleteDeckBody": "This permanently removes {count, plural, =1{1 word} other{{count} words}} and all their review history. To keep a copy, export the database in Settings first.",
+  "deleteDeckBody": "This permanently removes {count, plural, =1{1 word} other{{count} words}} and all their review history. To keep a copy, export a backup in Settings first.",
   "@deleteDeckBody": {
     "placeholders": {
       "count": {
@@ -527,5 +492,59 @@
       }
     }
   },
-  "decoysNotMade": "Not enough decoys could be made. You can type your own."
+  "decoysNotMade": "Not enough decoys could be made. You can type your own.",
+  "deckDirections": "Question directions",
+  "directionCorner": "question, then answer",
+  "directionLabel": "{prompt} to {answer}",
+  "@directionLabel": {
+    "placeholders": {
+      "prompt": {
+        "type": "String"
+      },
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "directionsHelp": "Questions from the meaning appear once you start to know the word.",
+  "deckLanguageFixed": "Meanings in {language, select, id{Indonesian} other{English}}. For another language, create a new deck.",
+  "@deckLanguageFixed": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "decoysStillMissing": "Decoys regenerated. Some words still need more decoys.",
+  "reviewAllDecks": "Reviews in every deck",
+  "reminderRefused": "The reminder is off again. Allow Narai's notifications in your phone's settings first.",
+  "switchOn": "On",
+  "switchOff": "Off",
+  "appLanguage": "App language",
+  "questionFontPending": "Mincho is downloaded with the dictionary. Until then, the system font is used.",
+  "providersHelp": "Tried in order. If the first one fails, Narai uses the next.",
+  "providersPrivacy": "Only the word, reading, meaning, part of speech and a few answers from the same deck are sent. API keys are stored on your phone.",
+  "providerOrder": "Number {number}",
+  "@providerOrder": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "providerInactive": "Disabled, so not used",
+  "providerNotAllowed": "Not allowed yet, so not used",
+  "edit": "Edit",
+  "deleteProviderBody": "Its API key and usage records are removed too.",
+  "usageTodayUnder": "{tokens} tokens today, under {cost}",
+  "@usageTodayUnder": {
+    "placeholders": {
+      "tokens": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  }
 }

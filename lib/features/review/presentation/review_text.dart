@@ -5,10 +5,6 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/question_font.dart';
 import '../../note/domain/face.dart';
 
-/// Text this large needs room of its own, so rows stack instead of squeezing.
-bool usesLargeText(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(10) > 13;
-
 /// [duration], or none when the device reduces motion.
 Duration motion(BuildContext context, int milliseconds) =>
     MediaQuery.disableAnimationsOf(context)

@@ -2,6 +2,10 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+/// Text this large needs room of its own, so rows stack instead of squeezing.
+bool usesLargeText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(10) > 13;
+
 /// Keeps a screen's content inside the safe area and, on tablets and in
 /// landscape, no wider than is comfortable to read.
 class PageBody extends StatelessWidget {
@@ -44,10 +48,14 @@ class PageTitle extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     header: true,
     namesRoute: true,
-    child: Text(
-      text,
-      locale: const Locale('ja'),
-      style: Theme.of(context).textTheme.headlineMedium,
+    // Already large, and a title such as "Pengaturan" must fit on one line.
+    child: MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.6,
+      child: Text(
+        text,
+        locale: const Locale('ja'),
+        style: Theme.of(context).textTheme.headlineMedium,
+      ),
     ),
   );
 }

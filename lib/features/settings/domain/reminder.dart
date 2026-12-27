@@ -12,10 +12,12 @@ abstract interface class ReminderScheduler {
 
   /// Schedules one reminder at [at]; the body may mention [dueCount]. A [daily]
   /// one repeats from the next time of day it matches, ignoring [at]'s date.
+  /// It is written in [language], or the phone's when null.
   Future<void> schedule(
     DateTime at, {
     required int dueCount,
     required bool daily,
+    AppLanguage? language,
   });
 }
 
@@ -33,15 +35,19 @@ class ReminderService {
   /// The latest [sync]; an older one still counting must not schedule.
   int _run = 0;
 
-  Future<void> sync(
+  /// Plans the reminder again. False when it is on but the phone does not allow
+  /// notifications.
+  Future<bool> sync(
     AppSettings settings, {
     DateTime? now,
     bool requestPermission = false,
   }) async {
     final run = ++_run;
     await scheduler.cancel();
-    if (!settings.reminderEnabled) return;
-    if (!await scheduler.ensurePermission(request: requestPermission)) return;
+    if (!settings.reminderEnabled) return true;
+    if (!await scheduler.ensurePermission(request: requestPermission)) {
+      return false;
+    }
 
     final localNow = now ?? DateTime.now();
     var at = nextReminder(localNow, settings.reminderTime);
@@ -54,14 +60,20 @@ class ReminderService {
         now: at,
         settings: settings,
       );
-      if (run != _run) return;
+      if (run != _run) return true;
       if (due > 0) {
         final daily = day == 0;
-        await scheduler.schedule(at, dueCount: due, daily: daily);
-        if (daily || run != _run) return;
+        await scheduler.schedule(
+          at,
+          dueCount: due,
+          daily: daily,
+          language: settings.language,
+        );
+        if (daily || run != _run) return true;
       }
       at = nextReminder(at, settings.reminderTime);
     }
+    return true;
   }
 }
 

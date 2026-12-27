@@ -17,6 +17,7 @@ import '../../../support/seed.dart';
 class _FakeKeys implements LlmKeyStore {
   final Map<int, String> values = {};
   final List<int> deleted = [];
+  bool failToDelete = false;
 
   @override
   Future<String?> read(int providerId) async => values[providerId];
@@ -28,6 +29,7 @@ class _FakeKeys implements LlmKeyStore {
 
   @override
   Future<void> delete(int providerId) async {
+    if (failToDelete) throw StateError('keystore');
     deleted.add(providerId);
     values.remove(providerId);
   }
@@ -80,6 +82,82 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> openDelete(WidgetTester tester) async {
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    final delete = find.byKey(const Key('llm.delete'));
+    await tester.scrollUntilVisible(
+      delete,
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('providers are numbered in the order they are tried', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    for (final (label, priority, enabled) in [
+      ('Third', 5, true),
+      ('First', 0, true),
+      ('Unused', 0, false),
+      ('Second', 0, true),
+    ]) {
+      await repository.saveProvider(
+        LlmProvider(
+          type: LlmProviderType.deepseek,
+          label: label,
+          priority: priority,
+          enabled: enabled,
+          aiConsented: true,
+        ),
+      );
+    }
+    tester.view
+      ..physicalSize = const Size(400, 1600)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpScreen(tester);
+
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(
+      [
+        for (final name in ['First', 'Unused', 'Second', 'Third']) top(name),
+      ],
+      orderedEquals(
+        [
+          for (final name in ['First', 'Unused', 'Second', 'Third']) top(name),
+        ]..sort(),
+      ),
+    );
+    for (final (number, name) in [(1, 'First'), (2, 'Second'), (3, 'Third')]) {
+      final oval = find.bySemanticsLabel(RegExp('^Number $number'));
+      expect(tester.getTopLeft(oval).dy, closeTo(top(name), 30));
+    }
+    expect(find.bySemanticsLabel(RegExp('^Number 4')), findsNothing);
+    expect(find.text('Disabled, so not used'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('a provider whose key cannot be deleted is kept', (tester) async {
+    await repository.saveProvider(
+      const LlmProvider(type: LlmProviderType.deepseek, label: 'Kept'),
+    );
+    keys.failToDelete = true;
+    await pumpScreen(tester);
+
+    await openDelete(tester);
+    await tester.tap(find.byKey(const Key('sheet.confirm')));
+    await tester.pumpAndSettle();
+
+    expect(await repository.providers(), hasLength(1));
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byKey(const Key('llm.delete')), findsOneWidget);
+  });
+
   testWidgets('adds, tests and deletes a provider', (tester) async {
     await pumpScreen(tester);
 
@@ -98,6 +176,7 @@ void main() {
       100,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('llm.test')));
     await tester.pumpAndSettle();
 
@@ -111,6 +190,7 @@ void main() {
       100,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.pumpAndSettle();
     expect(find.text('Connection OK: OK'), findsOneWidget);
     expect(keys.values.containsValue('sk-secret'), isFalse);
     expect(connection.tested.single.label, 'My DeepSeek');
@@ -134,11 +214,9 @@ void main() {
       isFalse,
     );
 
-    await tester.tap(find.byIcon(Icons.more_vert));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete provider').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Delete provider'));
+    await openDelete(tester);
+    expect(find.text('Delete My DeepSeek?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sheet.confirm')));
     await tester.pumpAndSettle();
 
     expect(await repository.providers(), isEmpty);
@@ -158,9 +236,7 @@ void main() {
     await pumpScreen(tester);
 
     expect(find.text('A key is saved. Leave blank to keep it.'), findsNothing);
-    await tester.tap(find.byIcon(Icons.more_vert));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit provider'));
+    await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
 
     expect(
@@ -205,9 +281,7 @@ void main() {
     await pumpScreen(tester);
 
     Future<void> openForm() async {
-      await tester.tap(find.byIcon(Icons.more_vert));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Edit provider'));
+      await tester.tap(find.text('Edit'));
       await tester.pumpAndSettle();
     }
 
@@ -237,9 +311,7 @@ void main() {
     keys.values[saved.id!] = 'sk-stored';
     await pumpScreen(tester);
 
-    await tester.tap(find.byIcon(Icons.more_vert));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit provider'));
+    await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('llm.type')));
     await tester.pumpAndSettle();
@@ -273,9 +345,7 @@ void main() {
     keys.values[saved.id!] = 'sk-stored';
     await pumpScreen(tester);
 
-    await tester.tap(find.byIcon(Icons.more_vert));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit provider'));
+    await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('llm.baseUrl')),
@@ -321,6 +391,7 @@ void main() {
       100,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('llm.test')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Use an https:// address'), findsOneWidget);
@@ -335,6 +406,7 @@ void main() {
       -100,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('llm.baseUrl')),
       'http://192.168.1.5:11434/v1',
@@ -347,7 +419,7 @@ void main() {
       (await repository.providers()).single.baseUrl,
       'http://192.168.1.5:11434/v1',
     );
-    expect(find.textContaining('Today: 0 tokens'), findsOneWidget);
+    expect(find.text('0 tokens today'), findsOneWidget);
     expect(find.textContaining(r'$'), findsNothing);
   });
 
@@ -365,9 +437,7 @@ void main() {
     keys.values[saved.id!] = 'sk-stored';
     await pumpScreen(tester);
 
-    await tester.tap(find.byIcon(Icons.more_vert));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit provider'));
+    await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('llm.type')));
     await tester.pumpAndSettle();
@@ -378,6 +448,7 @@ void main() {
       100,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('llm.test')));
     await tester.pumpAndSettle();
 
@@ -402,10 +473,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect((await repository.providers()).single.aiConsented, isFalse);
-    expect(find.textContaining('AI consent off'), findsOneWidget);
+    expect(find.text('Not allowed yet, so not used'), findsOneWidget);
   });
 
-  testWidgets('revokes AI consent from the provider menu', (tester) async {
+  testWidgets('revokes AI consent from the list', (tester) async {
     final saved = await repository.saveProvider(
       const LlmProvider(
         type: LlmProviderType.deepseek,
@@ -416,14 +487,12 @@ void main() {
     keys.values[saved.id!] = 'sk-stored';
     await pumpScreen(tester);
 
-    await tester.tap(find.byIcon(Icons.more_vert));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Revoke AI consent'));
+    await tester.tap(find.text('Revoke consent'));
     await tester.pumpAndSettle();
 
     expect((await repository.providers()).single.aiConsented, isFalse);
     expect(find.text('AI consent revoked.'), findsOneWidget);
-    expect(find.textContaining('AI consent off'), findsOneWidget);
+    expect(find.text('Not allowed yet, so not used'), findsOneWidget);
   });
 
   testWidgets('reopening the screen shows usage recorded meanwhile', (
@@ -473,12 +542,8 @@ void main() {
 
     await pumpScreen(tester);
 
-    expect(find.textContaining('Today: 130 tokens'), findsOneWidget);
-    expect(
-      find.textContaining('<\$0.01 (estimate, default model)'),
-      findsOneWidget,
-    );
-    expect(find.textContaining('Decoy generation'), findsOneWidget);
+    expect(find.text(r'130 tokens today, under $0.01'), findsOneWidget);
+    expect(find.text('Decoys 130'), findsOneWidget);
     expect(
       find.text('Daily cap reached. AI requests can resume tomorrow.'),
       findsOneWidget,

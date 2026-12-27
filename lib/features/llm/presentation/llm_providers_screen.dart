@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/action_bar.dart';
 import '../../../core/widgets/ai_consent_dialog.dart';
+import '../../../core/widgets/answer_oval.dart';
+import '../../../core/widgets/form_row.dart';
 import '../../../core/widgets/page_body.dart';
 import '../domain/llm.dart';
 import 'labels.dart';
@@ -14,11 +17,7 @@ import 'llm_provider_form_screen.dart';
 import 'llm_routes_screen.dart';
 import 'providers.dart';
 
-const _addButton = Key('llm.add');
-const _routesButton = Key('llm.routes');
-
-enum _ProviderAction { test, consent, revoke, edit, delete }
-
+/// The LLM Providers in the order they are tried, with what each used today.
 class LlmProvidersScreen extends ConsumerWidget {
   const LlmProvidersScreen({super.key});
 
@@ -28,25 +27,15 @@ class LlmProvidersScreen extends ConsumerWidget {
     final providers = ref.watch(llmProvidersProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.llmProviders),
-        actions: [
-          IconButton(
-            key: _routesButton,
-            tooltip: l10n.taskRouting,
-            icon: const Icon(Icons.alt_route),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const LlmRoutesScreen()),
-            ),
-          ),
-          IconButton(
-            key: _addButton,
-            tooltip: l10n.addProvider,
-            icon: const Icon(Icons.add),
-            onPressed: () => _openForm(context, ref),
-          ),
-        ],
-      ),
+      appBar: AppBar(),
+      bottomNavigationBar: ActionBar([
+        ActionBarItem(
+          key: const Key('llm.add'),
+          label: l10n.addProvider,
+          primary: true,
+          onPressed: () => _openForm(context, ref),
+        ),
+      ]),
       body: PageBody(
         child: providers.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -56,52 +45,71 @@ class LlmProvidersScreen extends ConsumerWidget {
               child: Text(l10n.retry),
             ),
           ),
-          data: (providers) => providers.isEmpty
-              ? EmptyState(
-                  icon: Icons.key_outlined,
-                  message: l10n.llmProvidersEmpty,
-                )
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                  children: [
-                    for (final provider in providers)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: _ProviderCard(
-                          provider: provider,
-                          onAction: (action) => switch (action) {
-                            _ProviderAction.test => _test(
-                              context,
-                              ref,
-                              provider,
-                            ),
-                            _ProviderAction.consent => _grantConsent(
-                              context,
-                              ref,
-                              provider,
-                            ),
-                            _ProviderAction.revoke => _revokeConsent(
-                              context,
-                              ref,
-                              provider,
-                            ),
-                            _ProviderAction.edit => _openForm(
-                              context,
-                              ref,
-                              provider,
-                            ),
-                            _ProviderAction.delete => _delete(
-                              context,
-                              ref,
-                              provider,
-                            ),
-                          },
-                        ),
-                      ),
-                  ],
-                ),
+          data: (providers) => _list(context, ref, providers),
         ),
       ),
+    );
+  }
+
+  Widget _list(
+    BuildContext context,
+    WidgetRef ref,
+    List<LlmProvider> providers,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final quiet = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final active = providers.where((provider) => provider.enabled).toList();
+    BorderSide line(bool strong) => strong
+        ? BorderSide(color: theme.colorScheme.onSurface, width: 2)
+        : BorderSide(color: theme.colorScheme.outlineVariant);
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      children: [
+        PageTitle(l10n.llmProviders),
+        const SizedBox(height: 6),
+        Text(
+          providers.isEmpty ? l10n.llmProvidersEmpty : l10n.providersHelp,
+          style: quiet,
+        ),
+        const SizedBox(height: 20),
+        for (final (index, provider) in providers.indexed)
+          Container(
+            padding: const EdgeInsets.only(top: 20, bottom: 10),
+            decoration: BoxDecoration(border: Border(top: line(index == 0))),
+            child: _ProviderSection(
+              provider: provider,
+              number: provider.enabled ? active.indexOf(provider) + 1 : null,
+              onTest: () => _test(context, ref, provider),
+              onEdit: () => _openForm(context, ref, provider),
+              onConsent: () => provider.aiConsented
+                  ? _revokeConsent(context, ref, provider)
+                  : _grantConsent(context, ref, provider),
+            ),
+          ),
+        if (providers.isNotEmpty)
+          DecoratedBox(
+            decoration: BoxDecoration(border: Border(top: line(true))),
+            child: FormRow(
+              key: const Key('llm.routes'),
+              label: l10n.taskRouting,
+              value: ref.watch(llmRoutesProvider).value?.isEmpty ?? false
+                  ? l10n.routeAutomatic
+                  : null,
+              minHeight: 62,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const LlmRoutesScreen(),
+                ),
+              ),
+            ),
+          ),
+        const SizedBox(height: 14),
+        Text(l10n.providersPrivacy, style: quiet),
+      ],
     );
   }
 
@@ -200,176 +208,187 @@ class LlmProvidersScreen extends ConsumerWidget {
     ref.invalidate(llmProvidersProvider);
     messenger.showSnackBar(SnackBar(content: Text(l10n.aiConsentRevoked)));
   }
-
-  Future<void> _delete(
-    BuildContext context,
-    WidgetRef ref,
-    LlmProvider provider,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.deleteProvider),
-        content: Text(l10n.deleteProviderConfirm(provider.label)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.deleteProvider),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    final id = provider.id;
-    if (id != null) {
-      await ref.read(llmRepositoryProvider).deleteProvider(id);
-      await ref.read(llmKeyStoreProvider).delete(id);
-    }
-    ref.invalidate(llmProvidersProvider);
-    ref.invalidate(providerUsageProvider);
-    ref.invalidate(llmRoutesProvider);
-  }
 }
 
-class _ProviderCard extends ConsumerWidget {
-  const _ProviderCard({required this.provider, required this.onAction});
+class _ProviderSection extends ConsumerWidget {
+  const _ProviderSection({
+    required this.provider,
+    required this.number,
+    required this.onTest,
+    required this.onEdit,
+    required this.onConsent,
+  });
 
   final LlmProvider provider;
-  final void Function(_ProviderAction action) onAction;
+
+  /// Its turn when AI is asked; null when it is disabled.
+  final int? number;
+  final VoidCallback onTest;
+  final VoidCallback onEdit;
+  final VoidCallback onConsent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final id = provider.id;
     final usage = id == null
-        ? AsyncValue<List<LlmTaskUsage>>.data(const <LlmTaskUsage>[])
-        : ref.watch(providerUsageProvider(id));
+        ? const <LlmTaskUsage>[]
+        : ref.watch(providerUsageProvider(id)).value;
+    final problem = !provider.enabled
+        ? l10n.providerInactive
+        : !provider.aiConsented
+        ? l10n.providerNotAllowed
+        : null;
+    Widget action(String label, VoidCallback onPressed) => TextButton(
+      style: TextButton.styleFrom(
+        padding: EdgeInsets.zero,
+        textStyle: theme.textTheme.labelLarge?.copyWith(
+          fontSize: 16,
+          decoration: TextDecoration.underline,
+        ),
+      ),
+      onPressed: onPressed,
+      child: Text(label, semanticsLabel: '$label: ${provider.label}'),
+    );
 
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 8, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(provider.label, style: theme.textTheme.titleMedium),
-              subtitle: Text(
-                '${providerTypeLabel(provider.type, l10n)} · ${provider.model}'
-                '${provider.enabled ? '' : ' · ${l10n.providerDisabled}'}'
-                '${provider.aiConsented ? '' : ' · ${l10n.aiConsentOff}'}',
-                style: theme.textTheme.bodySmall?.copyWith(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 52,
+          child: switch (number) {
+            null => null,
+            final number => Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Semantics(
+                label: l10n.providerOrder(number),
+                excludeSemantics: true,
+                child: AnswerOval(
+                  filled: provider.aiConsented,
+                  label: '$number',
+                ),
+              ),
+            ),
+          },
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  provider.label,
+                  style: theme.textTheme.headlineSmall,
+                ),
+              ),
+              Text(
+                provider.model,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontSize: 16,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-              trailing: PopupMenuButton<_ProviderAction>(
-                onSelected: onAction,
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: _ProviderAction.test,
-                    child: Text(l10n.testConnection),
-                  ),
-                  PopupMenuItem(
-                    value: provider.aiConsented
-                        ? _ProviderAction.revoke
-                        : _ProviderAction.consent,
-                    child: Text(
-                      provider.aiConsented
-                          ? l10n.revokeAiConsent
-                          : l10n.grantAiConsent,
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: _ProviderAction.edit,
-                    child: Text(l10n.editProvider),
-                  ),
-                  PopupMenuItem(
-                    value: _ProviderAction.delete,
-                    child: Text(l10n.deleteProvider),
-                  ),
+              const SizedBox(height: 10),
+              if (problem != null)
+                Text(problem, style: theme.textTheme.bodyLarge),
+              if (usage != null)
+                _Usage(
+                  provider: provider,
+                  usage: usage,
+                  // Next to the reason it is unused, a zero says nothing.
+                  hideUnused: problem != null,
+                ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 22,
+                children: [
+                  if (provider.aiConsented)
+                    action(l10n.testConnection, onTest)
+                  else
+                    action(l10n.grantAiConsent, onConsent),
+                  action(l10n.edit, onEdit),
+                  if (provider.aiConsented)
+                    action(l10n.revokeAiConsent, onConsent),
                 ],
               ),
-            ),
-            usage.when(
-              loading: () => const SizedBox.shrink(),
-              error: (error, stackTrace) => const SizedBox.shrink(),
-              data: (usage) => _Usage(provider: provider, usage: usage),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
 
 class _Usage extends StatelessWidget {
-  const _Usage({required this.provider, required this.usage});
+  const _Usage({
+    required this.provider,
+    required this.usage,
+    required this.hideUnused,
+  });
 
   final LlmProvider provider;
   final List<LlmTaskUsage> usage;
+  final bool hideUnused;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final tokens = usage.fold(
       LlmTokenUsage.zero,
       (sum, row) => sum + row.usage,
     );
+    if (tokens.total == 0 && hideUnused) return const SizedBox.shrink();
+
+    final number = NumberFormat.decimalPattern(l10n.localeName);
+    final dollars = NumberFormat.currency(
+      locale: l10n.localeName,
+      symbol: r'$',
+      decimalDigits: 2,
+    );
+    final total = number.format(tokens.total);
     final cost = estimateCost(provider, tokens);
-    final capped = provider.isOverCap(tokens);
+    final used = [
+      for (final row in usage)
+        if (row.usage.total > 0)
+          '${taskLabel(row.task, l10n)} ${number.format(row.usage.total)}',
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          provider.type == LlmProviderType.custom
-              ? l10n.usageTokensToday(_number(tokens.total))
-              : l10n.usageToday(
-                  _number(tokens.total),
-                  cost < 0.01 && cost > 0
-                      ? '<\$0.01'
-                      : '\$${cost.toStringAsFixed(2)}',
-                ),
-          style: Theme.of(context).textTheme.bodyMedium,
+          // A custom model's price is unknown.
+          cost == 0
+              ? l10n.usageTokensToday(total)
+              : cost < 0.01
+              ? l10n.usageTodayUnder(total, dollars.format(0.01))
+              : l10n.usageToday(total, dollars.format(cost)),
+          style: theme.textTheme.bodyLarge,
         ),
-        for (final row in usage)
-          if (row.usage.total > 0)
-            Text(
-              l10n.usageTask(
-                taskLabel(row.task, l10n),
-                row.usage.input,
-                row.usage.cached,
-                row.usage.output,
-              ),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+        if (used.isNotEmpty)
+          Text(
+            [
+              used.first,
+              for (final row in used.skip(1)) row.toLowerCase(),
+            ].join(', '),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
-        if (capped)
+          ),
+        if (provider.isOverCap(tokens))
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               l10n.dailyCapReached,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.error,
+              ),
             ),
           ),
       ],
     );
-  }
-
-  static String _number(int value) {
-    final digits = value.toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
-      buffer.write(digits[i]);
-    }
-    return buffer.toString();
   }
 }

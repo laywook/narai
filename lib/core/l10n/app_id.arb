@@ -18,20 +18,16 @@
     }
   },
   "deckSettings": "Pengaturan dek",
-  "enabledDirections": "Arah yang aktif",
-  "dailyLimits": "Batas harian",
-  "newEntriesPerDay": "Entri baru per hari",
-  "reviewsPerDay": "Ulasan per hari",
-  "roundSize": "Ukuran ronde",
-  "leechThreshold": "Lupa sebelum ditangguhkan",
-  "unlockStability": "Stabilitas untuk membuka (hari)",
-  "unlockStabilityHelp": "Arti→kanji dan arti→bacaan tetap tersembunyi sampai arah mengenali mencapai stabilitas ini.",
+  "newEntriesPerDay": "Kata baru per hari",
+  "reviewsPerDay": "Kartu per hari",
+  "roundSize": "Kartu per ronde",
+  "leechThreshold": "Batas lupa per kartu",
+  "unlockStability": "Soal arti setelah (hari)",
   "dayBoundary": "Hari dimulai pukul",
   "reminders": "Pengingat harian",
   "reminderTime": "Waktu pengingat",
   "deckSaveError": "Dek gagal disimpan.",
   "settingsSaveError": "Pengaturan gagal disimpan.",
-  "invalidSettings": "Masukkan angka lebih dari nol.",
   "selectDirection": "Biarkan setidaknya satu arah aktif.",
   "answerPrompt": "Pilih arti yang benar",
   "answerPromptReading": "Pilih bacaan yang benar",
@@ -53,7 +49,7 @@
   "decoyReportError": "Pengecoh gagal dilaporkan.",
   "regenerateDecoys": "Buat ulang semua pengecoh",
   "decoyPoolFailed": "Sebagian pengecoh gagal dibuat.",
-  "decoysRegenerated": "Kumpulan pengecoh dibuat ulang.",
+  "decoysRegenerated": "Pengecoh dibuat ulang.",
   "regenerateError": "Pengecoh gagal dibuat ulang.",
   "replaceManualTitle": "Ganti pengecoh ini?",
   "replaceManualBody": "Kumpulan ini ditandai sebagai hasil suntinganmu. Membuat ulang akan mengganti pengecohnya.",
@@ -178,7 +174,7 @@
     }
   },
   "dictionaryPackKeep": "Tetap pakai kamus ini",
-  "attributionTitle": "Tentang",
+  "attributionTitle": "Tentang Narai",
   "attributionJmdict": "JMdict © Electronic Dictionary Research and Development Group (EDRDG), CC BY-SA 4.0.",
   "attributionJlpt": "Daftar kosakata JLPT © Jonathan Waller (tanos.co.uk), CC BY.",
   "attributionFont": "Zen Old Mincho © 2021, Zen Kaku Gothic New © 2022, Klee One © 2020, dan BIZ UDMincho © 2022 oleh The Zen Old Mincho, Zen Kaku Gothic, Klee, dan BIZ UDMincho Project Authors, SIL Open Font License 1.1.",
@@ -257,7 +253,7 @@
   "gradeHard": "Sulit",
   "gradeGood": "Baik",
   "gradeEasy": "Mudah",
-  "llmProviders": "Penyedia LLM",
+  "llmProviders": "Penyedia AI",
   "llmProvidersEmpty": "Belum ada penyedia. Tambahkan satu untuk membuat pengecoh arti.",
   "addProvider": "Tambah penyedia",
   "editProvider": "Ubah penyedia",
@@ -265,14 +261,6 @@
   "deleteDeck": "Hapus dek",
   "deleteError": "Gagal menghapus.",
   "deleteProvider": "Hapus penyedia",
-  "deleteProviderConfirm": "Hapus {label}? Kunci API dan catatan penggunaannya ikut dihapus.",
-  "@deleteProviderConfirm": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
   "providerType": "Penyedia",
   "providerTypeCustom": "Kustom (kompatibel OpenAI)",
   "providerLabel": "Label",
@@ -286,10 +274,9 @@
   "providerCostCapHint": "Perkiraan dari harga model bawaan.",
   "providerPriority": "Prioritas (kecil lebih dulu)",
   "providerEnabled": "Aktif",
-  "providerDisabled": "nonaktif",
   "providerSaveError": "Penyedia gagal disimpan.",
   "aiConsentTitle": "Izinkan AI?",
-  "aiConsentBody": "Dengan menyetujui, kata, bacaan, arti, kelas kata, dan beberapa jawaban dari dek yang sama akan dikirim ke {provider} untuk membuat saran dan pengecoh. Tidak ada data lain yang dikirim. Anda dapat mencabut izin ini kapan saja.",
+  "aiConsentBody": "Dengan menyetujui, kata, bacaan, arti, kelas kata, dan beberapa jawaban dari dek yang sama akan dikirim ke {provider} untuk membuat saran dan pengecoh. Tidak ada data lain yang dikirim. Kamu bisa mencabut izin ini kapan saja.",
   "@aiConsentBody": {
     "placeholders": {
       "provider": {
@@ -301,9 +288,8 @@
   "aiConsentDecline": "Tidak sekarang",
   "aiConsentGranted": "Izin AI diberikan.",
   "aiConsentRevoked": "Izin AI dicabut.",
-  "aiConsentOff": "izin AI mati",
-  "grantAiConsent": "Izinkan AI",
-  "revokeAiConsent": "Cabut izin AI",
+  "grantAiConsent": "Izinkan",
+  "revokeAiConsent": "Cabut izin",
   "invalidProvider": "Isi label, model, dan URL dasar. Batas harus lebih dari nol.",
   "insecureBaseUrl": "Gunakan alamat https://. http:// hanya boleh untuk localhost dan jaringan pribadi.",
   "noApiKey": "Tambahkan kunci API dulu.",
@@ -324,7 +310,7 @@
       }
     }
   },
-  "usageTokensToday": "Hari ini: {tokens} token",
+  "usageTokensToday": "{tokens} token hari ini",
   "@usageTokensToday": {
     "placeholders": {
       "tokens": {
@@ -332,7 +318,7 @@
       }
     }
   },
-  "usageToday": "Hari ini: {tokens} token · ~{cost} (perkiraan, model bawaan)",
+  "usageToday": "{tokens} token hari ini, sekitar {cost}",
   "@usageToday": {
     "placeholders": {
       "tokens": {
@@ -343,51 +329,30 @@
       }
     }
   },
-  "usageTask": "{task}: {input} masuk · {cached} cache · {output} keluar",
-  "@usageTask": {
-    "placeholders": {
-      "task": {
-        "type": "String"
-      },
-      "input": {
-        "type": "int"
-      },
-      "cached": {
-        "type": "int"
-      },
-      "output": {
-        "type": "int"
-      }
-    }
-  },
   "dailyCapReached": "Batas harian tercapai. Permintaan AI bisa dilanjutkan besok.",
-  "taskRouting": "Perutean tugas",
+  "taskRouting": "Penyedia per tugas",
   "taskRoutingHelp": "Pilih penyedia untuk tiap tugas. Biarkan model kosong untuk memakai bawaan penyedia; model verifikasi yang lebih murah disarankan.",
-  "routeAutomatic": "Otomatis (prioritas penyedia)",
+  "routeAutomatic": "Otomatis",
   "routeProvider": "Penyedia",
   "routeModel": "Model (opsional)",
-  "taskDecoys": "Pembuatan pengecoh",
+  "taskDecoys": "Pengecoh",
   "taskVerify": "Verifikasi",
-  "taskEnrich": "Pengayaan",
+  "taskEnrich": "Saran",
   "settings": "Pengaturan",
-  "more": "Lainnya",
-  "appearance": "Tampilan",
   "theme": "Tema",
   "themeSystem": "Sistem",
   "themeLight": "Terang",
   "themeDark": "Gelap",
-  "questionFont": "Font pertanyaan",
-  "questionFontMincho": "Mincho (gaya JLPT)",
-  "questionFontGothic": "Gothic (font sistem)",
-  "questionFontTextbook": "Gaya buku teks",
-  "questionFontHelp": "Font Mincho diunduh bersama kamus. Font sistem dipakai sampai unduhan selesai.",
+  "questionFont": "Huruf soal",
+  "questionFontMincho": "Mincho",
+  "questionFontGothic": "Gothic",
+  "questionFontTextbook": "Buku teks",
   "autoAdvance": "Lanjut otomatis saat benar",
   "autoAdvanceHelp": "Kartu berikutnya muncul sesaat kemudian. Jawaban salah tetap menunggu tombol Berikutnya.",
-  "backup": "Cadangan",
-  "exportBackup": "Ekspor basis data",
-  "importBackup": "Impor basis data",
+  "exportBackup": "Ekspor cadangan",
+  "importBackup": "Impor cadangan",
   "backupExported": "Cadangan tersimpan.",
-  "backupExportError": "Gagal mengekspor basis data.",
+  "backupExportError": "Cadangan gagal diekspor.",
   "backupImported": "Cadangan dipulihkan.",
   "backupImportError": "Gagal mengimpor cadangan.",
   "backupInvalidFile": "Berkas ini bukan cadangan Narai yang valid.",
@@ -403,7 +368,7 @@
     }
   },
   "backupImportConfirmTitle": "Pulihkan cadangan?",
-  "backupImportConfirmBody": "Ini menggantikan semua dek, entri, kartu, ulasan, dan pengaturan saat ini. Kunci API tidak ada di cadangan dan harus dimasukkan lagi.",
+  "backupImportConfirmBody": "Ini menggantikan semua dek, kata, kartu, ulasan, dan pengaturan saat ini. Kunci API tidak ada di cadangan dan harus dimasukkan lagi.",
   "decreaseNumber": "Kurangi: {label}",
   "@decreaseNumber": {
     "placeholders": {
@@ -554,7 +519,7 @@
     }
   },
   "deleteEntryBody": "Kartu, pengecoh, dan riwayat ulasannya ikut dihapus permanen.",
-  "deleteDeckBody": "{count} kata di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor basis data di Pengaturan dulu.",
+  "deleteDeckBody": "{count} kata di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor cadangan di Pengaturan dulu.",
   "@deleteDeckBody": {
     "placeholders": {
       "count": {
@@ -562,5 +527,59 @@
       }
     }
   },
-  "decoysNotMade": "Pengecoh tidak cukup. Kamu bisa menulisnya sendiri."
+  "decoysNotMade": "Pengecoh tidak cukup. Kamu bisa menulisnya sendiri.",
+  "deckDirections": "Arah soal",
+  "directionCorner": "soal, lalu jawaban",
+  "directionLabel": "{prompt} ke {answer}",
+  "@directionLabel": {
+    "placeholders": {
+      "prompt": {
+        "type": "String"
+      },
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "directionsHelp": "Soal dari arti baru muncul setelah kamu mulai hafal katanya.",
+  "deckLanguageFixed": "Arti dalam {language, select, id{bahasa Indonesia} other{bahasa Inggris}}. Untuk bahasa lain, buat dek baru.",
+  "@deckLanguageFixed": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "decoysStillMissing": "Pengecoh dibuat ulang. Sebagian kata masih kekurangan pengecoh.",
+  "reviewAllDecks": "Ulasan di semua dek",
+  "reminderRefused": "Pengingat dimatikan lagi. Izinkan notifikasi Narai di pengaturan ponsel dulu.",
+  "switchOn": "Nyala",
+  "switchOff": "Mati",
+  "appLanguage": "Bahasa aplikasi",
+  "questionFontPending": "Mincho diunduh bersama kamus. Sampai selesai, font sistem yang dipakai.",
+  "providersHelp": "Dicoba berurutan. Kalau yang pertama gagal, Narai memakai yang berikutnya.",
+  "providersPrivacy": "Yang dikirim hanya kata, bacaan, arti, kelas kata, dan beberapa jawaban dari dek yang sama. Kunci API disimpan di ponselmu.",
+  "providerOrder": "Urutan {number}",
+  "@providerOrder": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "providerInactive": "Nonaktif, jadi tidak dipakai",
+  "providerNotAllowed": "Belum diizinkan, jadi belum dipakai",
+  "edit": "Ubah",
+  "deleteProviderBody": "Kunci API dan catatan penggunaannya ikut dihapus.",
+  "usageTodayUnder": "{tokens} token hari ini, di bawah {cost}",
+  "@usageTodayUnder": {
+    "placeholders": {
+      "tokens": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  }
 }

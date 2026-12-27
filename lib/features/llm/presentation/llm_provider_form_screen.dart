@@ -3,10 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/widgets/action_bar.dart';
 import '../../../core/widgets/ai_consent_dialog.dart';
+import '../../../core/widgets/answer_oval.dart';
+import '../../../core/widgets/confirm_delete.dart';
 import '../../../core/widgets/page_body.dart';
 import '../domain/llm.dart';
 import 'labels.dart';
+import 'providers.dart';
 
 const _saveButton = Key('llm.save');
 const _testButton = Key('llm.test');
@@ -242,6 +247,30 @@ class _LlmProviderFormScreenState extends ConsumerState<LlmProviderFormScreen> {
     }
   }
 
+  Future<void> _delete(LlmProvider provider) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await confirmDelete(
+      context,
+      name: provider.label,
+      body: l10n.deleteProviderBody,
+      action: l10n.deleteProvider,
+    );
+    if (!confirmed || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      // The key first: a failure must not leave one behind without its row.
+      await ref.read(llmKeyStoreProvider).delete(provider.id!);
+      await ref.read(llmRepositoryProvider).deleteProvider(provider.id!);
+      if (!mounted) return;
+      ref.invalidate(llmRoutesProvider);
+      Navigator.of(context).pop(false);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      _show(l10n.deleteError);
+    }
+  }
+
   void _show(String message) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
@@ -253,17 +282,20 @@ class _LlmProviderFormScreenState extends ConsumerState<LlmProviderFormScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_editing == null ? l10n.addProvider : l10n.editProvider),
-        actions: [
-          TextButton(
+      ),
+      bottomNavigationBar: AboveKeyboard(
+        child: ActionBar([
+          ActionBarItem(
             key: _saveButton,
+            label: l10n.save,
+            primary: true,
             onPressed: _saving ? null : _save,
-            child: Text(l10n.save),
           ),
-        ],
+        ]),
       ),
       body: PageBody(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
           children: [
             DropdownButtonFormField<LlmProviderType>(
               isExpanded: true,
@@ -327,54 +359,52 @@ class _LlmProviderFormScreenState extends ConsumerState<LlmProviderFormScreen> {
                 helperText: _hasKey
                     ? l10n.providerApiKeySet
                     : l10n.providerApiKeyHint,
+                helperMaxLines: 3,
               ),
             ),
             const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: _tokenCapField,
-                    controller: _tokenCap,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: l10n.providerDailyTokenCap,
-                    ),
-                  ),
-                ),
-                if (_hasCostCap) ...[
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextField(
-                      key: _costCapField,
-                      controller: _costCap,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: l10n.providerDailyCostCap,
-                        helperText: l10n.providerCostCapHint,
-                        helperMaxLines: 3,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
+            TextField(
+              key: _tokenCapField,
+              controller: _tokenCap,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: l10n.providerDailyTokenCap,
+              ),
             ),
+            if (_hasCostCap) ...[
+              const SizedBox(height: 16),
+              TextField(
+                key: _costCapField,
+                controller: _costCap,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: l10n.providerDailyCostCap,
+                  helperText: l10n.providerCostCapHint,
+                  helperMaxLines: 3,
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             TextField(
               controller: _priority,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(labelText: l10n.providerPriority),
             ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.providerEnabled),
-              value: _enabled,
-              onChanged: (value) => setState(() => _enabled = value),
+            const SizedBox(height: 16),
+            OvalChoice(
+              key: const Key('llm.enabled'),
+              selected: _enabled,
+              ovalWidth: 24,
+              gap: 14,
+              onTap: () => setState(() => _enabled = !_enabled),
+              child: Text(
+                l10n.providerEnabled,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
             OutlinedButton.icon(
               key: _testButton,
               onPressed: _testing ? null : _test,
@@ -389,43 +419,29 @@ class _LlmProviderFormScreenState extends ConsumerState<LlmProviderFormScreen> {
             ),
             if (_testResult case final result?) ...[
               const SizedBox(height: 16),
-              Builder(
-                builder: (context) {
-                  final theme = Theme.of(context);
-                  final scheme = theme.colorScheme;
-                  final accent = _testOk ? scheme.primary : scheme.error;
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Color.alphaBlend(
-                        accent.withValues(alpha: 0.1),
-                        scheme.surface,
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          _testOk
-                              ? Icons.check_circle_outline
-                              : Icons.error_outline,
-                          size: 20,
-                          color: accent,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            result,
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  result,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: _testOk ? null : Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ),
+            ],
+            if (_editing case final provider?) ...[
+              const SizedBox(height: 24),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  key: const Key('llm.delete'),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    foregroundColor: context.semanticColors.pen,
+                  ),
+                  onPressed: _saving ? null : () => _delete(provider),
+                  child: Text(l10n.deleteProvider),
+                ),
               ),
             ],
           ],

@@ -525,7 +525,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Pengecoh tidak cukup'), findsOneWidget);
-    expect(find.text('Kumpulan pengecoh dibuat ulang.'), findsNothing);
+    expect(find.text('Pengecoh dibuat ulang.'), findsNothing);
   });
 
   testWidgets('regenerating a pool keeps unsaved text in the other pools', (

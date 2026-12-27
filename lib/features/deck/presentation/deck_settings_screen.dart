@@ -6,29 +6,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/di/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/action_bar.dart';
+import '../../../core/widgets/answer_oval.dart';
 import '../../../core/widgets/confirm_delete.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../note/domain/card.dart';
+import '../../note/domain/face.dart';
 import '../../review/presentation/providers.dart';
-import '../../settings/domain/settings.dart';
+import '../../review/presentation/review_text.dart';
 import '../../settings/presentation/providers.dart';
 import '../domain/deck.dart';
 import 'labels.dart';
 
-const _saveButton = Key('settings.save');
-const _roundSize = Key('settings.roundSize');
-const _dailyNewEntries = Key('settings.newEntries');
-const _dailyReviews = Key('settings.reviews');
-const _leechThreshold = Key('settings.leechThreshold');
-const _unlockStability = Key('settings.unlockStability');
-const _dayBoundary = Key('settings.dayBoundary');
-const _reminder = Key('settings.reminder');
-const _reminderTime = Key('settings.reminderTime');
-const _fieldBorder = OutlineInputBorder(
-  borderRadius: BorderRadius.all(Radius.circular(12)),
-);
-
+/// One Deck's directions, Decoys and deletion. What applies to every Deck is
+/// in Settings.
 class DeckSettingsScreen extends ConsumerStatefulWidget {
   const DeckSettingsScreen({super.key, required this.deck});
 
@@ -39,92 +31,18 @@ class DeckSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _DeckSettingsScreenState extends ConsumerState<DeckSettingsScreen> {
-  final _round = TextEditingController();
-  final _newNotes = TextEditingController();
-  final _reviews = TextEditingController();
-  final _leech = TextEditingController();
-  final _unlock = TextEditingController();
-  late Set<CardDirection> _directions;
-  int _boundaryHour = 4;
-  bool _reminderEnabled = false;
-  TimeOfDay _reminderTimeOfDay = const TimeOfDay(hour: 8, minute: 0);
-  AppSettings _settings = const AppSettings();
-  bool _loaded = false;
+  late final _directions = widget.deck.enabledDirections.toSet();
   bool _saving = false;
   bool _regenerating = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _directions = widget.deck.enabledDirections.toSet();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final settings = await ref.read(settingsRepositoryProvider).load();
-    if (!mounted) return;
-    setState(() {
-      _round.text = '${settings.roundSize}';
-      _newNotes.text = '${settings.dailyNewEntries}';
-      _reviews.text = '${settings.dailyReviews}';
-      _leech.text = '${settings.leechThreshold}';
-      _unlock.text = '${settings.unlockStability}';
-      _boundaryHour = settings.dayBoundaryHour;
-      _reminderEnabled = settings.reminderEnabled;
-      _reminderTimeOfDay = _parseTime(settings.reminderTime);
-      _settings = settings;
-      _loaded = true;
-    });
-  }
-
-  @override
-  void dispose() {
-    _round.dispose();
-    _newNotes.dispose();
-    _reviews.dispose();
-    _leech.dispose();
-    _unlock.dispose();
-    super.dispose();
-  }
-
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
-    final round = int.tryParse(_round.text);
-    final newNotes = int.tryParse(_newNotes.text);
-    final reviews = int.tryParse(_reviews.text);
-    final leech = int.tryParse(_leech.text);
-    final unlock = double.tryParse(_unlock.text);
-    if (round == null ||
-        newNotes == null ||
-        reviews == null ||
-        leech == null ||
-        unlock == null ||
-        round <= 0 ||
-        newNotes <= 0 ||
-        reviews <= 0 ||
-        leech <= 0 ||
-        unlock <= 0) {
-      _show(l10n.invalidSettings);
-      return;
-    }
     setState(() => _saving = true);
     try {
       final now = DateTime.now();
       final addedCards = await ref
           .read(deckRepositoryProvider)
           .saveEnabledDirections(widget.deck.id, _directions, now);
-      final settings = _settings.copyWith(
-        roundSize: round,
-        dayBoundaryHour: _boundaryHour,
-        dailyNewEntries: newNotes,
-        dailyReviews: reviews,
-        leechThreshold: leech,
-        unlockStability: unlock,
-        reminderEnabled: _reminderEnabled,
-        reminderTime: _formatTime(_reminderTimeOfDay),
-      );
-      await ref.read(settingsRepositoryProvider).save(settings);
-      ref.invalidate(appSettingsProvider);
       if (addedCards > 0) {
         // The new Cards stay out of review until their Decoys are ready. Their
         // jobs are saved, so a failure here is retried on the next launch.
@@ -135,15 +53,8 @@ class _DeckSettingsScreenState extends ConsumerState<DeckSettingsScreen> {
             .catchError((_) {});
         if (upgrade != null) unawaited(upgrade.run(now));
       }
-      final reminders = ref.read(reminderServiceProvider);
-      if (reminders != null) {
-        unawaited(
-          reminders
-              .sync(settings, requestPermission: settings.reminderEnabled)
-              .catchError((_) {}),
-        );
-      }
       if (!mounted) return;
+      planReminder(ref);
       Navigator.of(context).maybePop();
     } catch (_) {
       if (!mounted) return;
@@ -158,10 +69,11 @@ class _DeckSettingsScreenState extends ConsumerState<DeckSettingsScreen> {
     final upgrade = ref.read(upgradeDecoyPoolsProvider);
     final l10n = AppLocalizations.of(context);
     setState(() => _regenerating = true);
-    var message = l10n.decoysRegenerated;
+    String message;
     try {
       final now = DateTime.now();
-      await fill.regenerateDeck(widget.deck.id, now);
+      final complete = await fill.regenerateDeck(widget.deck.id, now);
+      message = complete ? l10n.decoysRegenerated : l10n.decoysStillMissing;
       if (upgrade != null) unawaited(upgrade.run(now));
     } catch (_) {
       message = l10n.regenerateError;
@@ -202,9 +114,9 @@ class _DeckSettingsScreenState extends ConsumerState<DeckSettingsScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _toggleDirection(CardDirection direction, bool enabled) {
+  void _toggle(CardDirection direction) {
     setState(() {
-      if (enabled) {
+      if (!_directions.contains(direction)) {
         _directions.add(direction);
       } else if (_directions.length > 1) {
         _directions.remove(direction);
@@ -214,129 +126,42 @@ class _DeckSettingsScreenState extends ConsumerState<DeckSettingsScreen> {
     });
   }
 
-  Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _reminderTimeOfDay,
-    );
-    if (picked != null) setState(() => _reminderTimeOfDay = picked);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (!_loaded) {
-      return Scaffold(
-        appBar: AppBar(title: Text(l10n.deckSettings)),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-
+    final theme = Theme.of(context);
+    final quiet = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.deckSettings),
-        actions: [
-          TextButton(
-            key: _saveButton,
-            onPressed: _saving ? null : _save,
-            child: Text(l10n.save),
-          ),
-        ],
-      ),
+      appBar: AppBar(),
+      bottomNavigationBar: ActionBar([
+        ActionBarItem(
+          key: const Key('settings.save'),
+          label: l10n.save,
+          primary: true,
+          onPressed: _saving ? null : _save,
+        ),
+      ]),
       body: PageBody(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
           children: [
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.glossLanguage),
-              subtitle: Text(
-                '${glossLanguageLabel(widget.deck.language, l10n)}\n'
-                '${l10n.deckLanguageLocked}',
-              ),
+            PageTitle(widget.deck.name),
+            const SizedBox(height: 3),
+            Text(
+              l10n.deckLanguageFixed(widget.deck.language.name),
+              style: quiet,
             ),
-            const Divider(),
-            SectionHeader(l10n.enabledDirections),
-            for (final direction in allCardDirections)
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  '${faceLabel(direction.prompt, l10n)} → '
-                  '${faceLabel(direction.answer, l10n)}',
-                ),
-                value: _directions.contains(direction),
-                onChanged: (enabled) => _toggleDirection(direction, enabled),
-              ),
-            const Divider(),
-            SectionHeader(l10n.dailyLimits),
-            _NumberField(
-              fieldKey: _dailyNewEntries,
-              controller: _newNotes,
-              label: l10n.newEntriesPerDay,
-            ),
-            _NumberField(
-              fieldKey: _dailyReviews,
-              controller: _reviews,
-              label: l10n.reviewsPerDay,
-            ),
-            _NumberField(
-              fieldKey: _roundSize,
-              controller: _round,
-              label: l10n.roundSize,
-            ),
-            _NumberField(
-              fieldKey: _leechThreshold,
-              controller: _leech,
-              label: l10n.leechThreshold,
-            ),
-            TextField(
-              key: _unlockStability,
-              controller: _unlock,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(
-                labelText: l10n.unlockStability,
-                helperText: l10n.unlockStabilityHelp,
-                border: _fieldBorder,
-              ),
+            SectionHeader(l10n.deckDirections),
+            _Directions(
+              language: widget.deck.language,
+              selected: _directions,
+              onToggle: _toggle,
             ),
             const SizedBox(height: 12),
-            const Divider(),
-            DropdownButtonFormField<int>(
-              isExpanded: true,
-              key: _dayBoundary,
-              initialValue: _boundaryHour,
-              decoration: InputDecoration(
-                labelText: l10n.dayBoundary,
-                border: _fieldBorder,
-              ),
-              items: [
-                for (var hour = 0; hour < 24; hour++)
-                  DropdownMenuItem(value: hour, child: Text(_hour(hour))),
-              ],
-              onChanged: (hour) {
-                if (hour != null) setState(() => _boundaryHour = hour);
-              },
-            ),
-            const SizedBox(height: 16),
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              key: _reminder,
-              title: Text(l10n.reminders),
-              value: _reminderEnabled,
-              onChanged: (enabled) =>
-                  setState(() => _reminderEnabled = enabled),
-            ),
-            if (_reminderEnabled)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                key: _reminderTime,
-                title: Text(l10n.reminderTime),
-                trailing: Text(_formatTime(_reminderTimeOfDay)),
-                onTap: _pickTime,
-              ),
-            const Divider(),
+            Text(l10n.directionsHelp, style: quiet),
+            const SizedBox(height: 26),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton(
@@ -365,41 +190,152 @@ class _DeckSettingsScreenState extends ConsumerState<DeckSettingsScreen> {
   }
 }
 
-class _NumberField extends StatelessWidget {
-  const _NumberField({
-    required this.fieldKey,
-    required this.controller,
-    required this.label,
+/// Every direction as an oval, where a prompt's row meets its answer's column.
+/// Large text gets a list instead.
+class _Directions extends ConsumerWidget {
+  const _Directions({
+    required this.language,
+    required this.selected,
+    required this.onToggle,
   });
 
-  final Key fieldKey;
-  final TextEditingController controller;
-  final String label;
+  final GlossLanguage language;
+  final Set<CardDirection> selected;
+  final ValueChanged<CardDirection> onToggle;
+
+  static const _column = 72.0;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 16),
-    child: TextField(
-      key: fieldKey,
-      controller: controller,
-      keyboardType: TextInputType.number,
-      decoration: InputDecoration(labelText: label, border: _fieldBorder),
-    ),
-  );
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final questionFamily = ref.watch(questionFamilyProvider);
 
-String _formatTime(TimeOfDay time) =>
-    '${time.hour.toString().padLeft(2, '0')}:'
-    '${time.minute.toString().padLeft(2, '0')}';
+    Key key(CardDirection direction) =>
+        Key('direction.${direction.prompt.name}.${direction.answer.name}');
+    String label(CardDirection direction) => l10n.directionLabel(
+      faceLabel(direction.prompt, l10n),
+      faceLabel(direction.answer, l10n),
+    );
+    Widget row(Widget child, {double line = 1}) => Container(
+      constraints: const BoxConstraints(minHeight: 44),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(
+            width: line,
+            color: line == 1
+                ? theme.colorScheme.outlineVariant
+                : theme.colorScheme.onSurface,
+          ),
+        ),
+      ),
+      child: child,
+    );
 
-TimeOfDay _parseTime(String value) {
-  final parts = value.split(':');
-  final hour = parts.length == 2 ? int.tryParse(parts[0]) : null;
-  final minute = parts.length == 2 ? int.tryParse(parts[1]) : null;
-  if (hour == null || minute == null || hour > 23 || minute > 59) {
-    return const TimeOfDay(hour: 8, minute: 0);
+    if (usesLargeText(context)) {
+      return Column(
+        children: [
+          for (final (index, direction) in allCardDirections.indexed)
+            row(
+              line: index == 0 ? 2 : 1,
+              OvalChoice(
+                key: key(direction),
+                selected: selected.contains(direction),
+                gap: 14,
+                onTap: () => onToggle(direction),
+                child: Text(label(direction), style: theme.textTheme.bodyLarge),
+              ),
+            ),
+        ],
+      );
+    }
+
+    Widget cell(CardDirection direction) => MergeSemantics(
+      child: Semantics(
+        checked: selected.contains(direction),
+        label: label(direction),
+        child: InkWell(
+          key: key(direction),
+          onTap: () => onToggle(direction),
+          child: Center(
+            child: AnswerOval(filled: selected.contains(direction)),
+          ),
+        ),
+      ),
+    );
+
+    return Column(
+      children: [
+        // Every oval names its own direction to screen readers.
+        ExcludeSemantics(
+          child: row(
+            line: 2,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.directionCorner,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                for (final face in Face.values)
+                  SizedBox(
+                    width: _column,
+                    child: Text(
+                      faceLabel(face, l10n),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyLarge?.copyWith(fontSize: 16),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        for (final prompt in Face.values)
+          row(
+            SizedBox(
+              height: 76,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ExcludeSemantics(
+                        child: FaceText(
+                          _sample(prompt),
+                          face: prompt,
+                          family: questionFamily,
+                          size: prompt == Face.kanji ? 34 : 24,
+                          glossSize: 21,
+                        ),
+                      ),
+                    ),
+                  ),
+                  for (final answer in Face.values)
+                    SizedBox(
+                      width: _column,
+                      child: prompt == answer
+                          ? null
+                          : cell(CardDirection(prompt, answer)),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        const Divider(height: 1),
+      ],
+    );
   }
-  return TimeOfDay(hour: hour, minute: minute);
-}
 
-String _hour(int hour) => '${hour.toString().padLeft(2, '0')}:00';
+  String _sample(Face face) => switch (face) {
+    Face.kanji => '友達',
+    Face.reading => 'ともだち',
+    Face.gloss => switch (language) {
+      GlossLanguage.id => 'teman',
+      GlossLanguage.en => 'friend',
+    },
+  };
+}

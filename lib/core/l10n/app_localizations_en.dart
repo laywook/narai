@@ -52,29 +52,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deckSettings => 'Deck settings';
 
   @override
-  String get enabledDirections => 'Enabled directions';
+  String get newEntriesPerDay => 'New words per day';
 
   @override
-  String get dailyLimits => 'Daily limits';
+  String get reviewsPerDay => 'Cards per day';
 
   @override
-  String get newEntriesPerDay => 'New entries per day';
+  String get roundSize => 'Cards per round';
 
   @override
-  String get reviewsPerDay => 'Reviews per day';
+  String get leechThreshold => 'Lapse limit per card';
 
   @override
-  String get roundSize => 'Round size';
-
-  @override
-  String get leechThreshold => 'Lapses before suspension';
-
-  @override
-  String get unlockStability => 'Unlock stability (days)';
-
-  @override
-  String get unlockStabilityHelp =>
-      'Gloss→kanji and Gloss→reading stay hidden until recognition directions reach this stability.';
+  String get unlockStability => 'Meaning questions after (days)';
 
   @override
   String get dayBoundary => 'Day starts at';
@@ -90,9 +80,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSaveError => 'Could not save the settings.';
-
-  @override
-  String get invalidSettings => 'Enter a number greater than zero.';
 
   @override
   String get selectDirection => 'Keep at least one direction enabled.';
@@ -139,7 +126,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get decoyPoolFailed => 'Some decoys could not be made.';
 
   @override
-  String get decoysRegenerated => 'Decoy pools regenerated.';
+  String get decoysRegenerated => 'Decoys regenerated.';
 
   @override
   String get regenerateError => 'Could not regenerate decoys.';
@@ -406,7 +393,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dictionaryPackKeep => 'Keep this dictionary';
 
   @override
-  String get attributionTitle => 'About';
+  String get attributionTitle => 'About Narai';
 
   @override
   String get attributionJmdict =>
@@ -521,7 +508,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gradeEasy => 'Easy';
 
   @override
-  String get llmProviders => 'LLM providers';
+  String get llmProviders => 'AI providers';
 
   @override
   String get llmProvidersEmpty =>
@@ -544,11 +531,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteProvider => 'Delete provider';
-
-  @override
-  String deleteProviderConfirm(String label) {
-    return 'Delete $label? Its API key and usage records are removed.';
-  }
 
   @override
   String get providerType => 'Provider';
@@ -591,9 +573,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get providerEnabled => 'Enabled';
 
   @override
-  String get providerDisabled => 'disabled';
-
-  @override
   String get providerSaveError => 'Could not save the provider.';
 
   @override
@@ -601,7 +580,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String aiConsentBody(String provider) {
-    return 'If you agree, the word, reading, gloss, part of speech and a few answers from the same deck are sent to $provider to make suggestions and decoys. Nothing else is sent. You can revoke this consent at any time.';
+    return 'If you agree, the word, reading, meaning, part of speech and a few answers from the same deck are sent to $provider to make suggestions and decoys. Nothing else is sent. You can revoke this consent at any time.';
   }
 
   @override
@@ -617,13 +596,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiConsentRevoked => 'AI consent revoked.';
 
   @override
-  String get aiConsentOff => 'AI consent off';
+  String get grantAiConsent => 'Allow';
 
   @override
-  String get grantAiConsent => 'Allow AI';
-
-  @override
-  String get revokeAiConsent => 'Revoke AI consent';
+  String get revokeAiConsent => 'Revoke consent';
 
   @override
   String get invalidProvider =>
@@ -651,17 +627,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String usageTokensToday(String tokens) {
-    return 'Today: $tokens tokens';
+    return '$tokens tokens today';
   }
 
   @override
   String usageToday(String tokens, String cost) {
-    return 'Today: $tokens tokens · ~$cost (estimate, default model)';
-  }
-
-  @override
-  String usageTask(String task, int input, int cached, int output) {
-    return '$task: $input in · $cached cached · $output out';
+    return '$tokens tokens today, about $cost';
   }
 
   @override
@@ -669,14 +640,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Daily cap reached. AI requests can resume tomorrow.';
 
   @override
-  String get taskRouting => 'Task routing';
+  String get taskRouting => 'Provider per task';
 
   @override
   String get taskRoutingHelp =>
       'Choose a provider per task. Leave the model blank to use the provider\'s default; a cheaper verify model is a good idea.';
 
   @override
-  String get routeAutomatic => 'Automatic (provider priority)';
+  String get routeAutomatic => 'Automatic';
 
   @override
   String get routeProvider => 'Provider';
@@ -685,22 +656,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routeModel => 'Model (optional)';
 
   @override
-  String get taskDecoys => 'Decoy generation';
+  String get taskDecoys => 'Decoys';
 
   @override
   String get taskVerify => 'Verification';
 
   @override
-  String get taskEnrich => 'Enrichment';
+  String get taskEnrich => 'Suggestions';
 
   @override
   String get settings => 'Settings';
-
-  @override
-  String get more => 'More';
-
-  @override
-  String get appearance => 'Appearance';
 
   @override
   String get theme => 'Theme';
@@ -718,17 +683,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get questionFont => 'Question font';
 
   @override
-  String get questionFontMincho => 'Mincho (JLPT style)';
+  String get questionFontMincho => 'Mincho';
 
   @override
-  String get questionFontGothic => 'Gothic (system font)';
+  String get questionFontGothic => 'Gothic';
 
   @override
-  String get questionFontTextbook => 'Textbook style';
-
-  @override
-  String get questionFontHelp =>
-      'Mincho is downloaded with the dictionary. The system font is used until the download completes.';
+  String get questionFontTextbook => 'Textbook';
 
   @override
   String get autoAdvance => 'Continue automatically when correct';
@@ -738,19 +699,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'The next card appears after a moment. Wrong answers still wait for Next.';
 
   @override
-  String get backup => 'Backup';
+  String get exportBackup => 'Export backup';
 
   @override
-  String get exportBackup => 'Export database';
-
-  @override
-  String get importBackup => 'Import database';
+  String get importBackup => 'Import backup';
 
   @override
   String get backupExported => 'Backup saved.';
 
   @override
-  String get backupExportError => 'Could not export the database.';
+  String get backupExportError => 'Could not export the backup.';
 
   @override
   String get backupImported => 'Backup restored.';
@@ -771,7 +729,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupImportConfirmBody =>
-      'This replaces all current decks, entries, cards, reviews and settings. API keys are not in the backup and must be entered again.';
+      'This replaces all current decks, words, cards, reviews and settings. API keys are not in the backup and must be entered again.';
 
   @override
   String decreaseNumber(String label) {
@@ -943,10 +901,89 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count words',
       one: '1 word',
     );
-    return 'This permanently removes $_temp0 and all their review history. To keep a copy, export the database in Settings first.';
+    return 'This permanently removes $_temp0 and all their review history. To keep a copy, export a backup in Settings first.';
   }
 
   @override
   String get decoysNotMade =>
       'Not enough decoys could be made. You can type your own.';
+
+  @override
+  String get deckDirections => 'Question directions';
+
+  @override
+  String get directionCorner => 'question, then answer';
+
+  @override
+  String directionLabel(String prompt, String answer) {
+    return '$prompt to $answer';
+  }
+
+  @override
+  String get directionsHelp =>
+      'Questions from the meaning appear once you start to know the word.';
+
+  @override
+  String deckLanguageFixed(String language) {
+    String _temp0 = intl.Intl.selectLogic(language, {
+      'id': 'Indonesian',
+      'other': 'English',
+    });
+    return 'Meanings in $_temp0. For another language, create a new deck.';
+  }
+
+  @override
+  String get decoysStillMissing =>
+      'Decoys regenerated. Some words still need more decoys.';
+
+  @override
+  String get reviewAllDecks => 'Reviews in every deck';
+
+  @override
+  String get reminderRefused =>
+      'The reminder is off again. Allow Narai\'s notifications in your phone\'s settings first.';
+
+  @override
+  String get switchOn => 'On';
+
+  @override
+  String get switchOff => 'Off';
+
+  @override
+  String get appLanguage => 'App language';
+
+  @override
+  String get questionFontPending =>
+      'Mincho is downloaded with the dictionary. Until then, the system font is used.';
+
+  @override
+  String get providersHelp =>
+      'Tried in order. If the first one fails, Narai uses the next.';
+
+  @override
+  String get providersPrivacy =>
+      'Only the word, reading, meaning, part of speech and a few answers from the same deck are sent. API keys are stored on your phone.';
+
+  @override
+  String providerOrder(int number) {
+    return 'Number $number';
+  }
+
+  @override
+  String get providerInactive => 'Disabled, so not used';
+
+  @override
+  String get providerNotAllowed => 'Not allowed yet, so not used';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get deleteProviderBody =>
+      'Its API key and usage records are removed too.';
+
+  @override
+  String usageTodayUnder(String tokens, String cost) {
+    return '$tokens tokens today, under $cost';
+  }
 }

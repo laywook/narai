@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:narai/core/database/database.dart';
 import 'package:narai/core/di/providers.dart';
 import 'package:narai/core/router/app.dart';
+import 'package:narai/core/widgets/form_row.dart';
 import 'package:narai/features/deck/data/deck_repository.dart';
 import 'package:narai/features/note/data/entry_repository.dart';
 import 'package:narai/features/review/data/review_repository.dart';
@@ -81,7 +82,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.byKey(const Key('settings.import')),
       200,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
   }
@@ -102,10 +103,8 @@ void main() {
     expect(find.byKey(const Key('settings.backupProgress')), findsOneWidget);
     expect(
       tester
-          .widget<OutlinedButton>(
-            find.widgetWithText(OutlinedButton, 'Export database'),
-          )
-          .onPressed,
+          .widget<FormRow>(find.widgetWithText(FormRow, 'Export backup'))
+          .onTap,
       isNull,
     );
     final decoded = jsonDecode(files.saved!) as Map<String, dynamic>;
@@ -132,7 +131,7 @@ void main() {
     await tester.tap(find.byKey(const Key('settings.export')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Could not export the database.'), findsOneWidget);
+    expect(find.text('Could not export the backup.'), findsOneWidget);
     expect(find.byKey(const Key('settings.backupProgress')), findsNothing);
   });
 
@@ -151,7 +150,7 @@ void main() {
     await tester.tap(find.byKey(const Key('settings.import')));
     await tester.pumpAndSettle();
     expect(find.text('Restore backup?'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('settings.importConfirm')));
+    await tester.tap(find.byKey(const Key('sheet.confirm')));
     await tester.pumpAndSettle();
 
     expect(find.text('Backup restored.'), findsOneWidget);
@@ -185,7 +184,7 @@ void main() {
     await openSettings(tester);
     await tester.tap(find.byKey(const Key('settings.import')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('settings.importConfirm')));
+    await tester.tap(find.byKey(const Key('sheet.confirm')));
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -212,7 +211,7 @@ void main() {
     await openSettings(tester);
     await tester.tap(find.byKey(const Key('settings.import')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('settings.importConfirm')));
+    await tester.tap(find.byKey(const Key('sheet.confirm')));
     await tester.pumpAndSettle();
 
     expect(
@@ -232,7 +231,7 @@ void main() {
     files.onRead = () => pending.future;
     await tester.tap(find.byKey(const Key('settings.import')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('settings.importConfirm')));
+    await tester.tap(find.byKey(const Key('sheet.confirm')));
     await tester.pump(const Duration(seconds: 1));
 
     await tester.binding.handlePopRoute();
@@ -256,7 +255,7 @@ void main() {
     files.readContents = null;
     await tester.tap(find.byKey(const Key('settings.import')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('settings.importConfirm')));
+    await tester.tap(find.byKey(const Key('sheet.confirm')));
     await tester.pumpAndSettle();
 
     expect(find.text('Backup restored.'), findsNothing);
@@ -283,7 +282,7 @@ void main() {
     await openSettings(tester);
     await tester.tap(find.byKey(const Key('settings.import')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('settings.importConfirm')));
+    await tester.tap(find.byKey(const Key('sheet.confirm')));
     await tester.pumpAndSettle();
 
     expect(scheduler.cancelled, 1);
@@ -310,7 +309,7 @@ void main() {
     await openSettings(tester);
     await tester.tap(find.byKey(const Key('settings.import')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('settings.importConfirm')));
+    await tester.tap(find.byKey(const Key('sheet.confirm')));
     await tester.pumpAndSettle();
 
     expect(scheduler.cancelled, 1);
@@ -341,6 +340,7 @@ class _FakeReminderScheduler implements ReminderScheduler {
     DateTime at, {
     required int dueCount,
     required bool daily,
+    AppLanguage? language,
   }) async {
     scheduledAt = at;
     scheduledDue = dueCount;

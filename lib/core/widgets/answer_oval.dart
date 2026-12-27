@@ -55,6 +55,7 @@ class OvalChoice extends StatelessWidget {
     this.radio = false,
     this.ovalWidth = 30,
     this.gap = 22,
+    this.above,
   });
 
   final bool selected;
@@ -66,6 +67,9 @@ class OvalChoice extends StatelessWidget {
   final double ovalWidth;
   final double gap;
 
+  /// Shown over the oval as part of the control, such as a sample.
+  final Widget? above;
+
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: Semantics(
@@ -74,19 +78,26 @@ class OvalChoice extends StatelessWidget {
       enabled: onTap != null,
       child: InkWell(
         onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Row(
-            children: [
-              AnswerOval(
-                filled: selected,
-                width: ovalWidth,
-                enabled: onTap != null,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ?above,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                children: [
+                  AnswerOval(
+                    filled: selected,
+                    width: ovalWidth,
+                    enabled: onTap != null,
+                  ),
+                  SizedBox(width: gap),
+                  Expanded(child: child),
+                ],
               ),
-              SizedBox(width: gap),
-              Expanded(child: child),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     ),
