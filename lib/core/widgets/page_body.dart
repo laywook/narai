@@ -31,3 +31,21 @@ class PageBody extends StatelessWidget {
     ),
   );
 }
+
+/// A page's own name, for pages without a title in their app bar.
+class PageTitle extends StatelessWidget {
+  const PageTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    namesRoute: true,
+    child: Text(
+      text,
+      locale: const Locale('ja'),
+      style: Theme.of(context).textTheme.headlineMedium,
+    ),
+  );
+}

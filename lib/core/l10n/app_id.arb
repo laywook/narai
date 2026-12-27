@@ -9,24 +9,8 @@
   "languageIndonesian": "Bahasa Indonesia",
   "languageEnglish": "Inggris",
   "deckLanguageLocked": "Bahasa arti tidak dapat diubah. Untuk belajar dalam bahasa lain, buat dek baru.",
-  "entriesCount": "{count} entri",
+  "entriesCount": "{count} kata",
   "@entriesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "reviewDue": "Ulasan ({count})",
-  "@reviewDue": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "dueCount": "{count} jatuh tempo",
-  "@dueCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -67,7 +51,7 @@
   "reportDecoy": "Laporkan pengecoh ini",
   "decoyReported": "Pengecoh dihapus dan kumpulan diisi ulang.",
   "decoyReportError": "Pengecoh gagal dilaporkan.",
-  "regenerateDecoys": "Buat ulang pengecoh",
+  "regenerateDecoys": "Buat ulang semua pengecoh",
   "decoyPoolFailed": "Sebagian pengecoh gagal dibuat.",
   "decoysRegenerated": "Kumpulan pengecoh dibuat ulang.",
   "regenerateError": "Pengecoh gagal dibuat ulang.",
@@ -109,7 +93,7 @@
   },
   "loadError": "Kartu gagal dimuat.",
   "retry": "Coba lagi",
-  "addEntry": "Tambah entri",
+  "addEntry": "Tambah kata",
   "editEntry": "Ubah entri",
   "exampleSentence": "Contoh kalimat",
   "exampleTranslation": "Terjemahan contoh",
@@ -157,13 +141,11 @@
   "discardChangesBody": "Perubahan yang belum disimpan akan hilang.",
   "discardChanges": "Buang",
   "keepEditing": "Lanjut mengedit",
-  "moreActions": "Tindakan lain",
   "saveError": "Entri gagal disimpan.",
   "duplicateEntry": "Kata ini sudah ada di dek.",
-  "noEntries": "Belum ada entri. Tambahkan kata untuk mulai.",
-  "searchEntries": "Cari entri",
-  "clearSearch": "Hapus pencarian",
-  "noMatchingEntries": "Tidak ada entri yang cocok dengan pencarianmu.",
+  "noEntries": "Belum ada kata. Tambahkan satu untuk mulai.",
+  "searchEntries": "Cari kata",
+  "noMatchingEntries": "Tidak ada kata yang cocok dengan pencarianmu.",
   "review": "Ulasan",
   "startReview": "Mulai ulasan",
   "faceKanji": "kanji",
@@ -283,7 +265,7 @@
   "llmProvidersEmpty": "Belum ada penyedia. Tambahkan satu untuk membuat pengecoh arti.",
   "addProvider": "Tambah penyedia",
   "editProvider": "Ubah penyedia",
-  "deleteEntry": "Hapus entri",
+  "deleteEntry": "Hapus kata",
   "deleteEntryConfirm": "Hapus {word}? Kartu, pengecoh, dan riwayat ulasannya ikut dihapus permanen.",
   "@deleteEntryConfirm": {
     "placeholders": {
@@ -293,7 +275,7 @@
     }
   },
   "deleteDeck": "Hapus dek",
-  "deleteDeckConfirm": "Hapus {name}? {count} entri di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor basis data di Pengaturan dulu.",
+  "deleteDeckConfirm": "Hapus {name}? {count} kata di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor basis data di Pengaturan dulu.",
   "@deleteDeckConfirm": {
     "placeholders": {
       "name": {
@@ -496,5 +478,53 @@
         "type": "String"
       }
     }
-  }
+  },
+  "reviewCards": "Ulas {count} kartu",
+  "@reviewCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dueToday": "{count} kartu untuk diulas hari ini",
+  "@dueToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nothingToday": "Tidak ada kartu hari ini",
+  "deckSummary": "{count} kata, arti dalam {language, select, id{bahasa Indonesia} other{bahasa Inggris}}",
+  "@deckSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "coverAnswers": "Tutup bacaan dan arti",
+  "coverOnHelp": "Ketuk lembar merah untuk melihatnya",
+  "coverOffHelp": "Uji dirimu sebelum mulai ulasan",
+  "showAnswer": "Lihat jawaban {word}",
+  "@showAnswer": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "hideAnswer": "Tutup jawaban {word}",
+  "@hideAnswer": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "closeSearch": "Tutup pencarian"
 }

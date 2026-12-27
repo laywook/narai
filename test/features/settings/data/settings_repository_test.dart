@@ -29,6 +29,7 @@ void main() {
     expect(stored.theme, ThemeSetting.system);
     expect(stored.questionFont, QuestionFont.mincho);
     expect(stored.autoAdvance, isFalse);
+    expect(stored.coverAnswers, isTrue);
   });
 
   test('saved settings survive a new repository', () async {
@@ -45,6 +46,7 @@ void main() {
         theme: ThemeSetting.dark,
         questionFont: QuestionFont.textbook,
         autoAdvance: true,
+        coverAnswers: false,
       ),
     );
 
@@ -60,6 +62,7 @@ void main() {
     expect(stored.theme, ThemeSetting.dark);
     expect(stored.questionFont, QuestionFont.textbook);
     expect(stored.autoAdvance, isTrue);
+    expect(stored.coverAnswers, isFalse);
   });
 
   test('an unreadable number falls back to its default', () async {

@@ -36,7 +36,7 @@ class DriftStudyRepository implements StudyRepository {
           ..where(
             db.cards.due.isSmallerOrEqualValue(now) &
                 db.cards.suspended.equals(false) &
-                _enabledDirection(),
+                enabledDirection(db),
           )
           ..orderBy([
             shuffled ? OrderingTerm.random() : OrderingTerm.asc(db.cards.due),
@@ -52,7 +52,7 @@ class DriftStudyRepository implements StudyRepository {
     final rows = await (db.select(db.cards).join([
       innerJoin(db.entries, db.entries.id.equalsExp(db.cards.entryId)),
       innerJoin(db.decks, db.decks.id.equalsExp(db.entries.deckId)),
-    ])..where(db.cards.entryId.equals(entryId) & _enabledDirection())).get();
+    ])..where(db.cards.entryId.equals(entryId) & enabledDirection(db))).get();
     return _studiedCards(rows);
   }
 
@@ -137,24 +137,6 @@ class DriftStudyRepository implements StudyRepository {
     );
   }
 
-  /// Keeps Cards from directions the Deck has disabled. Legacy empty
-  /// direction settings mean every direction is enabled.
-  Expression<bool> _enabledDirection() {
-    var enabled =
-        db.decks.enabledDirections.equals('') |
-        db.decks.enabledDirections.equals('[]');
-    for (final direction in allCardDirections) {
-      enabled =
-          enabled |
-          (db.cards.promptFace.equals(direction.prompt.name) &
-              db.cards.answerFace.equals(direction.answer.name) &
-              db.decks.enabledDirections.like(
-                '%"${direction.prompt.name}:${direction.answer.name}"%',
-              ));
-    }
-    return enabled;
-  }
-
   Card _toCard(CardRow row) => Card(
     id: row.id,
     entryId: row.entryId,
@@ -170,4 +152,22 @@ class DriftStudyRepository implements StudyRepository {
     buriedUntil: row.buriedUntil,
     suspended: row.suspended,
   );
+}
+
+/// Keeps Cards in directions their Deck has enabled. Legacy empty direction
+/// settings mean every direction is enabled.
+Expression<bool> enabledDirection(AppDatabase db) {
+  var enabled =
+      db.decks.enabledDirections.equals('') |
+      db.decks.enabledDirections.equals('[]');
+  for (final direction in allCardDirections) {
+    enabled =
+        enabled |
+        (db.cards.promptFace.equals(direction.prompt.name) &
+            db.cards.answerFace.equals(direction.answer.name) &
+            db.decks.enabledDirections.like(
+              '%"${direction.prompt.name}:${direction.answer.name}"%',
+            ));
+  }
+  return enabled;
 }

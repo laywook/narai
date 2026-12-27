@@ -39,17 +39,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String entriesCount(int count) {
-    return '$count entri';
-  }
-
-  @override
-  String reviewDue(int count) {
-    return 'Ulasan ($count)';
-  }
-
-  @override
-  String dueCount(int count) {
-    return '$count jatuh tempo';
+    return '$count kata';
   }
 
   @override
@@ -137,7 +127,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get decoyReportError => 'Pengecoh gagal dilaporkan.';
 
   @override
-  String get regenerateDecoys => 'Buat ulang pengecoh';
+  String get regenerateDecoys => 'Buat ulang semua pengecoh';
 
   @override
   String get decoyPoolFailed => 'Sebagian pengecoh gagal dibuat.';
@@ -209,7 +199,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get retry => 'Coba lagi';
 
   @override
-  String get addEntry => 'Tambah entri';
+  String get addEntry => 'Tambah kata';
 
   @override
   String get editEntry => 'Ubah entri';
@@ -318,26 +308,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get keepEditing => 'Lanjut mengedit';
 
   @override
-  String get moreActions => 'Tindakan lain';
-
-  @override
   String get saveError => 'Entri gagal disimpan.';
 
   @override
   String get duplicateEntry => 'Kata ini sudah ada di dek.';
 
   @override
-  String get noEntries => 'Belum ada entri. Tambahkan kata untuk mulai.';
+  String get noEntries => 'Belum ada kata. Tambahkan satu untuk mulai.';
 
   @override
-  String get searchEntries => 'Cari entri';
-
-  @override
-  String get clearSearch => 'Hapus pencarian';
+  String get searchEntries => 'Cari kata';
 
   @override
   String get noMatchingEntries =>
-      'Tidak ada entri yang cocok dengan pencarianmu.';
+      'Tidak ada kata yang cocok dengan pencarianmu.';
 
   @override
   String get review => 'Ulasan';
@@ -543,7 +527,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get editProvider => 'Ubah penyedia';
 
   @override
-  String get deleteEntry => 'Hapus entri';
+  String get deleteEntry => 'Hapus kata';
 
   @override
   String deleteEntryConfirm(String word) {
@@ -555,7 +539,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String deleteDeckConfirm(String name, int count) {
-    return 'Hapus $name? $count entri di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor basis data di Pengaturan dulu.';
+    return 'Hapus $name? $count kata di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor basis data di Pengaturan dulu.';
   }
 
   @override
@@ -834,4 +818,48 @@ class AppLocalizationsId extends AppLocalizations {
   String averageTime(String seconds) {
     return 'Rata-rata $seconds detik';
   }
+
+  @override
+  String reviewCards(int count) {
+    return 'Ulas $count kartu';
+  }
+
+  @override
+  String dueToday(int count) {
+    return '$count kartu untuk diulas hari ini';
+  }
+
+  @override
+  String get nothingToday => 'Tidak ada kartu hari ini';
+
+  @override
+  String deckSummary(int count, String language) {
+    String _temp0 = intl.Intl.selectLogic(language, {
+      'id': 'bahasa Indonesia',
+      'other': 'bahasa Inggris',
+    });
+    return '$count kata, arti dalam $_temp0';
+  }
+
+  @override
+  String get coverAnswers => 'Tutup bacaan dan arti';
+
+  @override
+  String get coverOnHelp => 'Ketuk lembar merah untuk melihatnya';
+
+  @override
+  String get coverOffHelp => 'Uji dirimu sebelum mulai ulasan';
+
+  @override
+  String showAnswer(String word) {
+    return 'Lihat jawaban $word';
+  }
+
+  @override
+  String hideAnswer(String word) {
+    return 'Tutup jawaban $word';
+  }
+
+  @override
+  String get closeSearch => 'Tutup pencarian';
 }

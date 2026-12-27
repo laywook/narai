@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show BooleanExpressionOperators, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narai/core/database/database.dart';
@@ -66,6 +66,60 @@ void main() {
       GlossLanguage.id,
       GlossLanguage.en,
     });
+  });
+
+  test('a Deck shows its word due earliest among those it studies', () async {
+    final deck = await decks.create(
+      name: 'Deck',
+      language: GlossLanguage.id,
+      now: now,
+    );
+    Future<String?> word() async => (await decks.all(now)).single.nextWord;
+    expect(await word(), isNull);
+
+    for (final (kanji, reading) in [('犬', 'いぬ'), ('猫', 'ねこ'), ('鳥', 'とり')]) {
+      final entry = Entry(
+        id: 0,
+        kanji: kanji,
+        reading: reading,
+        gloss: 'arti $kanji',
+        glossLanguage: GlossLanguage.id,
+      );
+      await DriftEntryRepository(db)
+          .add(deck.id, entry, materialiseCards(entry), now);
+    }
+    // Everything but 犬's locked Gloss Cards moves on; 鳥 comes back first.
+    Future<void> due(String kanji, int days) async {
+      final entry = (await (db.select(
+        db.entries,
+      )..where((row) => row.kanji.equals(kanji))).getSingle());
+      await (db.update(db.cards)..where(
+            (card) =>
+                card.entryId.equals(entry.id) &
+                card.promptFace.equals(Face.gloss.name).not(),
+          ))
+          .write(CardsCompanion(due: Value(now.add(Duration(days: days)))));
+    }
+
+    await due('犬', 9);
+    await due('猫', 5);
+    await due('鳥', 2);
+    expect(await word(), '鳥');
+
+    // Paused Cards and disabled directions do not come back either.
+    await (db.update(db.cards)..where((card) => card.entryId.equals(3))).write(
+      const CardsCompanion(suspended: Value(true)),
+    );
+    expect(await word(), '猫');
+    await (db.update(db.cards)..where(
+          (card) =>
+              card.entryId.equals(2) & card.promptFace.equals(Face.kanji.name),
+        ))
+        .write(CardsCompanion(due: Value(now.add(const Duration(days: 20)))));
+    await decks.saveEnabledDirections(deck.id, {
+      const CardDirection(Face.kanji, Face.gloss),
+    }, now);
+    expect(await word(), '犬');
   });
 
   test('all reports entry and due counts per Deck', () async {

@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/widgets/confirm_delete.dart';
 import '../../../core/widgets/fold_header.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../../core/widgets/section_header.dart';
@@ -14,6 +16,7 @@ import '../../deck/domain/deck.dart';
 import '../../deck/presentation/labels.dart';
 import '../../decoy/domain/decoy_pool.dart';
 import '../../decoy/domain/decoy_validator.dart';
+import '../../review/presentation/providers.dart';
 import '../application/edit_entry.dart';
 import '../domain/card.dart' hide Card;
 import '../domain/entry.dart';
@@ -356,6 +359,27 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen>
     }
   }
 
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
+    if (!await confirmDelete(
+          context,
+          title: l10n.deleteEntry,
+          body: l10n.deleteEntryConfirm(_entry.kanji),
+        ) ||
+        !mounted) {
+      return;
+    }
+    try {
+      await ref.read(entryRepositoryProvider).delete(_entry.id);
+      if (!mounted) return;
+      refreshAfterDelete(ref);
+      // Nothing is left to save, so leave without the unsaved-changes check.
+      Navigator.of(context).pop();
+    } catch (_) {
+      if (mounted) _show(l10n.deleteError);
+    }
+  }
+
   Future<void> _regeneratePool(Face face) async {
     final fill = ref.read(fillDecoyPoolsProvider);
     if (fill == null) return;
@@ -673,6 +697,19 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen>
                       ),
                     ),
                   ),
+              const SizedBox(height: 16),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  key: const Key('entry.delete'),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    foregroundColor: context.semanticColors.pen,
+                  ),
+                  onPressed: _saving ? null : _delete,
+                  child: Text(l10n.deleteEntry),
+                ),
+              ),
             ],
           ),
         ),

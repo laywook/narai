@@ -2,19 +2,35 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/providers.dart';
 import '../../note/domain/repositories.dart';
+import '../../review/domain/session.dart';
 import '../../settings/domain/settings.dart';
 import '../domain/deck.dart';
 
-final decksProvider = FutureProvider<List<DeckWithCounts>>((ref) async {
-  AppSettings settings;
+Future<AppSettings> _settings(Ref ref) async {
   try {
-    settings = await ref.read(settingsRepositoryProvider).load();
+    return await ref.read(settingsRepositoryProvider).load();
   } catch (_) {
-    settings = const AppSettings();
+    return const AppSettings();
   }
-  return ref
+}
+
+final decksProvider = FutureProvider<List<DeckWithCounts>>(
+  (ref) async => ref
       .watch(deckRepositoryProvider)
-      .all(DateTime.now(), settings: settings);
+      .all(DateTime.now(), settings: await _settings(ref)),
+);
+
+/// The Cards every Deck together has for today. The daily limits are shared,
+/// so this can be less than the sum of the Decks' own counts.
+final dueTodayProvider = FutureProvider<int>((ref) async {
+  // Counts again whenever the Decks reload.
+  await ref.watch(decksProvider.future);
+  return eligibleDueCount(
+    study: ref.watch(studyRepositoryProvider),
+    reviews: ref.watch(reviewRepositoryProvider),
+    now: DateTime.now(),
+    settings: await _settings(ref),
+  );
 });
 
 final deckProvider = FutureProvider.family<Deck?, int>(
