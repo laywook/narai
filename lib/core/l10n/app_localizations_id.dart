@@ -128,7 +128,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get noCardsDue => 'Tidak ada kartu yang jatuh tempo.';
 
   @override
-  String get reportDecoy => 'Laporkan pengecoh yang buruk';
+  String get reportDecoy => 'Laporkan pengecoh ini';
 
   @override
   String get decoyReported => 'Pengecoh dihapus dan kumpulan diisi ulang.';
@@ -199,7 +199,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String reviewCount(int count) {
-    return 'Ulasan tersimpan: $count';
+    return '$count ulasan tersimpan';
   }
 
   @override
@@ -489,17 +489,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String averageResponse(String seconds) {
-    return 'Rata-rata waktu jawab: $seconds detik';
+    return 'Rata-rata $seconds detik per kartu';
   }
 
   @override
   String remainingCards(int count) {
     return '$count kartu tersisa';
-  }
-
-  @override
-  String sessionScore(int correct, int answers) {
-    return 'Sesi: $correct dari $answers benar';
   }
 
   @override
@@ -512,7 +507,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get doneReview => 'Selesai';
 
   @override
-  String get sessionFinished => 'Sesi selesai.';
+  String get sessionFinished => 'Sesi selesai';
 
   @override
   String get reviewDailyLimit => 'Batas ulasan harian tercapai.';
@@ -805,5 +800,38 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String increaseNumber(String label) {
     return 'Tambah: $label';
+  }
+
+  @override
+  String get closeReview => 'Tutup ulasan';
+
+  @override
+  String get comesBack => 'Muncul lagi di akhir ronde';
+
+  @override
+  String get cardPaused => 'Kartu ini dijeda sampai katanya diedit';
+
+  @override
+  String roundPosition(int position, int total, int correct) {
+    return 'Kartu ke-$position dari $total di ronde ini, $correct benar';
+  }
+
+  @override
+  String get allCardsDone => 'Semua kartu selesai';
+
+  @override
+  String missedWords(int count) {
+    return '$count kata yang tadi salah';
+  }
+
+  @override
+  String get yourChoice => 'Pilihanmu';
+
+  @override
+  String get sessionResults => 'Hasil sesi';
+
+  @override
+  String averageTime(String seconds) {
+    return 'Rata-rata $seconds detik';
   }
 }

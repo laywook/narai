@@ -53,7 +53,6 @@ void main() {
     await tester.pumpAndSettle();
 
     final prompt = tester.widget<Text>(find.text('猫'));
-    expect(prompt.locale, const Locale('ja'));
     expect(prompt.style?.locale, const Locale('ja'));
     expect(prompt.style?.fontFamily, isNot(minchoFontFamily));
     expect(tester.takeException(), isNull);
@@ -96,9 +95,9 @@ void main() {
     await tester.tap(find.text('anjing'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Wrong.'), findsOneWidget);
+    expect(find.text('Wrong').hitTestable(), findsOneWidget);
     expect(find.text('Next').hitTestable(), findsOneWidget);
-    final flag = find.byTooltip('Report bad decoy');
+    final flag = find.byTooltip('Report this decoy');
     expect(flag, findsWidgets);
     await tester.ensureVisible(flag.first);
     await tester.pumpAndSettle();

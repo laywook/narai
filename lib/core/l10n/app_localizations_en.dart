@@ -128,7 +128,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noCardsDue => 'No cards are due.';
 
   @override
-  String get reportDecoy => 'Report bad decoy';
+  String get reportDecoy => 'Report this decoy';
 
   @override
   String get decoyReported => 'Decoy removed and the pool refilled.';
@@ -199,7 +199,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reviewCount(int count) {
-    return 'Reviews saved: $count';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews saved',
+      one: '1 review saved',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -490,17 +496,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String averageResponse(String seconds) {
-    return 'Average response time: $seconds s';
+    return 'Average $seconds s per card';
   }
 
   @override
   String remainingCards(int count) {
-    return '$count cards remaining';
-  }
-
-  @override
-  String sessionScore(int correct, int answers) {
-    return 'Session: $correct of $answers correct';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards remaining',
+      one: '1 card remaining',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -513,7 +520,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get doneReview => 'Done';
 
   @override
-  String get sessionFinished => 'Session finished.';
+  String get sessionFinished => 'Session finished';
 
   @override
   String get reviewDailyLimit => 'Daily review limit reached.';
@@ -806,5 +813,44 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String increaseNumber(String label) {
     return 'Increase: $label';
+  }
+
+  @override
+  String get closeReview => 'Close review';
+
+  @override
+  String get comesBack => 'Comes back at the end of the round';
+
+  @override
+  String get cardPaused => 'This card is paused until you edit its word';
+
+  @override
+  String roundPosition(int position, int total, int correct) {
+    return 'Card $position of $total in this round, $correct correct';
+  }
+
+  @override
+  String get allCardsDone => 'All cards done';
+
+  @override
+  String missedWords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count words you got wrong',
+      one: '1 word you got wrong',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yourChoice => 'Your choice';
+
+  @override
+  String get sessionResults => 'Session results';
+
+  @override
+  String averageTime(String seconds) {
+    return 'Average $seconds s';
   }
 }

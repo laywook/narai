@@ -57,7 +57,7 @@
   "wrongAnswer": "Wrong",
   "incorrect": "Wrong. The correct answer is: {answer}",
   "noCardsDue": "No cards are due.",
-  "reportDecoy": "Report bad decoy",
+  "reportDecoy": "Report this decoy",
   "decoyReported": "Decoy removed and the pool refilled.",
   "decoyReportError": "Could not report the decoy.",
   "regenerateDecoys": "Regenerate decoys",
@@ -92,7 +92,7 @@
     }
   },
   "decoysIncomplete": "Saved. This word stays out of some reviews until each decoy set has three decoys.",
-  "reviewCount": "Reviews saved: {count}",
+  "reviewCount": "{count, plural, =1{1 review saved} other{{count} reviews saved}}",
   "loadError": "Could not load the card.",
   "retry": "Try again",
   "addEntry": "Add entry",
@@ -208,7 +208,7 @@
       }
     }
   },
-  "averageResponse": "Average response time: {seconds} s",
+  "averageResponse": "Average {seconds} s per card",
   "@averageResponse": {
     "placeholders": {
       "seconds": {
@@ -216,7 +216,7 @@
       }
     }
   },
-  "remainingCards": "{count} cards remaining",
+  "remainingCards": "{count, plural, =1{1 card remaining} other{{count} cards remaining}}",
   "@remainingCards": {
     "placeholders": {
       "count": {
@@ -224,21 +224,10 @@
       }
     }
   },
-  "sessionScore": "Session: {correct} of {answers} correct",
-  "@sessionScore": {
-    "placeholders": {
-      "correct": {
-        "type": "int"
-      },
-      "answers": {
-        "type": "int"
-      }
-    }
-  },
   "nextRound": "Next round",
   "finishReview": "Finish session",
   "doneReview": "Done",
-  "sessionFinished": "Session finished.",
+  "sessionFinished": "Session finished",
   "reviewDailyLimit": "Daily review limit reached.",
   "sessionProgress": "{correct} / {total} correct",
   "@sessionProgress": {
@@ -433,6 +422,42 @@
   "@increaseNumber": {
     "placeholders": {
       "label": {
+        "type": "String"
+      }
+    }
+  },
+  "closeReview": "Close review",
+  "comesBack": "Comes back at the end of the round",
+  "cardPaused": "This card is paused until you edit its word",
+  "roundPosition": "Card {position} of {total} in this round, {correct} correct",
+  "@roundPosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "correct": {
+        "type": "int"
+      }
+    }
+  },
+  "allCardsDone": "All cards done",
+  "missedWords": "{count, plural, =1{1 word you got wrong} other{{count} words you got wrong}}",
+  "@missedWords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yourChoice": "Your choice",
+  "sessionResults": "Session results",
+  "averageTime": "Average {seconds} s",
+  "@averageTime": {
+    "placeholders": {
+      "seconds": {
         "type": "String"
       }
     }

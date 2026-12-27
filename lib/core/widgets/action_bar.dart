@@ -35,9 +35,7 @@ class ActionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final screen = MediaQuery.sizeOf(context).width;
-    final insets = MediaQuery.paddingOf(context);
-    // On wide screens the labels line up with the page above.
-    final gutter = max(0.0, (screen - PageBody.maxWidth) / 2) + 24;
+    final gutters = PageBody.gutters(context);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -55,10 +53,10 @@ class ActionBar extends StatelessWidget {
                 child: _ActionButton(
                   item,
                   padding: EdgeInsets.fromLTRB(
-                    index == 0 ? max(gutter, insets.left) : 24,
+                    index == 0 ? gutters.left : 24,
                     12,
-                    index == items.length - 1 ? max(gutter, insets.right) : 24,
-                    max(18, insets.bottom),
+                    index == items.length - 1 ? gutters.right : 24,
+                    max(18, MediaQuery.paddingOf(context).bottom),
                   ),
                 ),
               ),

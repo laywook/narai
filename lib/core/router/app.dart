@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,6 +48,19 @@ class NaraiApp extends ConsumerWidget {
         ThemeSetting.light => ThemeMode.light,
         ThemeSetting.dark => ThemeMode.dark,
       },
+      // Pages without an app bar still need readable status bar icons.
+      builder: (context, child) {
+        final brightness = Theme.of(context).brightness;
+        return AnnotatedRegion(
+          value: SystemUiOverlayStyle(
+            statusBarBrightness: brightness,
+            statusBarIconBrightness: brightness == Brightness.dark
+                ? Brightness.light
+                : Brightness.dark,
+          ),
+          child: child!,
+        );
+      },
       home: const _Home(),
       routes: naraiRoutes(),
     );
@@ -84,7 +98,7 @@ Map<String, WidgetBuilder> naraiRoutes() => {
         ModalRoute.of(context)!.settings.arguments as EditEntryArguments;
     return EditEntryScreen(deck: arguments.deck, entry: arguments.entry);
   },
-  Routes.review: (context) => ReviewScreen(deckId: _deckArgument(context).id),
+  Routes.review: (context) => ReviewScreen(deck: _deckArgument(context)),
   Routes.attribution: (_) => const AttributionScreen(),
   Routes.llmProviders: (_) => const LlmProvidersScreen(),
   Routes.dictionaryPack: (_) => const DictionaryPackScreen(),

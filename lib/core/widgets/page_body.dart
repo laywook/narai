@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 /// Keeps a screen's content inside the safe area and, on tablets and in
@@ -6,6 +8,17 @@ class PageBody extends StatelessWidget {
   const PageBody({super.key, required this.child});
 
   static const maxWidth = 640.0;
+
+  /// The side space that lines content up with a [PageBody] on pages whose
+  /// bars or sheets reach the screen's edges.
+  static EdgeInsets gutters(BuildContext context) {
+    final side = max(0.0, (MediaQuery.sizeOf(context).width - maxWidth) / 2);
+    final insets = MediaQuery.paddingOf(context);
+    return EdgeInsets.only(
+      left: max(side + 24, insets.left),
+      right: max(side + 24, insets.right),
+    );
+  }
 
   final Widget child;
 

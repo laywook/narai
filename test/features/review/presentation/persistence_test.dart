@@ -65,8 +65,8 @@ void main() {
     await tester.tap(find.text('Berikutnya'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sesi: 1 dari 1 benar'), findsOneWidget);
-    expect(find.text('Ulasan tersimpan: 1'), findsOneWidget);
+    expect(find.text('1/1'), findsOneWidget);
+    expect(find.text('1 ulasan tersimpan'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await pumpApp(tester);
@@ -74,7 +74,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tidak ada kartu yang jatuh tempo.'), findsOneWidget);
-    expect(find.text('Ulasan tersimpan: 1'), findsOneWidget);
+    expect(find.text('1 ulasan tersimpan'), findsOneWidget);
   });
 
   testWidgets('falls back to English when the device is in English', (
