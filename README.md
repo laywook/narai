@@ -1,37 +1,49 @@
 # Narai
 
-Japanese vocabulary flashcards for Indonesian speakers. Each word is reviewed as
-multiple-choice questions, and the choice itself grades the card.
+Japanese vocabulary flashcards that you answer by choosing, not by grading
+yourself. Made for Indonesian speakers, with English supported too.
 
-This is the insert flow: type a Japanese word, accept or edit the suggested
-Reading, type the Gloss yourself, and the Entry materialises six Cards (two when
-it has no Reading). JMdict supplies the Reading and part of speech; there is no
-shipped Gloss pack. The app ships no dictionary: on first launch the user
-chooses the N5–N1 or full JMdict Dictionary Pack, which downloads in the
-background with progress, cancel and Range resume, and manual entry works while that download runs. The deck lists what has
-been added; reviews are graded from correctness and response time and scheduled
-with FSRS.
+<p>
+  <img src="docs/screenshots/words.png" width="30%" alt="A deck of six JLPT N5 words with readings and Indonesian meanings">
+  <img src="docs/screenshots/question.png" width="30%" alt="A review question: choose the reading of 友達 from four similar readings">
+  <img src="docs/screenshots/answer.png" width="30%" alt="A correct answer highlighted in green, with a Next button">
+</p>
 
-Decoys are generated when an Entry is saved: Readings by small sound changes,
-kanji from a look-alike table, and meanings from other Entries in the Deck. With
-the user's own LLM key, an LLM improves them in the background. A Card stays out
-of the review queue until its Decoy Pool has three Decoys; three manual meaning
-decoys make the meaning pool ready immediately.
+**[Download the latest APK](https://github.com/laywook/narai/releases/latest)**
+(Android 11 or later). On first launch, choose a dictionary to download, about
+25 MB.
 
-The v1 direction is settled in the ADRs: Decoys come from local rules and the
-user's own LLM key, with a local Fallback pool so review works offline
-([ADR-0005](docs/adr/0005-cloud-llm-decoys-with-local-fallback.md)); the
-Dictionary Pack downloads on first launch (issue #10); a Deck's Gloss Language
-is fixed at creation
-([ADR-0006](docs/adr/0006-deck-gloss-language-is-fixed-at-creation.md)); and
-the code moves to feature-first folders
-([ADR-0007](docs/adr/0007-feature-first-clean-architecture.md)).
+**Bahasa Indonesia:** Narai adalah aplikasi kartu kosakata bahasa Jepang untuk
+penutur bahasa Indonesia. Tambahkan kata, lalu jawab soal pilihan ganda;
+aplikasi menilai jawaban dan menjadwalkan ulasan berikutnya. Ulasan bisa
+dilakukan offline, tanpa akun dan tanpa iklan. Unduh APK dari tautan di atas.
 
-The on-device plan is deferred, not deleted:
-[docs/plans/on-device-decoy-pipeline.md](docs/plans/on-device-decoy-pipeline.md)
-and the first model bake-off in
-[docs/experiments/2026-12-08-on-device-model-bake-off.md](docs/experiments/2026-12-08-on-device-model-bake-off.md)
-remain the evidence for not shipping a small model in v1.
+## Features
+
+- **Your own words:** type a Japanese word and the dictionary suggests its
+  reading. You write the meaning, in Indonesian or English.
+- **Tricky wrong answers:** look-alike kanji, similar readings and meanings from
+  your other words.
+- **No self-grading:** your answer and how quickly you give it set the next
+  review, scheduled with [FSRS](https://github.com/open-spaced-repetition).
+- **Offline reviews:** there is no account, no ads and no analytics.
+- **Optional AI:** add your own API key to get suggested meanings and better
+  wrong answers. Nothing is sent to a provider until you agree.
+- **Backups:** export your data to a file and import it again.
+
+## How it works
+
+Each word becomes up to six cards, covering kanji, reading and meaning in both
+directions, or two cards when it has no separate reading. A card appears in
+reviews once it has three wrong answers, which the code calls Decoys. Local
+rules make them when a word is saved, and an LLM can improve them in the
+background.
+
+[GLOSSARY.md](GLOSSARY.md) defines the terms used in the code, and
+[docs/adr](docs/adr) records the design decisions. The app was planned with an
+on-device model, which is deferred: see the
+[plan](docs/plans/on-device-decoy-pipeline.md) and the
+[model comparison](docs/experiments/2026-12-08-on-device-model-bake-off.md).
 
 ## Run
 
@@ -167,6 +179,8 @@ manifest instead. Inputs are the JMdict and JLPT sources credited below.
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+Report security problems privately, as described in
+[SECURITY.md](SECURITY.md).
 
 ## Licences
 
