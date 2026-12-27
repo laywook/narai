@@ -156,11 +156,13 @@ class FillDecoyPools {
   }
 
   /// Explicit regeneration of every Entry in a Deck. Review history is left
-  /// untouched; manual pools are preserved.
-  Future<void> regenerateDeck(int deckId, DateTime now) async {
+  /// untouched; manual pools are preserved. False when an Entry is still short
+  /// of Decoys.
+  Future<bool> regenerateDeck(int deckId, DateTime now) async {
     final generation = decoys.dataGeneration;
+    var complete = true;
     for (final entry in await decoys.entriesInDeck(deckId)) {
-      if (decoys.dataGeneration != generation) return;
+      if (decoys.dataGeneration != generation) return complete;
       await forEntry(
         entry,
         deckId: deckId,
@@ -168,7 +170,12 @@ class FillDecoyPools {
         regenerate: true,
         expectedGeneration: generation,
       );
+      for (final face in await decoys.answerFacesFor(entry.id)) {
+        final pool = await decoys.poolFor(entry.id, face);
+        if (pool?.isReady != true) complete = false;
+      }
     }
+    return complete;
   }
 
   Future<void> reportBad({

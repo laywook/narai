@@ -74,7 +74,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.byKey(const Key('settings.import')),
       200,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
 
@@ -95,7 +95,7 @@ void main() {
     await DriftSettingsRepository(db).save(const AppSettings());
     await tester.tap(find.byKey(const Key('settings.import')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('settings.importConfirm')));
+    await tester.tap(find.byKey(const Key('sheet.confirm')));
     await tester.pumpAndSettle();
 
     expect(find.text('Backup restored.'), findsOneWidget);

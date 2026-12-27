@@ -6,10 +6,10 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/question_font.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/ai_consent_dialog.dart';
+import '../../../core/widgets/form_row.dart';
 import '../../llm/domain/enrich.dart';
 import '../../llm/domain/llm.dart';
 import '../../settings/presentation/providers.dart';
-import 'word_form.dart';
 
 const _suggestButton = Key('entry.suggest');
 const _acceptSuggestionButton = Key('entry.acceptSuggestion');

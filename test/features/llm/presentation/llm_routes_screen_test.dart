@@ -33,9 +33,8 @@ void main() {
 
     expect(LlmTask.values, [LlmTask.decoys, LlmTask.verify, LlmTask.enrich]);
     expect(find.byType(ListTile), findsNWidgets(LlmTask.values.length));
-    for (final label in ['Decoy generation', 'Verification', 'Enrichment']) {
+    for (final label in ['Decoys', 'Verification', 'Suggestions']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
-    expect(find.text('Suggestions'), findsNothing);
   });
 }

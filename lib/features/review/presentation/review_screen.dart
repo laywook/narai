@@ -96,7 +96,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
   void _syncReminder() {
     final reminders = ref.read(reminderServiceProvider);
     if (reminders == null) return;
-    unawaited(reminders.sync(_settings).catchError((_) {}));
+    unawaited(reminders.sync(_settings).catchError((_) => false));
   }
 
   void _startTimer() {

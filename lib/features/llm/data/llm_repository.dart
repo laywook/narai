@@ -11,9 +11,12 @@ class DriftLlmRepository implements LlmRepository {
 
   @override
   Future<List<LlmProvider>> providers() async {
-    final rows = await (db.select(
-      db.llmProviders,
-    )..orderBy([(row) => OrderingTerm.asc(row.priority)])).get();
+    final rows =
+        await (db.select(db.llmProviders)..orderBy([
+              (row) => OrderingTerm.asc(row.priority),
+              (row) => OrderingTerm.asc(row.id),
+            ]))
+            .get();
     return [for (final row in rows) _toProvider(row)];
   }
 

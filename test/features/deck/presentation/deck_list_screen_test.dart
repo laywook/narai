@@ -84,7 +84,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.byKey(const Key('settings.about')),
       200,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('settings.about')));
@@ -220,7 +220,7 @@ void main() {
     await tester.tap(find.text('Test deck'));
     await tester.pumpAndSettle();
 
-    final confirm = find.byKey(const Key('delete.confirm'));
+    final confirm = find.byKey(const Key('sheet.confirm'));
     final word = find.text('猫');
 
     Future<void> tapAtBottom(Key key) async {
@@ -311,5 +311,6 @@ class _CountingScheduler implements ReminderScheduler {
     DateTime at, {
     required int dueCount,
     required bool daily,
+    AppLanguage? language,
   }) async {}
 }

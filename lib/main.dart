@@ -130,7 +130,10 @@ Future<ReminderService?> _startReminders(AppDatabase db) async {
       scheduler: scheduler,
     );
     unawaited(
-      DriftSettingsRepository(db).load().then(reminders.sync, onError: (_) {}),
+      DriftSettingsRepository(db)
+          .load()
+          .then(reminders.sync)
+          .catchError((_) => false),
     );
     return reminders;
   } catch (_) {
@@ -256,6 +259,7 @@ class _StartupFrame extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: const [Locale('id'), Locale('en')],
+    localeListResolutionCallback: resolveAppLocale,
     theme: naraiLightTheme(),
     darkTheme: naraiDarkTheme(),
     themeMode: ThemeMode.system,

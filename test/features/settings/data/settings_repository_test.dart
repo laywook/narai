@@ -27,6 +27,7 @@ void main() {
     expect(stored.reminderEnabled, isFalse);
     expect(stored.reminderTime, '08:00');
     expect(stored.theme, ThemeSetting.system);
+    expect(stored.language, isNull);
     expect(stored.questionFont, QuestionFont.mincho);
     expect(stored.autoAdvance, isFalse);
     expect(stored.coverAnswers, isTrue);
@@ -44,6 +45,7 @@ void main() {
         reminderEnabled: true,
         reminderTime: '19:30',
         theme: ThemeSetting.dark,
+        language: AppLanguage.en,
         questionFont: QuestionFont.textbook,
         autoAdvance: true,
         coverAnswers: false,
@@ -57,6 +59,7 @@ void main() {
     expect(stored.dailyReviews, 150);
     expect(stored.leechThreshold, 5);
     expect(stored.unlockStability, 2.5);
+    expect(stored.language, AppLanguage.en);
     expect(stored.reminderEnabled, isTrue);
     expect(stored.reminderTime, '19:30');
     expect(stored.theme, ThemeSetting.dark);

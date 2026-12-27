@@ -5,7 +5,7 @@ class SectionHeader extends StatelessWidget {
   const SectionHeader(
     this.title, {
     super.key,
-    this.padding = const EdgeInsets.only(top: 8, bottom: 12),
+    this.padding = const EdgeInsets.only(top: 24, bottom: 10),
   });
 
   final String title;
@@ -13,18 +13,11 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Padding(
       padding: padding,
       child: Semantics(
         header: true,
-        child: Text(
-          title,
-          style: theme.textTheme.titleSmall?.copyWith(
-            color: theme.colorScheme.primary,
-            letterSpacing: 0.2,
-          ),
-        ),
+        child: Text(title, style: Theme.of(context).textTheme.titleMedium),
       ),
     );
   }

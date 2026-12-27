@@ -22,6 +22,14 @@ import '../l10n/app_localizations.dart';
 import '../theme/theme.dart';
 import 'routes.dart';
 
+/// For [MaterialApp.localeListResolutionCallback].
+Locale resolveAppLocale(List<Locale>? phone, Iterable<Locale> supported) =>
+    Locale(
+      AppLanguage.ofPhone([
+        for (final locale in phone ?? const <Locale>[]) locale.languageCode,
+      ]).name,
+    );
+
 class NaraiApp extends ConsumerWidget {
   const NaraiApp({super.key});
 
@@ -33,14 +41,11 @@ class NaraiApp extends ConsumerWidget {
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: const [Locale('id'), Locale('en')],
-      localeListResolutionCallback: (locales, supportedLocales) {
-        for (final locale in locales ?? const <Locale>[]) {
-          for (final supported in supportedLocales) {
-            if (locale.languageCode == supported.languageCode) return supported;
-          }
-        }
-        return const Locale('en');
+      locale: switch (settings.language) {
+        final language? => Locale(language.name),
+        null => null,
       },
+      localeListResolutionCallback: resolveAppLocale,
       theme: naraiLightTheme(),
       darkTheme: naraiDarkTheme(),
       themeMode: switch (settings.theme) {

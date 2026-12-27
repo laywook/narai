@@ -7,6 +7,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/question_font.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/answer_oval.dart';
+import '../../../core/widgets/form_row.dart';
 import '../../deck/presentation/labels.dart';
 import '../../review/presentation/review_text.dart';
 import '../domain/entry.dart';
@@ -210,100 +211,6 @@ class DecoyField extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The name of a detail, with its [value] at the far end.
-class FormRowContent extends StatelessWidget {
-  const FormRowContent({
-    super.key,
-    required this.label,
-    this.value,
-    this.trailing = const Icon(Icons.chevron_right),
-    this.style,
-  });
-
-  final String label;
-  final String? value;
-  final Widget trailing;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final quiet = theme.colorScheme.onSurfaceVariant;
-    final name = Text(label, style: style ?? theme.textTheme.bodyLarge);
-    final end = IconTheme.merge(
-      data: IconThemeData(color: quiet),
-      child: trailing,
-    );
-    return Container(
-      constraints: const BoxConstraints(minHeight: 54),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: theme.colorScheme.outlineVariant),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: value == null
-            ? [Expanded(child: name), end]
-            : [
-                Flexible(child: name),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          value!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.end,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: quiet,
-                          ),
-                        ),
-                      ),
-                      end,
-                    ],
-                  ),
-                ),
-              ],
-      ),
-    );
-  }
-}
-
-/// A detail that opens the fields below it.
-class FormRow extends StatelessWidget {
-  const FormRow({
-    super.key,
-    required this.label,
-    required this.open,
-    this.value,
-    required this.onTap,
-  });
-
-  final String label;
-  final String? value;
-  final bool open;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    expanded: open,
-    child: InkWell(
-      onTap: onTap,
-      child: FormRowContent(
-        label: label,
-        value: value,
-        trailing: Icon(open ? Icons.expand_less : Icons.chevron_right),
-      ),
-    ),
-  );
 }
 
 /// How the word is written and, for a usually-kana word that has a kanji

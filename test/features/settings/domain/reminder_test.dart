@@ -13,6 +13,39 @@ import 'package:narai/features/settings/domain/settings.dart';
 void main() {
   final now = DateTime(2026, 12, 8, 10);
 
+  test('the phone language is the first one the app has', () {
+    expect(AppLanguage.ofPhone(['ja', 'id', 'en']), AppLanguage.id);
+    expect(AppLanguage.ofPhone(['en', 'id']), AppLanguage.en);
+    expect(AppLanguage.ofPhone(['ja']), AppLanguage.en);
+    expect(AppLanguage.ofPhone([]), AppLanguage.en);
+  });
+
+  test('the reminder uses the chosen language', () async {
+    final scheduler = FakeScheduler();
+    final service = ReminderService(
+      study: FakeStudy(due: 5),
+      scheduler: scheduler,
+    );
+    const settings = AppSettings(reminderEnabled: true);
+
+    await service.sync(settings, now: now);
+    await service.sync(settings.copyWith(language: AppLanguage.id), now: now);
+
+    expect(scheduler.languages, containsAllInOrder([null, AppLanguage.id]));
+  });
+
+  test('sync tells when the phone refuses notifications', () async {
+    Future<bool> sync({required bool enabled, required bool permission}) =>
+        ReminderService(
+          study: FakeStudy(due: 5),
+          scheduler: FakeScheduler(permission: permission),
+        ).sync(AppSettings(reminderEnabled: enabled), now: now);
+
+    expect(await sync(enabled: true, permission: false), isFalse);
+    expect(await sync(enabled: true, permission: true), isTrue);
+    expect(await sync(enabled: false, permission: false), isTrue);
+  });
+
   test('a disabled reminder only cancels an earlier notification', () async {
     final scheduler = FakeScheduler();
     final service = ReminderService(
@@ -345,6 +378,7 @@ class FakeScheduler implements ReminderScheduler {
   final List<bool> permissionRequests = [];
   final List<String> calls = [];
   int cancelled = 0;
+  final List<AppLanguage?> languages = [];
   final List<({DateTime at, int dueCount, bool daily})> all = [];
   ({DateTime at, int dueCount, bool daily})? get scheduled => all.lastOrNull;
 
@@ -367,8 +401,10 @@ class FakeScheduler implements ReminderScheduler {
     DateTime at, {
     required int dueCount,
     required bool daily,
+    AppLanguage? language,
   }) async {
     calls.add('schedule');
+    languages.add(language);
     all.add((at: at, dueCount: dueCount, daily: daily));
   }
 }

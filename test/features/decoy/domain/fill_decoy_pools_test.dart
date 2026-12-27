@@ -1242,7 +1242,7 @@ void main() {
       now: now,
     );
 
-    await fill.regenerateDeck(deckId, now);
+    expect(await fill.regenerateDeck(deckId, now), isTrue);
 
     final target = (await decoys.upgradeTargets(now: now))
         .singleWhere((target) => target.pool.answerFace == Face.gloss);
@@ -1275,7 +1275,8 @@ void main() {
           ),
         );
 
-    await fill.regenerateDeck(deckId, now);
+    // One word has no other meanings to take Decoys from.
+    expect(await fill.regenerateDeck(deckId, now), isFalse);
 
     expect(
       (await decoys.poolFor(saved.id, Face.reading))?.status,

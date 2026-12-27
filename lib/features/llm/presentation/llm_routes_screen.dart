@@ -37,7 +37,7 @@ class LlmRoutesScreen extends ConsumerWidget {
               ),
             ),
             data: (routes) => ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
               children: [
                 Text(
                   l10n.taskRoutingHelp,
@@ -143,7 +143,7 @@ class _TaskTile extends StatelessWidget {
         ? l10n.routeAutomatic
         : '${provider.label} · ${route?.model ?? provider.model}';
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      contentPadding: EdgeInsets.zero,
       title: Text(taskLabel(task, l10n), style: theme.textTheme.titleMedium),
       subtitle: Text(
         detail,

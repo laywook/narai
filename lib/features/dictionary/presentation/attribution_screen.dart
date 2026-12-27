@@ -30,42 +30,35 @@ class AttributionScreen extends StatelessWidget {
       appBar: AppBar(title: Text(l10n.attributionTitle)),
       body: PageBody(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
           children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                // Selectable, so the links can be copied or opened.
-                child: SelectionArea(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(_appLicence, style: style),
-                      const SizedBox(height: 16),
-                      Text(
-                        '${l10n.attributionJmdict}\n$_jmdictLinks',
-                        style: style,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        '${l10n.attributionJlpt}\n$_jlptLinks',
-                        style: style,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        '${l10n.attributionFont}\n$_fontLinks',
-                        style: style,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(l10n.attributionChanges, style: style),
-                    ],
+            // Selectable, so the links can be copied or opened.
+            SelectionArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_appLicence, style: style),
+                  const SizedBox(height: 16),
+                  Text(
+                    '${l10n.attributionJmdict}\n$_jmdictLinks',
+                    style: style,
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  Text('${l10n.attributionJlpt}\n$_jlptLinks', style: style),
+                  const SizedBox(height: 16),
+                  Text('${l10n.attributionFont}\n$_fontLinks', style: style),
+                  const SizedBox(height: 16),
+                  Text(l10n.attributionChanges, style: style),
+                ],
               ),
             ),
             const SizedBox(height: 8),
             TextButton(
               key: const Key('attribution.licenses'),
+              style: TextButton.styleFrom(
+                alignment: AlignmentDirectional.centerStart,
+                padding: EdgeInsets.zero,
+              ),
               onPressed: () =>
                   showLicensePage(context: context, applicationName: 'Narai'),
               child: Text(

@@ -427,7 +427,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('deck.openSettings')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('kanji → bacaan'));
+    await tester.tap(find.byKey(const Key('direction.kanji.reading')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('settings.save')));
     await tester.pumpAndSettle();
@@ -443,6 +443,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(await db.select(db.cards).get(), hasLength(5));
+  });
+
+  testWidgets('regenerating all Decoys says when a word is still short', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('id')];
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+    final deck = await seedDeck(db);
+    Future<void> add(String kanji, String reading, String gloss) async {
+      final word = Entry(
+        id: 0,
+        kanji: kanji,
+        reading: reading,
+        gloss: gloss,
+        glossLanguage: GlossLanguage.id,
+      );
+      await DriftEntryRepository(db)
+          .add(deck.id, word, materialiseCards(word), DateTime.now());
+    }
+
+    await add('猫', 'ねこ', 'kucing');
+    await showDeck(tester, deck);
+    await tester.tap(find.byKey(const Key('deck.openSettings')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('deck.regenerate')),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('deck.regenerate')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('masih kekurangan pengecoh'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await add('犬', 'いぬ', 'anjing');
+    await add('鳥', 'とり', 'burung');
+    await add('魚', 'さかな', 'ikan');
+    await tester.tap(find.byKey(const Key('deck.regenerate')));
+    await tester.pumpAndSettle();
+    expect(find.text('Pengecoh dibuat ulang.'), findsOneWidget);
   });
 
   testWidgets('saving a word from the insert flow adds it to the deck', (

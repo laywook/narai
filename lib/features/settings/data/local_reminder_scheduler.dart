@@ -7,6 +7,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../domain/reminder.dart';
+import '../domain/settings.dart';
 
 /// Schedules the reminder through the platform notification plugin.
 class LocalReminderScheduler implements ReminderScheduler {
@@ -82,10 +83,15 @@ class LocalReminderScheduler implements ReminderScheduler {
     DateTime at, {
     required int dueCount,
     required bool daily,
+    AppLanguage? language,
   }) async {
     if (!_ready) return;
 
-    final indonesian = PlatformDispatcher.instance.locale.languageCode == 'id';
+    final phone = PlatformDispatcher.instance.locales;
+    final indonesian =
+        (language ??
+            AppLanguage.ofPhone(phone.map((locale) => locale.languageCode))) ==
+        AppLanguage.id;
     const details = NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
@@ -101,8 +107,8 @@ class LocalReminderScheduler implements ReminderScheduler {
       id: at.month * 100 + at.day,
       title: indonesian ? 'Waktunya ulasan' : 'Time to review',
       body: indonesian
-          ? '$dueCount kartu jatuh tempo.'
-          : '$dueCount cards are due.',
+          ? '$dueCount kartu untuk diulas.'
+          : '$dueCount cards to review.',
       scheduledDate: tz.TZDateTime.from(at, tz.local),
       notificationDetails: details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

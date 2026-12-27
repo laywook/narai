@@ -161,53 +161,35 @@ abstract class AppLocalizations {
   /// **'Pengaturan dek'**
   String get deckSettings;
 
-  /// No description provided for @enabledDirections.
-  ///
-  /// In id, this message translates to:
-  /// **'Arah yang aktif'**
-  String get enabledDirections;
-
-  /// No description provided for @dailyLimits.
-  ///
-  /// In id, this message translates to:
-  /// **'Batas harian'**
-  String get dailyLimits;
-
   /// No description provided for @newEntriesPerDay.
   ///
   /// In id, this message translates to:
-  /// **'Entri baru per hari'**
+  /// **'Kata baru per hari'**
   String get newEntriesPerDay;
 
   /// No description provided for @reviewsPerDay.
   ///
   /// In id, this message translates to:
-  /// **'Ulasan per hari'**
+  /// **'Kartu per hari'**
   String get reviewsPerDay;
 
   /// No description provided for @roundSize.
   ///
   /// In id, this message translates to:
-  /// **'Ukuran ronde'**
+  /// **'Kartu per ronde'**
   String get roundSize;
 
   /// No description provided for @leechThreshold.
   ///
   /// In id, this message translates to:
-  /// **'Lupa sebelum ditangguhkan'**
+  /// **'Batas lupa per kartu'**
   String get leechThreshold;
 
   /// No description provided for @unlockStability.
   ///
   /// In id, this message translates to:
-  /// **'Stabilitas untuk membuka (hari)'**
+  /// **'Soal arti setelah (hari)'**
   String get unlockStability;
-
-  /// No description provided for @unlockStabilityHelp.
-  ///
-  /// In id, this message translates to:
-  /// **'Arti→kanji dan arti→bacaan tetap tersembunyi sampai arah mengenali mencapai stabilitas ini.'**
-  String get unlockStabilityHelp;
 
   /// No description provided for @dayBoundary.
   ///
@@ -238,12 +220,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pengaturan gagal disimpan.'**
   String get settingsSaveError;
-
-  /// No description provided for @invalidSettings.
-  ///
-  /// In id, this message translates to:
-  /// **'Masukkan angka lebih dari nol.'**
-  String get invalidSettings;
 
   /// No description provided for @selectDirection.
   ///
@@ -332,7 +308,7 @@ abstract class AppLocalizations {
   /// No description provided for @decoysRegenerated.
   ///
   /// In id, this message translates to:
-  /// **'Kumpulan pengecoh dibuat ulang.'**
+  /// **'Pengecoh dibuat ulang.'**
   String get decoysRegenerated;
 
   /// No description provided for @regenerateError.
@@ -788,7 +764,7 @@ abstract class AppLocalizations {
   /// No description provided for @attributionTitle.
   ///
   /// In id, this message translates to:
-  /// **'Tentang'**
+  /// **'Tentang Narai'**
   String get attributionTitle;
 
   /// No description provided for @attributionJmdict.
@@ -974,7 +950,7 @@ abstract class AppLocalizations {
   /// No description provided for @llmProviders.
   ///
   /// In id, this message translates to:
-  /// **'Penyedia LLM'**
+  /// **'Penyedia AI'**
   String get llmProviders;
 
   /// No description provided for @llmProvidersEmpty.
@@ -1018,12 +994,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Hapus penyedia'**
   String get deleteProvider;
-
-  /// No description provided for @deleteProviderConfirm.
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus {label}? Kunci API dan catatan penggunaannya ikut dihapus.'**
-  String deleteProviderConfirm(String label);
 
   /// No description provided for @providerType.
   ///
@@ -1103,12 +1073,6 @@ abstract class AppLocalizations {
   /// **'Aktif'**
   String get providerEnabled;
 
-  /// No description provided for @providerDisabled.
-  ///
-  /// In id, this message translates to:
-  /// **'nonaktif'**
-  String get providerDisabled;
-
   /// No description provided for @providerSaveError.
   ///
   /// In id, this message translates to:
@@ -1124,7 +1088,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiConsentBody.
   ///
   /// In id, this message translates to:
-  /// **'Dengan menyetujui, kata, bacaan, arti, kelas kata, dan beberapa jawaban dari dek yang sama akan dikirim ke {provider} untuk membuat saran dan pengecoh. Tidak ada data lain yang dikirim. Anda dapat mencabut izin ini kapan saja.'**
+  /// **'Dengan menyetujui, kata, bacaan, arti, kelas kata, dan beberapa jawaban dari dek yang sama akan dikirim ke {provider} untuk membuat saran dan pengecoh. Tidak ada data lain yang dikirim. Kamu bisa mencabut izin ini kapan saja.'**
   String aiConsentBody(String provider);
 
   /// No description provided for @aiConsentAgree.
@@ -1151,22 +1115,16 @@ abstract class AppLocalizations {
   /// **'Izin AI dicabut.'**
   String get aiConsentRevoked;
 
-  /// No description provided for @aiConsentOff.
-  ///
-  /// In id, this message translates to:
-  /// **'izin AI mati'**
-  String get aiConsentOff;
-
   /// No description provided for @grantAiConsent.
   ///
   /// In id, this message translates to:
-  /// **'Izinkan AI'**
+  /// **'Izinkan'**
   String get grantAiConsent;
 
   /// No description provided for @revokeAiConsent.
   ///
   /// In id, this message translates to:
-  /// **'Cabut izin AI'**
+  /// **'Cabut izin'**
   String get revokeAiConsent;
 
   /// No description provided for @invalidProvider.
@@ -1208,20 +1166,14 @@ abstract class AppLocalizations {
   /// No description provided for @usageTokensToday.
   ///
   /// In id, this message translates to:
-  /// **'Hari ini: {tokens} token'**
+  /// **'{tokens} token hari ini'**
   String usageTokensToday(String tokens);
 
   /// No description provided for @usageToday.
   ///
   /// In id, this message translates to:
-  /// **'Hari ini: {tokens} token · ~{cost} (perkiraan, model bawaan)'**
+  /// **'{tokens} token hari ini, sekitar {cost}'**
   String usageToday(String tokens, String cost);
-
-  /// No description provided for @usageTask.
-  ///
-  /// In id, this message translates to:
-  /// **'{task}: {input} masuk · {cached} cache · {output} keluar'**
-  String usageTask(String task, int input, int cached, int output);
 
   /// No description provided for @dailyCapReached.
   ///
@@ -1232,7 +1184,7 @@ abstract class AppLocalizations {
   /// No description provided for @taskRouting.
   ///
   /// In id, this message translates to:
-  /// **'Perutean tugas'**
+  /// **'Penyedia per tugas'**
   String get taskRouting;
 
   /// No description provided for @taskRoutingHelp.
@@ -1244,7 +1196,7 @@ abstract class AppLocalizations {
   /// No description provided for @routeAutomatic.
   ///
   /// In id, this message translates to:
-  /// **'Otomatis (prioritas penyedia)'**
+  /// **'Otomatis'**
   String get routeAutomatic;
 
   /// No description provided for @routeProvider.
@@ -1262,7 +1214,7 @@ abstract class AppLocalizations {
   /// No description provided for @taskDecoys.
   ///
   /// In id, this message translates to:
-  /// **'Pembuatan pengecoh'**
+  /// **'Pengecoh'**
   String get taskDecoys;
 
   /// No description provided for @taskVerify.
@@ -1274,7 +1226,7 @@ abstract class AppLocalizations {
   /// No description provided for @taskEnrich.
   ///
   /// In id, this message translates to:
-  /// **'Pengayaan'**
+  /// **'Saran'**
   String get taskEnrich;
 
   /// No description provided for @settings.
@@ -1282,18 +1234,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pengaturan'**
   String get settings;
-
-  /// No description provided for @more.
-  ///
-  /// In id, this message translates to:
-  /// **'Lainnya'**
-  String get more;
-
-  /// No description provided for @appearance.
-  ///
-  /// In id, this message translates to:
-  /// **'Tampilan'**
-  String get appearance;
 
   /// No description provided for @theme.
   ///
@@ -1322,32 +1262,26 @@ abstract class AppLocalizations {
   /// No description provided for @questionFont.
   ///
   /// In id, this message translates to:
-  /// **'Font pertanyaan'**
+  /// **'Huruf soal'**
   String get questionFont;
 
   /// No description provided for @questionFontMincho.
   ///
   /// In id, this message translates to:
-  /// **'Mincho (gaya JLPT)'**
+  /// **'Mincho'**
   String get questionFontMincho;
 
   /// No description provided for @questionFontGothic.
   ///
   /// In id, this message translates to:
-  /// **'Gothic (font sistem)'**
+  /// **'Gothic'**
   String get questionFontGothic;
 
   /// No description provided for @questionFontTextbook.
   ///
   /// In id, this message translates to:
-  /// **'Gaya buku teks'**
+  /// **'Buku teks'**
   String get questionFontTextbook;
-
-  /// No description provided for @questionFontHelp.
-  ///
-  /// In id, this message translates to:
-  /// **'Font Mincho diunduh bersama kamus. Font sistem dipakai sampai unduhan selesai.'**
-  String get questionFontHelp;
 
   /// No description provided for @autoAdvance.
   ///
@@ -1361,22 +1295,16 @@ abstract class AppLocalizations {
   /// **'Kartu berikutnya muncul sesaat kemudian. Jawaban salah tetap menunggu tombol Berikutnya.'**
   String get autoAdvanceHelp;
 
-  /// No description provided for @backup.
-  ///
-  /// In id, this message translates to:
-  /// **'Cadangan'**
-  String get backup;
-
   /// No description provided for @exportBackup.
   ///
   /// In id, this message translates to:
-  /// **'Ekspor basis data'**
+  /// **'Ekspor cadangan'**
   String get exportBackup;
 
   /// No description provided for @importBackup.
   ///
   /// In id, this message translates to:
-  /// **'Impor basis data'**
+  /// **'Impor cadangan'**
   String get importBackup;
 
   /// No description provided for @backupExported.
@@ -1388,7 +1316,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupExportError.
   ///
   /// In id, this message translates to:
-  /// **'Gagal mengekspor basis data.'**
+  /// **'Cadangan gagal diekspor.'**
   String get backupExportError;
 
   /// No description provided for @backupImported.
@@ -1424,7 +1352,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupImportConfirmBody.
   ///
   /// In id, this message translates to:
-  /// **'Ini menggantikan semua dek, entri, kartu, ulasan, dan pengaturan saat ini. Kunci API tidak ada di cadangan dan harus dimasukkan lagi.'**
+  /// **'Ini menggantikan semua dek, kata, kartu, ulasan, dan pengaturan saat ini. Kunci API tidak ada di cadangan dan harus dimasukkan lagi.'**
   String get backupImportConfirmBody;
 
   /// No description provided for @decreaseNumber.
@@ -1628,7 +1556,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteDeckBody.
   ///
   /// In id, this message translates to:
-  /// **'{count} kata di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor basis data di Pengaturan dulu.'**
+  /// **'{count} kata di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor cadangan di Pengaturan dulu.'**
   String deleteDeckBody(int count);
 
   /// No description provided for @decoysNotMade.
@@ -1636,6 +1564,126 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pengecoh tidak cukup. Kamu bisa menulisnya sendiri.'**
   String get decoysNotMade;
+
+  /// No description provided for @deckDirections.
+  ///
+  /// In id, this message translates to:
+  /// **'Arah soal'**
+  String get deckDirections;
+
+  /// No description provided for @directionCorner.
+  ///
+  /// In id, this message translates to:
+  /// **'soal, lalu jawaban'**
+  String get directionCorner;
+
+  /// No description provided for @directionLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'{prompt} ke {answer}'**
+  String directionLabel(String prompt, String answer);
+
+  /// No description provided for @directionsHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'Soal dari arti baru muncul setelah kamu mulai hafal katanya.'**
+  String get directionsHelp;
+
+  /// No description provided for @deckLanguageFixed.
+  ///
+  /// In id, this message translates to:
+  /// **'Arti dalam {language, select, id{bahasa Indonesia} other{bahasa Inggris}}. Untuk bahasa lain, buat dek baru.'**
+  String deckLanguageFixed(String language);
+
+  /// No description provided for @decoysStillMissing.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengecoh dibuat ulang. Sebagian kata masih kekurangan pengecoh.'**
+  String get decoysStillMissing;
+
+  /// No description provided for @reviewAllDecks.
+  ///
+  /// In id, this message translates to:
+  /// **'Ulasan di semua dek'**
+  String get reviewAllDecks;
+
+  /// No description provided for @reminderRefused.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat dimatikan lagi. Izinkan notifikasi Narai di pengaturan ponsel dulu.'**
+  String get reminderRefused;
+
+  /// No description provided for @switchOn.
+  ///
+  /// In id, this message translates to:
+  /// **'Nyala'**
+  String get switchOn;
+
+  /// No description provided for @switchOff.
+  ///
+  /// In id, this message translates to:
+  /// **'Mati'**
+  String get switchOff;
+
+  /// No description provided for @appLanguage.
+  ///
+  /// In id, this message translates to:
+  /// **'Bahasa aplikasi'**
+  String get appLanguage;
+
+  /// No description provided for @questionFontPending.
+  ///
+  /// In id, this message translates to:
+  /// **'Mincho diunduh bersama kamus. Sampai selesai, font sistem yang dipakai.'**
+  String get questionFontPending;
+
+  /// No description provided for @providersHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'Dicoba berurutan. Kalau yang pertama gagal, Narai memakai yang berikutnya.'**
+  String get providersHelp;
+
+  /// No description provided for @providersPrivacy.
+  ///
+  /// In id, this message translates to:
+  /// **'Yang dikirim hanya kata, bacaan, arti, kelas kata, dan beberapa jawaban dari dek yang sama. Kunci API disimpan di ponselmu.'**
+  String get providersPrivacy;
+
+  /// No description provided for @providerOrder.
+  ///
+  /// In id, this message translates to:
+  /// **'Urutan {number}'**
+  String providerOrder(int number);
+
+  /// No description provided for @providerInactive.
+  ///
+  /// In id, this message translates to:
+  /// **'Nonaktif, jadi tidak dipakai'**
+  String get providerInactive;
+
+  /// No description provided for @providerNotAllowed.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum diizinkan, jadi belum dipakai'**
+  String get providerNotAllowed;
+
+  /// No description provided for @edit.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah'**
+  String get edit;
+
+  /// No description provided for @deleteProviderBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Kunci API dan catatan penggunaannya ikut dihapus.'**
+  String get deleteProviderBody;
+
+  /// No description provided for @usageTodayUnder.
+  ///
+  /// In id, this message translates to:
+  /// **'{tokens} token hari ini, di bawah {cost}'**
+  String usageTodayUnder(String tokens, String cost);
 }
 
 class _AppLocalizationsDelegate

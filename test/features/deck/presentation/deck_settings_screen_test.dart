@@ -53,28 +53,19 @@ void main() {
   ) async {
     await pumpSettings(tester);
 
-    expect(find.textContaining('Bahasa Indonesia'), findsOneWidget);
-    expect(find.textContaining('tidak dapat diubah'), findsOneWidget);
+    expect(
+      find.text(
+        'Arti dalam bahasa Indonesia. Untuk bahasa lain, buat dek baru.',
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(DropdownButtonFormField<GlossLanguage>), findsNothing);
   });
 
-  testWidgets('saving persists directions and review settings', (tester) async {
+  testWidgets('saving persists the directions', (tester) async {
     await pumpSettings(tester);
 
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('settings.newEntries')),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.enterText(find.byKey(const Key('settings.newEntries')), '12');
-    await tester.enterText(find.byKey(const Key('settings.reviews')), '150');
-    await tester.enterText(find.byKey(const Key('settings.roundSize')), '9');
-    await tester.scrollUntilVisible(
-      find.text('kanji → bacaan'),
-      -300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('kanji → bacaan'));
+    await tester.tap(find.byKey(const Key('direction.kanji.reading')));
     await tester.pump();
     await tester.tap(find.byKey(_saveButton));
     await tester.pumpAndSettle();
@@ -87,12 +78,53 @@ void main() {
       storedDeck.enabledDirections,
       isNot(contains(const CardDirection(Face.kanji, Face.reading))),
     );
-
-    final stored = await DriftSettingsRepository(db).load();
-    expect(stored.roundSize, 9);
-    expect(stored.dailyNewEntries, 12);
-    expect(stored.dailyReviews, 150);
   });
+
+  testWidgets('the last direction cannot be turned off', (tester) async {
+    await pumpSettings(tester);
+
+    for (final direction in allCardDirections) {
+      await tester.tap(
+        find.byKey(
+          Key('direction.${direction.prompt.name}.${direction.answer.name}'),
+        ),
+      );
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Biarkan setidaknya satu arah aktif.'), findsOneWidget);
+    await tester.tap(find.byKey(_saveButton));
+    await tester.pumpAndSettle();
+
+    final storedDeck = (await DriftDeckRepository(db).all(DateTime.now()))
+        .single
+        .deck;
+    expect(storedDeck.enabledDirections, [allCardDirections.last]);
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('each direction is named for screen readers at $scale', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      tester.view
+        ..physicalSize = const Size(360, 640)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpSettings(tester);
+
+      final direction = find.byKey(const Key('direction.kanji.reading'));
+      await tester.scrollUntilVisible(direction, 100);
+      final node = find.semantics.byLabel('kanji ke bacaan');
+      expect(node, isSemantics(hasCheckedState: true, isChecked: true));
+      await tester.tap(direction);
+      await tester.pumpAndSettle();
+      expect(node, isSemantics(hasCheckedState: true, isChecked: false));
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+    });
+  }
 
   testWidgets('saving a Deck keeps the settings it does not show', (
     tester,
@@ -109,32 +141,5 @@ void main() {
     final stored = await repository.load();
     expect(stored.autoAdvance, isTrue);
     expect(stored.coverAnswers, isFalse);
-  });
-
-  testWidgets('the saved settings are shown again when reopened', (
-    tester,
-  ) async {
-    await pumpSettings(tester);
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('settings.roundSize')),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.enterText(find.byKey(const Key('settings.roundSize')), '11');
-    await tester.tap(find.byKey(_saveButton));
-    await tester.pumpAndSettle();
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await pumpSettings(tester);
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('settings.roundSize')),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-
-    final field = tester.widget<TextField>(
-      find.byKey(const Key('settings.roundSize')),
-    );
-    expect(field.controller!.text, '11');
   });
 }

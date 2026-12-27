@@ -28,9 +28,7 @@ void main() {
         ProviderScope(
           overrides: [
             deckRepositoryProvider.overrideWithValue(DriftDeckRepository(db)),
-            entryRepositoryProvider.overrideWithValue(
-              DriftEntryRepository(db),
-            ),
+            entryRepositoryProvider.overrideWithValue(DriftEntryRepository(db)),
             settingsRepositoryProvider.overrideWithValue(
               DriftSettingsRepository(db),
             ),
@@ -45,17 +43,10 @@ void main() {
     await tester.tap(find.byKey(const Key('deck.settings')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('settings.theme')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Gelap').last);
+    await tester.tap(find.byKey(const Key('settings.theme.dark')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('settings.questionFont')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Gaya buku teks').last);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('settings.save')));
+    await tester.tap(find.byKey(const Key('settings.questionFont.textbook')));
     await tester.pumpAndSettle();
 
     final stored = await DriftSettingsRepository(db).load();

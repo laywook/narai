@@ -239,6 +239,11 @@ ThemeData _theme(Brightness brightness) {
       ),
       contentTextStyle: textTheme.bodyLarge?.copyWith(color: scheme.onSurface),
     ),
+    timePickerTheme: TimePickerThemeData(
+      elevation: 0,
+      shape: outlined,
+      hourMinuteShape: square,
+    ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: scheme.inverseSurface,

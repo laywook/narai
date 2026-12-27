@@ -88,7 +88,10 @@ class _NumberStepperState extends State<NumberStepper> {
           Expanded(
             // The field below carries the label for screen readers.
             child: ExcludeSemantics(
-              child: Text(widget.label, style: theme.textTheme.bodyLarge),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(widget.label, style: theme.textTheme.bodyLarge),
+              ),
             ),
           ),
           const SizedBox(width: 12),
