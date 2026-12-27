@@ -62,13 +62,13 @@ void main() {
     await pumpSettings(tester);
 
     await tester.scrollUntilVisible(
-      find.byKey(const Key('settings.roundSize')),
+      find.byKey(const Key('settings.newEntries')),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.enterText(find.byKey(const Key('settings.roundSize')), '9');
     await tester.enterText(find.byKey(const Key('settings.newEntries')), '12');
     await tester.enterText(find.byKey(const Key('settings.reviews')), '150');
+    await tester.enterText(find.byKey(const Key('settings.roundSize')), '9');
     await tester.scrollUntilVisible(
       find.text('kanji → bacaan'),
       -300,
@@ -98,13 +98,17 @@ void main() {
     tester,
   ) async {
     final repository = DriftSettingsRepository(db);
-    await repository.save(const AppSettings(autoAdvance: true));
+    await repository.save(
+      const AppSettings(autoAdvance: true, coverAnswers: false),
+    );
     await pumpSettings(tester);
 
     await tester.tap(find.byKey(const Key('settings.save')));
     await tester.pumpAndSettle();
 
-    expect((await repository.load()).autoAdvance, isTrue);
+    final stored = await repository.load();
+    expect(stored.autoAdvance, isTrue);
+    expect(stored.coverAnswers, isFalse);
   });
 
   testWidgets('the saved settings are shown again when reopened', (

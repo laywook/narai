@@ -35,17 +35,21 @@ class Deck {
       enabledDirections.isEmpty || enabledDirections.contains(direction);
 }
 
-/// A Deck with the counts its list row shows.
+/// A Deck with what its list row shows.
 class DeckWithCounts {
   const DeckWithCounts({
     required this.deck,
     required this.entryCount,
     required this.dueCount,
+    this.nextWord,
   });
 
   final Deck deck;
   final int entryCount;
   final int dueCount;
+
+  /// The spelling of the Entry due earliest, or null without Entries.
+  final String? nextWord;
 }
 
 String encodeCardDirections(Iterable<CardDirection> directions) => jsonEncode([

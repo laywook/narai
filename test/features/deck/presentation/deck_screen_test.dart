@@ -20,6 +20,7 @@ import 'package:narai/features/deck/presentation/deck_screen.dart';
 import 'package:narai/core/l10n/app_localizations.dart';
 import 'package:narai/core/di/providers.dart';
 import 'package:narai/core/theme/question_font.dart';
+import 'package:narai/core/widgets/red_sheet.dart';
 import 'package:narai/features/settings/domain/settings.dart';
 
 import '../../../support/seed.dart';
@@ -107,23 +108,21 @@ void main() {
     expect(await db.select(db.cards).get(), hasLength(8));
     expect(find.textContaining('→'), findsNothing);
 
-    // Regenerating is one step away from the tile, not a bare icon on it.
-    expect(find.text('Buat ulang pengecoh'), findsNothing);
-    await tester.tap(find.byTooltip('Tindakan lain').first);
+    // A tap on the word opens it.
+    await tester.tap(find.text('きつね'));
     await tester.pumpAndSettle();
-    expect(find.text('Buat ulang pengecoh'), findsOneWidget);
-    await tester.tap(find.text('Ubah entri'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('entry.gloss')), findsOneWidget);
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('entry.gloss')))
+          .controller
+          ?.text,
+      'rubah',
+    );
   });
 
-  testWidgets('searching narrows the deck to matching Entries', (tester) async {
-    final entries = DriftEntryRepository(db);
+  Future<Deck> seedWords(List<(String, String, String)> words) async {
     final deck = await seedDeck(db);
-    for (final (kanji, reading, gloss) in [
-      ('猫', 'ねこ', 'kucing'),
-      ('犬', 'いぬ', 'anjing'),
-    ]) {
+    for (final (kanji, reading, gloss) in words) {
       final word = Entry(
         id: 0,
         kanji: kanji,
@@ -131,20 +130,113 @@ void main() {
         gloss: gloss,
         glossLanguage: GlossLanguage.id,
       );
-      await entries.add(deck.id, word, materialiseCards(word), DateTime.now());
+      await DriftEntryRepository(db)
+          .add(deck.id, word, materialiseCards(word), DateTime.now());
     }
+    return deck;
+  }
+
+  const catAndDog = [('猫', 'ねこ', 'kucing'), ('犬', 'いぬ', 'anjing')];
+  final strips = find.byType(RedSheet);
+  Finder answer(int entryId) => find.byKey(Key('entry.answer.$entryId'));
+
+  testWidgets('a strip hides its answer until it is tapped', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await showDeck(tester, await seedWords(catAndDog));
+
+    // Covered answers are not read out either.
+    expect(strips, findsNWidgets(2));
+    expect(find.bySemanticsLabel(RegExp('kucing')), findsNothing);
+    final answerLeft = tester.getRect(find.text('kucing')).left;
+    expect(tester.getRect(strips.first).left, lessThan(answerLeft));
+
+    await tester.tap(find.bySemanticsLabel('Lihat jawaban 猫'));
+    await tester.pumpAndSettle();
+    // It waits at the edge, and only this one moved.
+    expect(
+      tester.getRect(strips.first).left,
+      greaterThan(tester.getRect(find.text('kucing')).right),
+    );
+    expect(tester.getRect(strips.last).left, lessThan(answerLeft));
+    expect(
+      find.bySemanticsLabel('ねこ. kucing. Tutup jawaban 猫'),
+      findsOneWidget,
+    );
+
+    await tester.tap(answer(1));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Lihat jawaban 猫'), findsOneWidget);
+    expect(find.byKey(const Key('entry.gloss')), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('the cover switch is remembered, and off a row opens Edit', (
+    tester,
+  ) async {
+    final deck = await seedWords(catAndDog);
+    await DriftSettingsRepository(db).save(const AppSettings(roundSize: 5));
     await showDeck(tester, deck);
+    await tester.tap(answer(1));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('deck.cover')));
+    await tester.pumpAndSettle();
+    expect(strips, findsNothing);
+    expect(find.semantics.byLabel('猫\nねこ\nkucing'), findsOne);
+    final stored = await DriftSettingsRepository(db).load();
+    expect(stored.coverAnswers, isFalse);
+    expect(stored.roundSize, 5);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await showDeck(tester, deck);
+    expect(strips, findsNothing);
+
+    await tester.tap(find.text('kucing'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('entry.gloss')), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    // Back on, it covers every answer again.
+    await tester.tap(find.byKey(const Key('deck.cover')));
+    await tester.pumpAndSettle();
+    expect(strips, findsNWidgets(2));
+    expect((await DriftSettingsRepository(db).load()).coverAnswers, isTrue);
+  });
+
+  testWidgets('a long meaning stays under its strip', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const gloss = 'cahaya matahari yang menembus sela dedaunan pohon';
+    await showDeck(tester, await seedWords([('木漏れ日', 'こもれび', gloss)]));
+
+    final strip = tester.getSize(
+      find.descendant(of: strips, matching: find.byType(DecoratedBox)),
+    );
+    final text = tester.getRect(find.text(gloss));
+    final reading = tester.getRect(find.text('こもれび'));
+    expect(strip.height, greaterThanOrEqualTo(text.bottom - reading.top));
+    expect(strip.width, greaterThan(text.width));
+    expect(text.height, greaterThan(50));
+  });
+
+  testWidgets('searching narrows the deck to matching Entries', (tester) async {
+    await showDeck(tester, await seedWords(catAndDog));
     final search = find.byKey(const Key('deck.search'));
 
+    await tester.tap(find.byTooltip('Cari kata'));
+    await tester.pumpAndSettle();
+    expect(strips, findsNWidgets(2));
     await tester.enterText(search, 'anjing');
-    await tester.pump();
+    await tester.pumpAndSettle();
+    // A match is uncovered, so it shows why it matches.
     expect(find.text('犬'), findsOneWidget);
     expect(find.text('猫'), findsNothing);
+    expect(strips, findsNothing);
 
-    // The filtered tile opens its own Entry, and the search survives the trip.
-    await tester.tap(find.byTooltip('Tindakan lain'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Ubah entri'));
+    // The filtered row opens its own Entry, and the search survives the trip.
+    await tester.tap(find.text('いぬ'));
     await tester.pumpAndSettle();
     expect(
       tester
@@ -161,12 +253,23 @@ void main() {
     await tester.enterText(search, 'burung');
     await tester.pump();
     expect(
-      find.text('Tidak ada entri yang cocok dengan pencarianmu.'),
+      find.text('Tidak ada kata yang cocok dengan pencarianmu.'),
       findsOneWidget,
     );
 
-    await tester.tap(find.byTooltip('Hapus pencarian'));
-    await tester.pump();
+    await tester.tap(find.byTooltip('Tutup pencarian'));
+    await tester.pumpAndSettle();
+    expect(search, findsNothing);
+    expect(strips, findsNWidgets(2));
+
+    // Back closes a search before it leaves the Deck.
+    await tester.tap(find.byTooltip('Cari kata'));
+    await tester.pumpAndSettle();
+    await tester.enterText(search, 'anjing');
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(search, findsNothing);
     expect(find.text('犬'), findsOneWidget);
     expect(find.text('猫'), findsOneWidget);
   });
@@ -209,10 +312,11 @@ void main() {
     await pumpDeck(tester);
 
     expect(
-      find.text('Belum ada entri. Tambahkan kata untuk mulai.'),
+      find.text('Belum ada kata. Tambahkan satu untuk mulai.'),
       findsOneWidget,
     );
-    expect(find.byKey(const Key('deck.search')), findsNothing);
+    expect(find.byKey(const Key('deck.openSearch')), findsNothing);
+    expect(find.byKey(const Key('deck.cover')), findsNothing);
   });
 
   testWidgets('the review action shows due Cards', (tester) async {
@@ -249,10 +353,15 @@ void main() {
     await showDeck(tester, deck);
     final review = find.byKey(const Key('deck.startReview'));
     final add = find.byKey(const Key('deck.addEntry'));
-    Finder filled(Finder button) =>
-        find.descendant(of: button, matching: find.byType(FilledButton));
+    final fill = Theme.of(tester.element(review)).colorScheme.primary;
+    Finder filled(Finder button) => find.ancestor(
+      of: button,
+      matching: find.byWidgetPredicate(
+        (widget) => widget is Material && widget.color == fill,
+      ),
+    );
 
-    expect(find.text('Ulasan (1)'), findsOneWidget);
+    expect(find.text('Ulas 1 kartu'), findsOneWidget);
     expect(filled(review), findsOneWidget);
     expect(filled(add), findsNothing);
 
@@ -316,9 +425,7 @@ void main() {
     final deck = await seedDeck(db);
     await showDeck(tester, deck);
 
-    await tester.tap(find.byKey(const Key('deck.menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Pengaturan dek'));
+    await tester.tap(find.byKey(const Key('deck.openSettings')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('kanji → bacaan'));
     await tester.pump();

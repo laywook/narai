@@ -5,9 +5,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/widgets/confirm_delete.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../note/domain/card.dart';
+import '../../review/presentation/providers.dart';
 import '../../settings/domain/settings.dart';
 import '../../settings/presentation/providers.dart';
 import '../domain/deck.dart';
@@ -45,11 +48,10 @@ class _DeckSettingsScreenState extends ConsumerState<DeckSettingsScreen> {
   int _boundaryHour = 4;
   bool _reminderEnabled = false;
   TimeOfDay _reminderTimeOfDay = const TimeOfDay(hour: 8, minute: 0);
-  ThemeSetting _theme = ThemeSetting.system;
-  QuestionFont _questionFont = QuestionFont.mincho;
-  bool _autoAdvance = false;
+  AppSettings _settings = const AppSettings();
   bool _loaded = false;
   bool _saving = false;
+  bool _regenerating = false;
 
   @override
   void initState() {
@@ -70,9 +72,7 @@ class _DeckSettingsScreenState extends ConsumerState<DeckSettingsScreen> {
       _boundaryHour = settings.dayBoundaryHour;
       _reminderEnabled = settings.reminderEnabled;
       _reminderTimeOfDay = _parseTime(settings.reminderTime);
-      _theme = settings.theme;
-      _questionFont = settings.questionFont;
-      _autoAdvance = settings.autoAdvance;
+      _settings = settings;
       _loaded = true;
     });
   }
@@ -113,7 +113,7 @@ class _DeckSettingsScreenState extends ConsumerState<DeckSettingsScreen> {
       final addedCards = await ref
           .read(deckRepositoryProvider)
           .saveEnabledDirections(widget.deck.id, _directions, now);
-      final settings = AppSettings(
+      final settings = _settings.copyWith(
         roundSize: round,
         dayBoundaryHour: _boundaryHour,
         dailyNewEntries: newNotes,
@@ -122,9 +122,6 @@ class _DeckSettingsScreenState extends ConsumerState<DeckSettingsScreen> {
         unlockStability: unlock,
         reminderEnabled: _reminderEnabled,
         reminderTime: _formatTime(_reminderTimeOfDay),
-        theme: _theme,
-        questionFont: _questionFont,
-        autoAdvance: _autoAdvance,
       );
       await ref.read(settingsRepositoryProvider).save(settings);
       ref.invalidate(appSettingsProvider);
@@ -152,6 +149,50 @@ class _DeckSettingsScreenState extends ConsumerState<DeckSettingsScreen> {
       if (!mounted) return;
       setState(() => _saving = false);
       _show(l10n.settingsSaveError);
+    }
+  }
+
+  Future<void> _regenerate() async {
+    final fill = ref.read(fillDecoyPoolsProvider);
+    if (fill == null || _regenerating) return;
+    final upgrade = ref.read(upgradeDecoyPoolsProvider);
+    final l10n = AppLocalizations.of(context);
+    setState(() => _regenerating = true);
+    var message = l10n.decoysRegenerated;
+    try {
+      final now = DateTime.now();
+      await fill.regenerateDeck(widget.deck.id, now);
+      if (upgrade != null) unawaited(upgrade.run(now));
+    } catch (_) {
+      message = l10n.regenerateError;
+    }
+    if (!mounted) return;
+    setState(() => _regenerating = false);
+    _show(message);
+  }
+
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      final entries = await ref
+          .read(entryRepositoryProvider)
+          .all(widget.deck.id);
+      if (!mounted ||
+          !await confirmDelete(
+            context,
+            title: l10n.deleteDeck,
+            body: l10n.deleteDeckConfirm(widget.deck.name, entries.length),
+          ) ||
+          !mounted) {
+        return;
+      }
+      await ref.read(deckRepositoryProvider).delete(widget.deck.id);
+      if (!mounted) return;
+      refreshAfterDelete(ref);
+      // Past the Deck's own page, which has nothing left to show.
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } catch (_) {
+      if (mounted) _show(l10n.deleteError);
     }
   }
 
@@ -294,6 +335,28 @@ class _DeckSettingsScreenState extends ConsumerState<DeckSettingsScreen> {
                 trailing: Text(_formatTime(_reminderTimeOfDay)),
                 onTap: _pickTime,
               ),
+            const Divider(),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                key: const Key('deck.regenerate'),
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                onPressed: _regenerating ? null : _regenerate,
+                child: Text(l10n.regenerateDecoys),
+              ),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                key: const Key('deck.delete'),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  foregroundColor: context.semanticColors.pen,
+                ),
+                onPressed: _delete,
+                child: Text(l10n.deleteDeck),
+              ),
+            ),
           ],
         ),
       ),

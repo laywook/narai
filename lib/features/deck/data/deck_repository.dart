@@ -4,6 +4,7 @@ import '../../../core/database/database.dart';
 import '../../decoy/data/decoy_repository.dart';
 import '../../note/data/entry_repository.dart';
 import '../../note/domain/card.dart';
+import '../../note/domain/face.dart';
 import '../../review/data/review_repository.dart';
 import '../../review/data/study_repository.dart';
 import '../../review/domain/session.dart';
@@ -75,8 +76,34 @@ class DriftDeckRepository implements DeckRepository {
             settings: settings,
             deckId: row.id,
           ),
+          nextWord: await _nextWord(row.id),
         ),
     ];
+  }
+
+  /// Cards that cannot come up keep an old due date, so they rank last or one
+  /// word would stay in front for good.
+  Future<String?> _nextWord(int deckId) async {
+    final locked =
+        db.cards.state.equals(CardState.fresh.stored) &
+        db.cards.promptFace.equals(Face.gloss.name);
+    final ready =
+        db.cards.suspended.equals(false) & enabledDirection(db) & locked.not();
+    final query =
+        db.selectOnly(db.entries).join([
+            innerJoin(db.decks, db.decks.id.equalsExp(db.entries.deckId)),
+            leftOuterJoin(db.cards, db.cards.entryId.equalsExp(db.entries.id)),
+          ])
+          ..addColumns([db.entries.kanji])
+          ..where(db.entries.deckId.equals(deckId))
+          ..orderBy([
+            // Null, for an Entry without Cards, sorts last too.
+            OrderingTerm.desc(ready),
+            OrderingTerm.asc(db.cards.due),
+            OrderingTerm.asc(db.entries.id),
+          ])
+          ..limit(1);
+    return (await query.getSingleOrNull())?.read(db.entries.kanji);
   }
 
   @override

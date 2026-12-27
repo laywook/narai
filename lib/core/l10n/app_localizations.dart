@@ -152,20 +152,8 @@ abstract class AppLocalizations {
   /// No description provided for @entriesCount.
   ///
   /// In id, this message translates to:
-  /// **'{count} entri'**
+  /// **'{count} kata'**
   String entriesCount(int count);
-
-  /// No description provided for @reviewDue.
-  ///
-  /// In id, this message translates to:
-  /// **'Ulasan ({count})'**
-  String reviewDue(int count);
-
-  /// No description provided for @dueCount.
-  ///
-  /// In id, this message translates to:
-  /// **'{count} jatuh tempo'**
-  String dueCount(int count);
 
   /// No description provided for @deckSettings.
   ///
@@ -332,7 +320,7 @@ abstract class AppLocalizations {
   /// No description provided for @regenerateDecoys.
   ///
   /// In id, this message translates to:
-  /// **'Buat ulang pengecoh'**
+  /// **'Buat ulang semua pengecoh'**
   String get regenerateDecoys;
 
   /// No description provided for @decoyPoolFailed.
@@ -458,7 +446,7 @@ abstract class AppLocalizations {
   /// No description provided for @addEntry.
   ///
   /// In id, this message translates to:
-  /// **'Tambah entri'**
+  /// **'Tambah kata'**
   String get addEntry;
 
   /// No description provided for @editEntry.
@@ -659,12 +647,6 @@ abstract class AppLocalizations {
   /// **'Lanjut mengedit'**
   String get keepEditing;
 
-  /// No description provided for @moreActions.
-  ///
-  /// In id, this message translates to:
-  /// **'Tindakan lain'**
-  String get moreActions;
-
   /// No description provided for @saveError.
   ///
   /// In id, this message translates to:
@@ -680,25 +662,19 @@ abstract class AppLocalizations {
   /// No description provided for @noEntries.
   ///
   /// In id, this message translates to:
-  /// **'Belum ada entri. Tambahkan kata untuk mulai.'**
+  /// **'Belum ada kata. Tambahkan satu untuk mulai.'**
   String get noEntries;
 
   /// No description provided for @searchEntries.
   ///
   /// In id, this message translates to:
-  /// **'Cari entri'**
+  /// **'Cari kata'**
   String get searchEntries;
-
-  /// No description provided for @clearSearch.
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus pencarian'**
-  String get clearSearch;
 
   /// No description provided for @noMatchingEntries.
   ///
   /// In id, this message translates to:
-  /// **'Tidak ada entri yang cocok dengan pencarianmu.'**
+  /// **'Tidak ada kata yang cocok dengan pencarianmu.'**
   String get noMatchingEntries;
 
   /// No description provided for @review.
@@ -1046,7 +1022,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteEntry.
   ///
   /// In id, this message translates to:
-  /// **'Hapus entri'**
+  /// **'Hapus kata'**
   String get deleteEntry;
 
   /// No description provided for @deleteEntryConfirm.
@@ -1064,7 +1040,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteDeckConfirm.
   ///
   /// In id, this message translates to:
-  /// **'Hapus {name}? {count} entri di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor basis data di Pengaturan dulu.'**
+  /// **'Hapus {name}? {count} kata di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor basis data di Pengaturan dulu.'**
   String deleteDeckConfirm(String name, int count);
 
   /// No description provided for @deleteError.
@@ -1552,6 +1528,66 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Rata-rata {seconds} detik'**
   String averageTime(String seconds);
+
+  /// No description provided for @reviewCards.
+  ///
+  /// In id, this message translates to:
+  /// **'Ulas {count} kartu'**
+  String reviewCards(int count);
+
+  /// No description provided for @dueToday.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} kartu untuk diulas hari ini'**
+  String dueToday(int count);
+
+  /// No description provided for @nothingToday.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada kartu hari ini'**
+  String get nothingToday;
+
+  /// No description provided for @deckSummary.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} kata, arti dalam {language, select, id{bahasa Indonesia} other{bahasa Inggris}}'**
+  String deckSummary(int count, String language);
+
+  /// No description provided for @coverAnswers.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup bacaan dan arti'**
+  String get coverAnswers;
+
+  /// No description provided for @coverOnHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk lembar merah untuk melihatnya'**
+  String get coverOnHelp;
+
+  /// No description provided for @coverOffHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'Uji dirimu sebelum mulai ulasan'**
+  String get coverOffHelp;
+
+  /// No description provided for @showAnswer.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat jawaban {word}'**
+  String showAnswer(String word);
+
+  /// No description provided for @hideAnswer.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup jawaban {word}'**
+  String hideAnswer(String word);
+
+  /// No description provided for @closeSearch.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup pencarian'**
+  String get closeSearch;
 }
 
 class _AppLocalizationsDelegate

@@ -39,17 +39,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String entriesCount(int count) {
-    return '$count entries';
-  }
-
-  @override
-  String reviewDue(int count) {
-    return 'Review ($count)';
-  }
-
-  @override
-  String dueCount(int count) {
-    return '$count due';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count words',
+      one: '1 word',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -137,7 +133,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get decoyReportError => 'Could not report the decoy.';
 
   @override
-  String get regenerateDecoys => 'Regenerate decoys';
+  String get regenerateDecoys => 'Regenerate all decoys';
 
   @override
   String get decoyPoolFailed => 'Some decoys could not be made.';
@@ -215,7 +211,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retry => 'Try again';
 
   @override
-  String get addEntry => 'Add entry';
+  String get addEntry => 'Add word';
 
   @override
   String get editEntry => 'Edit entry';
@@ -326,25 +322,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keepEditing => 'Keep editing';
 
   @override
-  String get moreActions => 'More actions';
-
-  @override
   String get saveError => 'Could not save the entry.';
 
   @override
   String get duplicateEntry => 'This word is already in your deck.';
 
   @override
-  String get noEntries => 'No entries yet. Add a word to get started.';
+  String get noEntries => 'No words yet. Add one to get started.';
 
   @override
-  String get searchEntries => 'Search entries';
+  String get searchEntries => 'Search words';
 
   @override
-  String get clearSearch => 'Clear search';
-
-  @override
-  String get noMatchingEntries => 'No entries match your search.';
+  String get noMatchingEntries => 'No words match your search.';
 
   @override
   String get review => 'Review';
@@ -556,7 +546,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProvider => 'Edit provider';
 
   @override
-  String get deleteEntry => 'Delete entry';
+  String get deleteEntry => 'Delete word';
 
   @override
   String deleteEntryConfirm(String word) {
@@ -568,7 +558,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteDeckConfirm(String name, int count) {
-    return 'Delete $name? Its $count entries and their review history are removed for good. To keep a copy, export the database in Settings first.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count words',
+      one: '1 word',
+    );
+    return 'Delete $name? This permanently removes $_temp0 and all their review history. To keep a copy, export the database in Settings first.';
   }
 
   @override
@@ -853,4 +849,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String averageTime(String seconds) {
     return 'Average $seconds s';
   }
+
+  @override
+  String reviewCards(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Review $count cards',
+      one: 'Review 1 card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dueToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards to review today',
+      one: '1 card to review today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nothingToday => 'No cards today';
+
+  @override
+  String deckSummary(int count, String language) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count words',
+      one: '1 word',
+    );
+    String _temp1 = intl.Intl.selectLogic(language, {
+      'id': 'Indonesian',
+      'other': 'English',
+    });
+    return '$_temp0, meanings in $_temp1';
+  }
+
+  @override
+  String get coverAnswers => 'Cover readings and meanings';
+
+  @override
+  String get coverOnHelp => 'Tap a red sheet to look under it';
+
+  @override
+  String get coverOffHelp => 'Test yourself before you review';
+
+  @override
+  String showAnswer(String word) {
+    return 'Show the answer for $word';
+  }
+
+  @override
+  String hideAnswer(String word) {
+    return 'Cover the answer for $word';
+  }
+
+  @override
+  String get closeSearch => 'Close search';
 }

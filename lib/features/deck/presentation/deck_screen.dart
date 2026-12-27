@@ -6,372 +6,43 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/di/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/widgets/action_bar.dart';
+import '../../../core/widgets/answer_oval.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/load_error.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../note/domain/entry.dart';
 import '../../note/domain/repositories.dart';
-import '../../review/presentation/providers.dart';
 import '../../settings/domain/settings.dart';
 import '../../settings/presentation/providers.dart';
-import 'providers.dart';
 import '../domain/deck.dart';
+import 'entry_row.dart';
+import 'providers.dart';
 
-enum _DeckAction { settings, regenerate, about, delete }
-
-enum _EntryAction { edit, regenerate, delete }
-
-class DeckScreen extends ConsumerWidget {
+/// A Deck's words. Red strips can cover their Readings and Glosses, so the
+/// list doubles as a self-test before a Review.
+class DeckScreen extends ConsumerStatefulWidget {
   const DeckScreen({super.key, required this.deck});
 
   final Deck deck;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final current = ref.watch(deckProvider(deck.id)).value ?? deck;
-    final entries = ref.watch(entriesProvider(deck.id));
-    final hasEntries = entries.value?.isNotEmpty ?? false;
-    final dueCount = ref
-        .watch(decksProvider)
-        .value
-        ?.where((summary) => summary.deck.id == deck.id)
-        .firstOrNull
-        ?.dueCount;
-    final fontController = ref.watch(questionFontControllerProvider);
-    final settings =
-        ref.watch(appSettingsProvider).value ?? const AppSettings();
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(current.name, locale: const Locale('ja')),
-        actions: [
-          PopupMenuButton<_DeckAction>(
-            key: const Key('deck.menu'),
-            onSelected: (action) => _onMenu(context, ref, current, action),
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: _DeckAction.settings,
-                child: Text(l10n.deckSettings),
-              ),
-              PopupMenuItem(
-                value: _DeckAction.regenerate,
-                child: Text(l10n.regenerateDecoys),
-              ),
-              PopupMenuItem(
-                value: _DeckAction.about,
-                child: Text(l10n.attributionTitle),
-              ),
-              PopupMenuItem(
-                value: _DeckAction.delete,
-                child: Text(l10n.deleteDeck),
-              ),
-            ],
-          ),
-        ],
-      ),
-      bottomNavigationBar: hasEntries
-          ? PageBody(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _BottomButton(
-                        key: const Key('deck.addEntry'),
-                        label: l10n.addEntry,
-                        primary: dueCount == 0,
-                        onPressed: () => _addEntry(context, ref, current),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    // With nothing due, Review still opens to say why.
-                    Expanded(
-                      child: _BottomButton(
-                        key: const Key('deck.startReview'),
-                        label: dueCount == null || dueCount == 0
-                            ? l10n.review
-                            : l10n.reviewDue(dueCount),
-                        primary: dueCount != 0,
-                        onPressed: () => _review(context, ref, current),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            )
-          : null,
-      body: ListenableBuilder(
-        listenable: fontController,
-        builder: (context, _) => PageBody(
-          child: entries.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stackTrace) => LoadError(
-              onRetry: () => ref.invalidate(entriesProvider(deck.id)),
-            ),
-            data: (entries) => entries.isEmpty
-                ? EmptyState(
-                    icon: Icons.menu_book_outlined,
-                    message: l10n.noEntries,
-                    action: FilledButton.icon(
-                      key: const Key('deck.addEntry'),
-                      onPressed: () => _addEntry(context, ref, current),
-                      icon: const Icon(Icons.note_add_outlined),
-                      label: Text(l10n.addEntry),
-                    ),
-                  )
-                : _EntryList(
-                    entries: entries,
-                    questionFamily: fontController.familyFor(
-                      settings.questionFont,
-                    ),
-                    onEdit: (entry) async {
-                      await Navigator.of(context).pushNamed(
-                        Routes.editEntry,
-                        arguments: (deck: current, entry: entry),
-                      );
-                      _refresh(ref);
-                    },
-                    onRegenerate: (entry) =>
-                        _regenerateEntry(context, ref, current, entry),
-                    onDelete: (entry) => _deleteEntry(context, ref, entry),
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _addEntry(BuildContext context, WidgetRef ref, Deck deck) async {
-    await Navigator.of(context).pushNamed(Routes.insert, arguments: deck);
-    _refresh(ref);
-  }
-
-  Future<void> _review(BuildContext context, WidgetRef ref, Deck deck) async {
-    await Navigator.of(context).pushNamed(Routes.review, arguments: deck);
-    _refresh(ref);
-  }
-
-  void _refresh(WidgetRef ref) {
-    ref.invalidate(entriesProvider(deck.id));
-    ref.invalidate(deckProvider(deck.id));
-    ref.invalidate(decksProvider);
-  }
-
-  Future<void> _onMenu(
-    BuildContext context,
-    WidgetRef ref,
-    Deck current,
-    _DeckAction action,
-  ) async {
-    switch (action) {
-      case _DeckAction.settings:
-        await Navigator.of(context)
-            .pushNamed(Routes.deckSettings, arguments: current);
-        _refresh(ref);
-      case _DeckAction.regenerate:
-        await _regenerateDeck(context, ref, current);
-      case _DeckAction.about:
-        await Navigator.of(context).pushNamed(Routes.attribution);
-      case _DeckAction.delete:
-        await _deleteDeck(context, ref, current);
-    }
-  }
-
-  Future<void> _deleteEntry(
-    BuildContext context,
-    WidgetRef ref,
-    Entry entry,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    if (!await _confirmDelete(
-          context,
-          title: l10n.deleteEntry,
-          body: l10n.deleteEntryConfirm(entry.kanji),
-        ) ||
-        !context.mounted) {
-      return;
-    }
-    try {
-      await ref.read(entryRepositoryProvider).delete(entry.id);
-      if (!context.mounted) return;
-      _refresh(ref);
-      _afterDelete(ref);
-    } catch (_) {
-      if (context.mounted) _showDeleteError(context, l10n);
-    }
-  }
-
-  Future<void> _deleteDeck(
-    BuildContext context,
-    WidgetRef ref,
-    Deck deck,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    try {
-      final entries = await ref.read(entriesProvider(deck.id).future);
-      if (!context.mounted ||
-          !await _confirmDelete(
-            context,
-            title: l10n.deleteDeck,
-            body: l10n.deleteDeckConfirm(deck.name, entries.length),
-          ) ||
-          !context.mounted) {
-        return;
-      }
-      await ref.read(deckRepositoryProvider).delete(deck.id);
-      if (!context.mounted) return;
-      _afterDelete(ref);
-      // The deck list reloads when this screen closes.
-      Navigator.of(context).pop();
-    } catch (_) {
-      if (context.mounted) _showDeleteError(context, l10n);
-    }
-  }
-
-  /// A planned reminder may count Cards that no longer exist.
-  void _afterDelete(WidgetRef ref) {
-    ref.invalidate(reviewCountProvider);
-    final reminders = ref.read(reminderServiceProvider);
-    if (reminders == null) return;
-    unawaited(
-      ref
-          .read(appSettingsProvider.future)
-          .then(reminders.sync)
-          .catchError((_) {}),
-    );
-  }
-
-  void _showDeleteError(BuildContext context, AppLocalizations l10n) =>
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.deleteError)));
-
-  Future<bool> _confirmDelete(
-    BuildContext context, {
-    required String title,
-    required String body,
-  }) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-          ),
-          FilledButton(
-            key: const Key('deck.confirmDelete'),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-              foregroundColor: Theme.of(context).colorScheme.onError,
-            ),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(title),
-          ),
-        ],
-      ),
-    );
-    return confirmed ?? false;
-  }
-
-  Future<void> _regenerateDeck(
-    BuildContext context,
-    WidgetRef ref,
-    Deck deck,
-  ) async {
-    final fill = ref.read(fillDecoyPoolsProvider);
-    if (fill == null) return;
-    final upgrade = ref.read(upgradeDecoyPoolsProvider);
-    final l10n = AppLocalizations.of(context);
-    try {
-      final now = DateTime.now();
-      await fill.regenerateDeck(deck.id, now);
-      if (upgrade != null) unawaited(upgrade.run(now));
-      _refresh(ref);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.decoysRegenerated)));
-      }
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.regenerateError)));
-      }
-    }
-  }
-
-  Future<void> _regenerateEntry(
-    BuildContext context,
-    WidgetRef ref,
-    Deck deck,
-    Entry entry,
-  ) async {
-    final fill = ref.read(fillDecoyPoolsProvider);
-    if (fill == null) return;
-    final upgrade = ref.read(upgradeDecoyPoolsProvider);
-    final l10n = AppLocalizations.of(context);
-    try {
-      final now = DateTime.now();
-      await fill.forEntry(entry, deckId: deck.id, now: now, regenerate: true);
-      if (upgrade != null) unawaited(upgrade.run(now));
-      _refresh(ref);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.decoysRegenerated)));
-      }
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.regenerateError)));
-      }
-    }
-  }
+  ConsumerState<DeckScreen> createState() => _DeckScreenState();
 }
 
-class _BottomButton extends StatelessWidget {
-  const _BottomButton({
-    super.key,
-    required this.label,
-    required this.primary,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool primary;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final child = Text(label, textAlign: TextAlign.center);
-    return primary
-        ? FilledButton(onPressed: onPressed, child: child)
-        : OutlinedButton(onPressed: onPressed, child: child);
-  }
-}
-
-class _EntryList extends StatefulWidget {
-  const _EntryList({
-    required this.entries,
-    required this.questionFamily,
-    required this.onEdit,
-    required this.onRegenerate,
-    required this.onDelete,
-  });
-
-  final List<EntryWithCards> entries;
-  final String? questionFamily;
-  final ValueChanged<Entry> onEdit;
-  final ValueChanged<Entry> onRegenerate;
-  final ValueChanged<Entry> onDelete;
-
-  @override
-  State<_EntryList> createState() => _EntryListState();
-}
-
-class _EntryListState extends State<_EntryList> {
+class _DeckScreenState extends ConsumerState<DeckScreen> {
   final _search = TextEditingController();
+
+  /// While searching, Back closes the search before it leaves the page.
+  LocalHistoryEntry? _searching;
+
+  /// The switch as just tapped, ahead of the saved setting.
+  bool? _covered;
+
+  /// Entries whose strip is lifted on its own.
+  final _lifted = <int>{};
+
+  Deck get _deck => widget.deck;
 
   @override
   void dispose() {
@@ -379,212 +50,281 @@ class _EntryListState extends State<_EntryList> {
     super.dispose();
   }
 
+  void _openSearch() {
+    final entry = LocalHistoryEntry(
+      onRemove: () {
+        _searching = null;
+        if (mounted) setState(_search.clear);
+      },
+    );
+    ModalRoute.of(context)?.addLocalHistoryEntry(entry);
+    setState(() => _searching = entry);
+  }
+
+  Future<void> _setCovered(bool covered) async {
+    setState(() {
+      _covered = covered;
+      _lifted.clear();
+    });
+    try {
+      final repository = ref.read(settingsRepositoryProvider);
+      final settings = await repository.load();
+      await repository.save(settings.copyWith(coverAnswers: covered));
+      if (mounted) ref.invalidate(appSettingsProvider);
+    } catch (_) {
+      if (mounted) _show(AppLocalizations.of(context).settingsSaveError);
+    }
+  }
+
+  Future<void> _open(String route, Object arguments) async {
+    await Navigator.of(context).pushNamed(route, arguments: arguments);
+    if (mounted) _refresh();
+  }
+
+  void _refresh() {
+    ref.invalidate(entriesProvider(_deck.id));
+    ref.invalidate(deckProvider(_deck.id));
+    ref.invalidate(decksProvider);
+  }
+
+  Future<void> _regenerate(Entry entry) async {
+    final fill = ref.read(fillDecoyPoolsProvider);
+    if (fill == null) return;
+    final upgrade = ref.read(upgradeDecoyPoolsProvider);
+    final l10n = AppLocalizations.of(context);
+    try {
+      final now = DateTime.now();
+      await fill.forEntry(entry, deckId: _deck.id, now: now, regenerate: true);
+      if (upgrade != null) unawaited(upgrade.run(now));
+      if (!mounted) return;
+      _refresh();
+      _show(l10n.decoysRegenerated);
+    } catch (_) {
+      if (mounted) _show(l10n.regenerateError);
+    }
+  }
+
+  void _show(String message) =>
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final cardTheme = theme.cardTheme;
+    final deck = ref.watch(deckProvider(_deck.id)).value ?? _deck;
+    final entries = ref.watch(entriesProvider(_deck.id));
+    final hasEntries = entries.value?.isNotEmpty ?? false;
+
+    return Scaffold(
+      appBar: AppBar(
+        titleSpacing: 0,
+        title: _searching == null
+            ? null
+            : TextField(
+                key: const Key('deck.search'),
+                controller: _search,
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(hintText: l10n.searchEntries),
+              ),
+        actions: [
+          if (_searching case final searching?)
+            IconButton(
+              key: const Key('deck.closeSearch'),
+              tooltip: l10n.closeSearch,
+              icon: const Icon(Icons.close),
+              onPressed: searching.remove,
+            )
+          else ...[
+            if (hasEntries)
+              IconButton(
+                key: const Key('deck.openSearch'),
+                tooltip: l10n.searchEntries,
+                icon: const Icon(Icons.search),
+                onPressed: _openSearch,
+              ),
+            IconButton(
+              key: const Key('deck.openSettings'),
+              tooltip: l10n.deckSettings,
+              icon: const Icon(Icons.tune),
+              onPressed: () => _open(Routes.deckSettings, deck),
+            ),
+          ],
+          const SizedBox(width: 8),
+        ],
+      ),
+      bottomNavigationBar: entries.hasValue ? _bar(deck, hasEntries) : null,
+      body: entries.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) =>
+            LoadError(onRetry: () => ref.invalidate(entriesProvider(_deck.id))),
+        data: (entries) => _list(deck, entries),
+      ),
+    );
+  }
+
+  Widget _bar(Deck deck, bool hasEntries) {
+    final l10n = AppLocalizations.of(context);
+    final dueCount = ref
+        .watch(decksProvider)
+        .value
+        ?.where((summary) => summary.deck.id == deck.id)
+        .firstOrNull
+        ?.dueCount;
+    return ActionBar([
+      ActionBarItem(
+        key: const Key('deck.addEntry'),
+        label: l10n.addEntry,
+        primary: !hasEntries || dueCount == 0,
+        onPressed: () => _open(Routes.insert, deck),
+      ),
+      // With nothing due, Review still opens to say why.
+      if (hasEntries)
+        ActionBarItem(
+          key: const Key('deck.startReview'),
+          label: dueCount == null || dueCount == 0
+              ? l10n.review
+              : l10n.reviewCards(dueCount),
+          primary: dueCount != 0,
+          trailing: const Icon(Icons.arrow_forward),
+          onPressed: () => _open(Routes.review, deck),
+        ),
+    ]);
+  }
+
+  Widget _list(Deck deck, List<EntryWithCards> entries) {
+    final l10n = AppLocalizations.of(context);
+    final font = ref.watch(questionFontControllerProvider);
+    final settings =
+        ref.watch(appSettingsProvider).value ?? const AppSettings();
+    final covered = _covered ?? settings.coverAnswers;
+    final filtered = _search.text.trim().isNotEmpty;
     final found = [
-      for (final item in widget.entries)
+      for (final item in entries)
         if (item.entry.matches(_search.text)) item,
     ];
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: TextField(
-            key: const Key('deck.search'),
-            controller: _search,
-            textInputAction: TextInputAction.search,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              hintText: l10n.searchEntries,
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _search.text.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: l10n.clearSearch,
-                      onPressed: () => setState(_search.clear),
-                      icon: const Icon(Icons.clear),
-                    ),
+    return ListenableBuilder(
+      listenable: font,
+      builder: (context, _) => CustomScrollView(
+        slivers: [
+          if (_searching == null)
+            SliverToBoxAdapter(
+              child: _Header(
+                deck: deck,
+                entryCount: entries.length,
+                covered: covered,
+                onCovered: _setCovered,
+              ),
             ),
-          ),
-        ),
-        Expanded(
-          child: found.isEmpty
-              ? EmptyState(
-                  icon: Icons.search_off,
-                  message: l10n.noMatchingEntries,
-                )
-              : CustomScrollView(
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                      // One sheet behind every row, however few are built.
-                      sliver: DecoratedSliver(
-                        decoration: ShapeDecoration(
-                          color: cardTheme.color,
-                          shape:
-                              cardTheme.shape ?? const RoundedRectangleBorder(),
-                        ),
-                        sliver: SliverList.separated(
-                          itemCount: found.length,
-                          separatorBuilder: (context, _) => Divider(
-                            height: 1,
-                            color: theme.colorScheme.outlineVariant.withValues(
-                              alpha: 0.6,
-                            ),
-                            indent: 16,
-                            endIndent: 16,
-                          ),
-                          itemBuilder: (context, index) {
-                            final EntryWithCards(:entry, :failedPools) =
-                                found[index];
-                            return _EntryTile(
-                              entry: entry,
-                              failed: failedPools.isNotEmpty,
-                              questionFamily: widget.questionFamily,
-                              borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(index == 0 ? 16 : 0),
-                                bottom: Radius.circular(
-                                  index == found.length - 1 ? 16 : 0,
-                                ),
-                              ),
-                              onEdit: () => widget.onEdit(entry),
-                              onRegenerate: () => widget.onRegenerate(entry),
-                              onDelete: () => widget.onDelete(entry),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                  ],
+          if (found.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: EmptyState(
+                icon: entries.isEmpty
+                    ? Icons.menu_book_outlined
+                    : Icons.search_off,
+                message: entries.isEmpty
+                    ? l10n.noEntries
+                    : l10n.noMatchingEntries,
+              ),
+            )
+          else ...[
+            // The search field brings a line of its own.
+            if (_searching == null)
+              SliverToBoxAdapter(
+                child: Container(
+                  height: 2,
+                  margin: PageBody.gutters(context).copyWith(top: 10),
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
-        ),
-      ],
+              ),
+            SliverList.builder(
+              itemCount: found.length,
+              itemBuilder: (context, index) {
+                final EntryWithCards(:entry, :failedPools) = found[index];
+                final lifted = _lifted.contains(entry.id);
+                return EntryRow(
+                  key: ValueKey(entry.id),
+                  index: index,
+                  entry: entry,
+                  failed: failedPools.isNotEmpty,
+                  questionFamily: font.familyFor(settings.questionFont),
+                  // Matches must show why they match.
+                  strip: !covered || filtered
+                      ? StripPosition.away
+                      : lifted
+                      ? StripPosition.lifted
+                      : StripPosition.covering,
+                  onEdit: () =>
+                      _open(Routes.editEntry, (deck: deck, entry: entry)),
+                  onLift: () => setState(
+                    () => lifted
+                        ? _lifted.remove(entry.id)
+                        : _lifted.add(entry.id),
+                  ),
+                  onRetry: () => _regenerate(entry),
+                );
+              },
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 24)),
+          ],
+        ],
+      ),
     );
   }
 }
 
-class _EntryTile extends StatelessWidget {
-  const _EntryTile({
-    required this.entry,
-    required this.failed,
-    required this.questionFamily,
-    required this.borderRadius,
-    required this.onEdit,
-    required this.onRegenerate,
-    required this.onDelete,
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.deck,
+    required this.entryCount,
+    required this.covered,
+    required this.onCovered,
   });
 
-  final Entry entry;
-  final bool failed;
-  final String? questionFamily;
-
-  /// The sheet's corners where this row meets them, so ink stays inside.
-  final BorderRadius borderRadius;
-  final VoidCallback onEdit;
-  final VoidCallback onRegenerate;
-  final VoidCallback onDelete;
+  final Deck deck;
+  final int entryCount;
+  final bool covered;
+  final ValueChanged<bool> onCovered;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        borderRadius: borderRadius,
-        onTap: onEdit,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 10,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          entry.kanji,
-                          locale: const Locale('ja'),
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontSize: 26,
-                            fontFamily: questionFamily,
-                          ),
-                        ),
-                        if (entry.hasReading)
-                          Text(
-                            entry.reading,
-                            locale: const Locale('ja'),
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontFamily: questionFamily,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      entry.gloss,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    if (failed)
-                      Wrap(
-                        spacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            l10n.decoyPoolFailed,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: scheme.error,
-                            ),
-                          ),
-                          TextButton(
-                            key: Key('entry.retry.${entry.id}'),
-                            onPressed: onRegenerate,
-                            child: Text(l10n.retry),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
-              PopupMenuButton<_EntryAction>(
-                key: Key('entry.menu.${entry.id}'),
-                tooltip: l10n.moreActions,
-                onSelected: (action) => switch (action) {
-                  _EntryAction.edit => onEdit(),
-                  _EntryAction.regenerate => onRegenerate(),
-                  _EntryAction.delete => onDelete(),
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: _EntryAction.edit,
-                    child: Text(l10n.editEntry),
-                  ),
-                  PopupMenuItem(
-                    value: _EntryAction.regenerate,
-                    child: Text(l10n.regenerateDecoys),
-                  ),
-                  PopupMenuItem(
-                    value: _EntryAction.delete,
-                    child: Text(l10n.deleteEntry),
+    final text = Theme.of(context).textTheme;
+    final quiet = text.bodyMedium?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+    return Padding(
+      padding: PageBody.gutters(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PageTitle(deck.name),
+          const SizedBox(height: 3),
+          Text(l10n.deckSummary(entryCount, deck.language.name), style: quiet),
+          if (entryCount > 0) ...[
+            const SizedBox(height: 15),
+            OvalChoice(
+              key: const Key('deck.cover'),
+              selected: covered,
+              ovalWidth: 24,
+              gap: 14,
+              onTap: () => onCovered(!covered),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.coverAnswers, style: text.titleSmall),
+                  Text(
+                    covered ? l10n.coverOnHelp : l10n.coverOffHelp,
+                    style: quiet,
                   ),
                 ],
               ),
-            ],
-          ),
-        ),
+            ),
+          ],
+        ],
       ),
     );
   }

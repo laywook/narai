@@ -18,6 +18,7 @@ import 'package:narai/features/review/data/review_repository.dart';
 import 'package:narai/features/review/data/study_repository.dart';
 import 'package:narai/features/settings/data/settings_repository.dart';
 import 'package:narai/features/settings/domain/reminder.dart';
+import 'package:narai/features/settings/domain/settings.dart';
 
 import '../../../support/seed.dart';
 
@@ -114,9 +115,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Bahasa'), findsOneWidget);
-    expect(find.textContaining('Bahasa Indonesia'), findsOneWidget);
-    expect(find.text('🇮🇩 Bahasa Indonesia · 0 entri'), findsOneWidget);
-    expect(find.text('0 jatuh tempo'), findsOneWidget);
+    expect(find.text('0 kata'), findsOneWidget);
+    // Once for the Deck and once for all of them.
+    expect(find.text('Tidak ada kartu hari ini'), findsNWidgets(2));
+    expect(
+      (await DriftDeckRepository(db).all(DateTime.now())).single.deck.language,
+      GlossLanguage.id,
+    );
   });
 
   testWidgets('a second Deck can show a different language', (tester) async {
@@ -134,8 +139,9 @@ void main() {
     await pumpApp(tester);
 
     expect(find.text('Bahasa'), findsOneWidget);
-    expect(find.text('English'), findsOneWidget);
-    expect(find.textContaining('🇬🇧 Inggris'), findsOneWidget);
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 kata, arti dalam bahasa Inggris'), findsOneWidget);
   });
 
   testWidgets('a due Deck can be reviewed directly from the list', (
@@ -144,7 +150,8 @@ void main() {
     final deck = await seedReviewableEntry(db);
     await pumpApp(tester);
 
-    expect(find.text('1 jatuh tempo'), findsOneWidget);
+    expect(find.text('Ulas 1 kartu'), findsOneWidget);
+    expect(find.text('1 kartu untuk diulas hari ini'), findsOneWidget);
     await tester.tap(find.byKey(Key('deck.review.${deck.id}')));
     await tester.pumpAndSettle();
 
@@ -156,7 +163,7 @@ void main() {
     await tester.tap(find.byKey(const Key('review.done')));
     await tester.pumpAndSettle();
 
-    expect(find.text('0 jatuh tempo'), findsOneWidget);
+    expect(find.text('Tidak ada kartu hari ini'), findsNWidgets(2));
     expect(find.byKey(Key('deck.review.${deck.id}')), findsNothing);
   });
 
@@ -193,7 +200,7 @@ void main() {
 
     await pumpApp(tester);
 
-    expect(find.text('0 jatuh tempo'), findsOneWidget);
+    expect(find.text('Tidak ada kartu hari ini'), findsNWidgets(2));
     expect(find.byKey(Key('deck.review.${deck.id}')), findsNothing);
   });
 
@@ -212,43 +219,79 @@ void main() {
     await tester.tap(find.text('Test deck'));
     await tester.pumpAndSettle();
 
-    Future<void> choose(Finder menu, String action) async {
-      await tester.tap(menu);
+    final confirm = find.byKey(const Key('delete.confirm'));
+    final word = find.text('猫');
+
+    Future<void> tapAtBottom(Key key) async {
+      await tester.scrollUntilVisible(
+        find.byKey(key),
+        300,
+        // Not the text fields, which scroll too.
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.text(action));
+      await tester.tap(find.byKey(key));
       await tester.pumpAndSettle();
     }
 
-    final confirm = find.byKey(const Key('deck.confirmDelete'));
-    final entryMenu = find.byKey(const Key('entry.menu.1'));
-    final deckMenu = find.byKey(const Key('deck.menu'));
+    Future<void> cancelAndGoBack() async {
+      await tester.tap(find.byType(TextButton).last);
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
 
-    await choose(entryMenu, 'Hapus entri');
-    expect(find.textContaining('Hapus 猫?'), findsOneWidget);
-    await tester.tap(find.byType(TextButton).last);
+    await tester.tap(word);
     await tester.pumpAndSettle();
+    await tapAtBottom(const Key('entry.delete'));
+    expect(find.textContaining('Hapus 猫?'), findsOneWidget);
+    await cancelAndGoBack();
     expect(await db.select(db.entries).get(), hasLength(1));
 
-    await choose(deckMenu, 'Hapus dek');
-    expect(find.textContaining('Hapus Test deck? 1 entri'), findsOneWidget);
-    await tester.tap(find.byType(TextButton).last);
+    await tester.tap(find.byKey(const Key('deck.openSettings')));
     await tester.pumpAndSettle();
+    await tapAtBottom(const Key('deck.delete'));
+    expect(find.textContaining('Hapus Test deck? 1 kata'), findsOneWidget);
+    await cancelAndGoBack();
     expect(await db.select(db.decks).get(), hasLength(1));
     expect(scheduler.cancelled, 0);
 
-    await choose(entryMenu, 'Hapus entri');
+    await tester.tap(word);
+    await tester.pumpAndSettle();
+    await tapAtBottom(const Key('entry.delete'));
     await tester.tap(confirm);
     await tester.pumpAndSettle();
-    expect(find.text('猫'), findsNothing);
+    expect(find.text('0 kata, arti dalam bahasa Indonesia'), findsOneWidget);
     expect(await db.select(db.entries).get(), isEmpty);
     expect(scheduler.cancelled, 1);
 
-    await choose(deckMenu, 'Hapus dek');
+    await tester.tap(find.byKey(const Key('deck.openSettings')));
+    await tester.pumpAndSettle();
+    await tapAtBottom(const Key('deck.delete'));
     await tester.tap(confirm);
     await tester.pumpAndSettle();
     expect(find.text('Belum ada dek. Buat satu untuk mulai.'), findsOneWidget);
     expect(await db.select(db.decks).get(), isEmpty);
     expect(scheduler.cancelled, 2);
+  });
+
+  testWidgets('the total for today keeps to the limit all Decks share', (
+    tester,
+  ) async {
+    await seedReviewableEntry(db);
+    await seedReviewableEntry(db);
+    await DriftSettingsRepository(db)
+        .save(const AppSettings(dailyNewEntries: 1));
+    await pumpApp(tester);
+
+    // Either Deck may use the one new word left, but not both.
+    expect(find.text('Ulas 1 kartu'), findsNWidgets(2));
+    expect(find.text('1 kartu untuk diulas hari ini'), findsOneWidget);
   });
 }
 

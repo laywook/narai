@@ -155,7 +155,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Test deck'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('kucing'));
+    await tester.tap(find.text('猫'));
     await tester.pumpAndSettle();
 
     expect(find.text('Ubah entri'), findsWidgets);
@@ -166,7 +166,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('entry.kanji')), findsNothing);
 
-    await tester.tap(find.text('kucing'));
+    await tester.tap(find.text('猫'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('entry.gloss')), 'anjing');
     await tester.pump();
