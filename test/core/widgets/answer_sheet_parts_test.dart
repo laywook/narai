@@ -1,11 +1,14 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:narai/core/l10n/app_localizations.dart';
 import 'package:narai/core/theme/theme.dart';
 import 'package:narai/core/widgets/action_bar.dart';
 import 'package:narai/core/widgets/answer_oval.dart';
+import 'package:narai/core/widgets/confirm_delete.dart';
 import 'package:narai/core/widgets/number_stepper.dart';
 import 'package:narai/core/widgets/pen_mark.dart';
+import 'package:narai/core/widgets/red_sheet.dart';
 
 void main() {
   Widget app(Widget home) => MaterialApp(
@@ -262,6 +265,91 @@ void main() {
       await tester.tap(find.byKey(const Key('first')));
       await tester.tap(find.byKey(const Key('last')));
       expect(saved, 1);
+    });
+  }
+
+  testWidgets('a long first action never breaks the main label', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      app(
+        Scaffold(
+          bottomNavigationBar: ActionBar([
+            ActionBarItem(label: 'Simpan, tambah lagi', onPressed: () {}),
+            ActionBarItem(label: 'Simpan', primary: true, onPressed: () {}),
+          ]),
+        ),
+      ),
+    );
+    final label = tester.renderObject<RenderParagraph>(find.text('Simpan'));
+    expect(
+      label.size.width,
+      greaterThanOrEqualTo(label.getMinIntrinsicWidth(0)),
+    );
+  });
+
+  for (final (answer, deletes) in [('Batal', false), ('Hapus kata', true)]) {
+    testWidgets('the red sheet deletes only on its button, not $answer', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(left: 40, top: 30);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final answers = <bool>[];
+      await tester.pumpWidget(
+        app(
+          Scaffold(
+            body: Column(
+              children: [
+                const TextField(),
+                Builder(
+                  builder: (context) => TextButton(
+                    onPressed: () async => answers.add(
+                      await confirmDelete(
+                        context,
+                        name: '猫',
+                        body: 'Kartu dan riwayat ulasannya ikut dihapus.',
+                        action: 'Hapus kata',
+                      ),
+                    ),
+                    child: const Text('open'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.text('Hapus 猫?'), findsOneWidget);
+      // It reaches past a cutout at the side, but stops below the status bar.
+      final bar = tester.getRect(find.byType(ActionBar));
+      expect((bar.left, bar.right, bar.bottom), (0, 360, 640));
+      expect(
+        tester.getRect(find.byType(RedSheet)).top,
+        greaterThanOrEqualTo(30),
+      );
+      // The text scrolls at this size; the buttons stay on the screen.
+      await tester.tap(find.text(answer).hitTestable());
+      await tester.pumpAndSettle();
+      expect(answers, [deletes]);
+
+      // Leaving it any other way deletes nothing, and opens no keyboard.
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(answers, [deletes, false]);
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(tester.takeException(), isNull);
     });
   }
 

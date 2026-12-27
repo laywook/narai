@@ -1,8 +1,11 @@
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narai/core/di/providers.dart';
 import 'package:narai/core/theme/question_font.dart';
 import 'package:narai/features/settings/domain/settings.dart';
+import 'package:narai/features/settings/presentation/providers.dart';
 
 void main() {
   test('every bundled font file is on disk with its licence', () async {
@@ -46,5 +49,27 @@ void main() {
 
     expect(controller.minchoLoaded, isFalse);
     expect(controller.familyFor(QuestionFont.mincho), isNull);
+  });
+
+  test('study words change font once Mincho is downloaded', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final controller = QuestionFontController();
+    addTearDown(controller.dispose);
+    final container = ProviderContainer(
+      overrides: [questionFontControllerProvider.overrideWithValue(controller)],
+    );
+    addTearDown(container.dispose);
+    final families = <String?>[];
+    container.listen(
+      questionFamilyProvider,
+      (_, family) => families.add(family),
+      fireImmediately: true,
+    );
+
+    await controller.loadFile(
+      File('assets/fonts/ZenOldMincho-Regular-Intro.ttf'),
+    );
+    await container.pump();
+    expect(families, [null, minchoFontFamily]);
   });
 }

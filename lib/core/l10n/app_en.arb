@@ -80,16 +80,12 @@
   "loadError": "Could not load the card.",
   "retry": "Try again",
   "addEntry": "Add word",
-  "editEntry": "Edit entry",
+  "editEntry": "Edit word",
   "exampleSentence": "Example sentence",
   "exampleTranslation": "Example translation",
   "partOfSpeechHelp": "Comma-separated dictionary tags, such as n, v1.",
-  "entryWord": "Word",
-  "entryDetails": "Details",
   "decoyPools": "Decoys",
-  "decoyPool": "Decoy pool",
-  "regeneratePool": "Regenerate this pool",
-  "japaneseSpelling": "Japanese spelling",
+  "regeneratePool": "Regenerate",
   "reading": "Reading",
   "writingType": "Writing type",
   "writingTypeKanji": "Kanji",
@@ -104,7 +100,7 @@
   "suggestTemporaryFailure": "AI is temporarily unavailable. Try again or type the meaning yourself.",
   "suggestSetupFailure": "Could not use the AI provider. Check its settings, or type the meaning yourself.",
   "suggestDailyLimit": "The AI provider's daily limit is reached. Try again tomorrow or type the meaning yourself.",
-  "meaningDecoys": "Meaning decoys (optional)",
+  "meaningDecoys": "Meaning decoys",
   "meaningDecoy": "Decoy {number}",
   "@meaningDecoy": {
     "placeholders": {
@@ -114,7 +110,7 @@
     }
   },
   "save": "Save",
-  "saveAndAddAnother": "Save and add another",
+  "saveAndAddAnother": "Save, add another",
   "entrySaved": "{word} saved.",
   "@entrySaved": {
     "placeholders": {
@@ -127,7 +123,7 @@
   "discardChangesBody": "Your unsaved changes will be lost.",
   "discardChanges": "Discard",
   "keepEditing": "Keep editing",
-  "saveError": "Could not save the entry.",
+  "saveError": "Could not save the word.",
   "duplicateEntry": "This word is already in your deck.",
   "noEntries": "No words yet. Add one to get started.",
   "searchEntries": "Search words",
@@ -231,26 +227,7 @@
   "addProvider": "Add provider",
   "editProvider": "Edit provider",
   "deleteEntry": "Delete word",
-  "deleteEntryConfirm": "Delete {word}? Its cards, decoys and review history are removed for good.",
-  "@deleteEntryConfirm": {
-    "placeholders": {
-      "word": {
-        "type": "String"
-      }
-    }
-  },
   "deleteDeck": "Delete deck",
-  "deleteDeckConfirm": "Delete {name}? This permanently removes {count, plural, =1{1 word} other{{count} words}} and all their review history. To keep a copy, export the database in Settings first.",
-  "@deleteDeckConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "deleteError": "Could not delete.",
   "deleteProvider": "Delete provider",
   "deleteProviderConfirm": "Delete {label}? Its API key and usage records are removed.",
@@ -491,5 +468,64 @@
       }
     }
   },
-  "closeSearch": "Close search"
+  "closeSearch": "Close search",
+  "glossHint": "Write the meaning",
+  "glossLanguageHelp": "In {language, select, id{Indonesian} other{English}}",
+  "@glossLanguageHelp": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "dictionaryHint": "Dictionary: {definition}",
+  "@dictionaryHint": {
+    "placeholders": {
+      "definition": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSuggestion": "AI suggestion",
+  "exampleLabel": "example",
+  "partOfSpeechUnset": "not set",
+  "decoysAutomatic": "Made automatically",
+  "decoyPoolsHelp": "Wrong choices shown in reviews. Tap to edit.",
+  "decoyOf": "{face} decoy {number}",
+  "@decoyOf": {
+    "placeholders": {
+      "face": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "regeneratePoolOf": "Regenerate {face} decoys",
+  "@regeneratePoolOf": {
+    "placeholders": {
+      "face": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTitle": "Delete {name}?",
+  "@deleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteEntryBody": "Its cards, decoys and review history are removed for good.",
+  "deleteDeckBody": "This permanently removes {count, plural, =1{1 word} other{{count} words}} and all their review history. To keep a copy, export the database in Settings first.",
+  "@deleteDeckBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "decoysNotMade": "Not enough decoys could be made. You can type your own."
 }

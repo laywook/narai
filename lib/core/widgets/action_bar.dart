@@ -36,8 +36,26 @@ class ActionBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final screen = MediaQuery.sizeOf(context).width;
     final gutters = PageBody.gutters(context);
+    // The first item leaves the main label room for its longest word.
+    final main = TextPainter(
+      text: TextSpan(
+        text: items.last.label,
+        style: _labelStyle(Theme.of(context), items.last),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final sideWidth =
+        (screen - main.minIntrinsicWidth.ceil() - 24 - gutters.right).clamp(
+          screen * 0.4,
+          screen * 0.6,
+        );
+    main.dispose();
+    // Above a keyboard there is no gesture bar to clear, and little room.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
 
-    return DecoratedBox(
+    // A Container keeps its line clear of the buttons' own colour.
+    return Container(
       decoration: BoxDecoration(
         color: scheme.surface,
         border: Border(top: BorderSide(color: scheme.outlineVariant)),
@@ -49,14 +67,16 @@ class ActionBar extends StatelessWidget {
             for (final (index, item) in items.indexed)
               _sized(
                 last: index == items.length - 1,
-                maxWidth: screen / items.length,
+                maxWidth: sideWidth / max(1, items.length - 1),
                 child: _ActionButton(
                   item,
+                  divided: index > 0,
+                  minHeight: typing ? 64 : 88,
                   padding: EdgeInsets.fromLTRB(
                     index == 0 ? gutters.left : 24,
                     12,
                     index == items.length - 1 ? gutters.right : 24,
-                    max(18, MediaQuery.paddingOf(context).bottom),
+                    typing ? 12 : max(18, MediaQuery.paddingOf(context).bottom),
                   ),
                 ),
               ),
@@ -78,10 +98,40 @@ class ActionBar extends StatelessWidget {
         );
 }
 
+/// Lifts a form's [ActionBar] out from behind the keyboard, where a [Scaffold]
+/// leaves it, unless that would cover the form, as on a phone in landscape.
+class AboveKeyboard extends StatelessWidget {
+  const AboveKeyboard({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final room = MediaQuery.sizeOf(context).height - keyboard;
+    return Padding(
+      padding: EdgeInsets.only(bottom: room < 400 ? 0 : keyboard),
+      child: child,
+    );
+  }
+}
+
+TextStyle? _labelStyle(ThemeData theme, ActionBarItem item) =>
+    theme.textTheme.titleMedium?.copyWith(fontSize: item.primary ? 21 : 18);
+
 class _ActionButton extends StatelessWidget {
-  const _ActionButton(this.item, {required this.padding});
+  const _ActionButton(
+    this.item, {
+    required this.divided,
+    required this.minHeight,
+    required this.padding,
+  });
 
   final ActionBarItem item;
+
+  /// Draws a line before an item that has no fill to set it apart.
+  final bool divided;
+  final double minHeight;
   final EdgeInsets padding;
 
   @override
@@ -100,11 +150,14 @@ class _ActionButton extends StatelessWidget {
       enabled: enabled,
       child: Material(
         color: filled ? theme.colorScheme.primary : theme.colorScheme.surface,
+        shape: divided && !filled
+            ? Border(left: BorderSide(color: theme.colorScheme.outlineVariant))
+            : null,
         child: InkWell(
           key: item.key,
           onTap: item.onPressed,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 88),
+            constraints: BoxConstraints(minHeight: minHeight),
             child: Padding(
               padding: padding,
               child: IconTheme.merge(
@@ -120,10 +173,7 @@ class _ActionButton extends StatelessWidget {
                     children: [
                       Text(
                         item.label,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontSize: item.primary ? 21 : 18,
-                          color: ink,
-                        ),
+                        style: _labelStyle(theme, item)?.copyWith(color: ink),
                       ),
                       ?item.trailing,
                     ],

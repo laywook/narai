@@ -202,7 +202,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get addEntry => 'Tambah kata';
 
   @override
-  String get editEntry => 'Ubah entri';
+  String get editEntry => 'Ubah kata';
 
   @override
   String get exampleSentence => 'Contoh kalimat';
@@ -214,22 +214,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get partOfSpeechHelp => 'Tag kamus dipisah koma, misalnya n, v1.';
 
   @override
-  String get entryWord => 'Kata';
-
-  @override
-  String get entryDetails => 'Detail';
-
-  @override
   String get decoyPools => 'Pengecoh';
 
   @override
-  String get decoyPool => 'Kumpulan pengecoh';
-
-  @override
-  String get regeneratePool => 'Buat ulang kumpulan ini';
-
-  @override
-  String get japaneseSpelling => 'Tulisan Jepang';
+  String get regeneratePool => 'Buat ulang';
 
   @override
   String get reading => 'Bacaan';
@@ -277,7 +265,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Batas harian penyedia AI sudah tercapai. Coba lagi besok atau ketik arti sendiri.';
 
   @override
-  String get meaningDecoys => 'Pengecoh arti (opsional)';
+  String get meaningDecoys => 'Pengecoh arti';
 
   @override
   String meaningDecoy(int number) {
@@ -288,7 +276,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get save => 'Simpan';
 
   @override
-  String get saveAndAddAnother => 'Simpan dan tambah lagi';
+  String get saveAndAddAnother => 'Simpan, tambah lagi';
 
   @override
   String entrySaved(String word) {
@@ -308,7 +296,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get keepEditing => 'Lanjut mengedit';
 
   @override
-  String get saveError => 'Entri gagal disimpan.';
+  String get saveError => 'Kata gagal disimpan.';
 
   @override
   String get duplicateEntry => 'Kata ini sudah ada di dek.';
@@ -530,17 +518,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get deleteEntry => 'Hapus kata';
 
   @override
-  String deleteEntryConfirm(String word) {
-    return 'Hapus $word? Kartu, pengecoh, dan riwayat ulasannya ikut dihapus permanen.';
-  }
-
-  @override
   String get deleteDeck => 'Hapus dek';
-
-  @override
-  String deleteDeckConfirm(String name, int count) {
-    return 'Hapus $name? $count kata di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor basis data di Pengaturan dulu.';
-  }
 
   @override
   String get deleteError => 'Gagal menghapus.';
@@ -862,4 +840,65 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get closeSearch => 'Tutup pencarian';
+
+  @override
+  String get glossHint => 'Tulis artinya';
+
+  @override
+  String glossLanguageHelp(String language) {
+    String _temp0 = intl.Intl.selectLogic(language, {
+      'id': 'bahasa Indonesia',
+      'other': 'bahasa Inggris',
+    });
+    return 'Dalam $_temp0';
+  }
+
+  @override
+  String dictionaryHint(String definition) {
+    return 'Kamus: $definition';
+  }
+
+  @override
+  String get aiSuggestion => 'Saran AI';
+
+  @override
+  String get exampleLabel => 'contoh';
+
+  @override
+  String get partOfSpeechUnset => 'belum diisi';
+
+  @override
+  String get decoysAutomatic => 'Dibuat otomatis';
+
+  @override
+  String get decoyPoolsHelp =>
+      'Pilihan salah yang muncul saat ulasan. Ketuk untuk mengubahnya.';
+
+  @override
+  String decoyOf(String face, int number) {
+    return 'Pengecoh $face $number';
+  }
+
+  @override
+  String regeneratePoolOf(String face) {
+    return 'Buat ulang pengecoh $face';
+  }
+
+  @override
+  String deleteTitle(String name) {
+    return 'Hapus $name?';
+  }
+
+  @override
+  String get deleteEntryBody =>
+      'Kartu, pengecoh, dan riwayat ulasannya ikut dihapus permanen.';
+
+  @override
+  String deleteDeckBody(int count) {
+    return '$count kata di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor basis data di Pengaturan dulu.';
+  }
+
+  @override
+  String get decoysNotMade =>
+      'Pengecoh tidak cukup. Kamu bisa menulisnya sendiri.';
 }

@@ -180,8 +180,9 @@ class _DeckSettingsScreenState extends ConsumerState<DeckSettingsScreen> {
       if (!mounted ||
           !await confirmDelete(
             context,
-            title: l10n.deleteDeck,
-            body: l10n.deleteDeckConfirm(widget.deck.name, entries.length),
+            name: widget.deck.name,
+            body: l10n.deleteDeckBody(entries.length),
+            action: l10n.deleteDeck,
           ) ||
           !mounted) {
         return;

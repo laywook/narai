@@ -94,16 +94,12 @@
   "loadError": "Kartu gagal dimuat.",
   "retry": "Coba lagi",
   "addEntry": "Tambah kata",
-  "editEntry": "Ubah entri",
+  "editEntry": "Ubah kata",
   "exampleSentence": "Contoh kalimat",
   "exampleTranslation": "Terjemahan contoh",
   "partOfSpeechHelp": "Tag kamus dipisah koma, misalnya n, v1.",
-  "entryWord": "Kata",
-  "entryDetails": "Detail",
   "decoyPools": "Pengecoh",
-  "decoyPool": "Kumpulan pengecoh",
-  "regeneratePool": "Buat ulang kumpulan ini",
-  "japaneseSpelling": "Tulisan Jepang",
+  "regeneratePool": "Buat ulang",
   "reading": "Bacaan",
   "writingType": "Jenis tulisan",
   "writingTypeKanji": "Kanji",
@@ -118,7 +114,7 @@
   "suggestTemporaryFailure": "AI sedang tidak tersedia. Coba lagi atau ketik arti sendiri.",
   "suggestSetupFailure": "Penyedia AI tidak dapat digunakan. Periksa pengaturannya, atau ketik arti sendiri.",
   "suggestDailyLimit": "Batas harian penyedia AI sudah tercapai. Coba lagi besok atau ketik arti sendiri.",
-  "meaningDecoys": "Pengecoh arti (opsional)",
+  "meaningDecoys": "Pengecoh arti",
   "meaningDecoy": "Pengecoh {number}",
   "@meaningDecoy": {
     "placeholders": {
@@ -128,7 +124,7 @@
     }
   },
   "save": "Simpan",
-  "saveAndAddAnother": "Simpan dan tambah lagi",
+  "saveAndAddAnother": "Simpan, tambah lagi",
   "entrySaved": "{word} tersimpan.",
   "@entrySaved": {
     "placeholders": {
@@ -141,7 +137,7 @@
   "discardChangesBody": "Perubahan yang belum disimpan akan hilang.",
   "discardChanges": "Buang",
   "keepEditing": "Lanjut mengedit",
-  "saveError": "Entri gagal disimpan.",
+  "saveError": "Kata gagal disimpan.",
   "duplicateEntry": "Kata ini sudah ada di dek.",
   "noEntries": "Belum ada kata. Tambahkan satu untuk mulai.",
   "searchEntries": "Cari kata",
@@ -266,26 +262,7 @@
   "addProvider": "Tambah penyedia",
   "editProvider": "Ubah penyedia",
   "deleteEntry": "Hapus kata",
-  "deleteEntryConfirm": "Hapus {word}? Kartu, pengecoh, dan riwayat ulasannya ikut dihapus permanen.",
-  "@deleteEntryConfirm": {
-    "placeholders": {
-      "word": {
-        "type": "String"
-      }
-    }
-  },
   "deleteDeck": "Hapus dek",
-  "deleteDeckConfirm": "Hapus {name}? {count} kata di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor basis data di Pengaturan dulu.",
-  "@deleteDeckConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "deleteError": "Gagal menghapus.",
   "deleteProvider": "Hapus penyedia",
   "deleteProviderConfirm": "Hapus {label}? Kunci API dan catatan penggunaannya ikut dihapus.",
@@ -526,5 +503,64 @@
       }
     }
   },
-  "closeSearch": "Tutup pencarian"
+  "closeSearch": "Tutup pencarian",
+  "glossHint": "Tulis artinya",
+  "glossLanguageHelp": "Dalam {language, select, id{bahasa Indonesia} other{bahasa Inggris}}",
+  "@glossLanguageHelp": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "dictionaryHint": "Kamus: {definition}",
+  "@dictionaryHint": {
+    "placeholders": {
+      "definition": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSuggestion": "Saran AI",
+  "exampleLabel": "contoh",
+  "partOfSpeechUnset": "belum diisi",
+  "decoysAutomatic": "Dibuat otomatis",
+  "decoyPoolsHelp": "Pilihan salah yang muncul saat ulasan. Ketuk untuk mengubahnya.",
+  "decoyOf": "Pengecoh {face} {number}",
+  "@decoyOf": {
+    "placeholders": {
+      "face": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "regeneratePoolOf": "Buat ulang pengecoh {face}",
+  "@regeneratePoolOf": {
+    "placeholders": {
+      "face": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTitle": "Hapus {name}?",
+  "@deleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteEntryBody": "Kartu, pengecoh, dan riwayat ulasannya ikut dihapus permanen.",
+  "deleteDeckBody": "{count} kata di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor basis data di Pengaturan dulu.",
+  "@deleteDeckBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "decoysNotMade": "Pengecoh tidak cukup. Kamu bisa menulisnya sendiri."
 }

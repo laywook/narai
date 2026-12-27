@@ -12,11 +12,13 @@ class PageBody extends StatelessWidget {
   /// The side space that lines content up with a [PageBody] on pages whose
   /// bars or sheets reach the screen's edges.
   static EdgeInsets gutters(BuildContext context) {
-    final side = max(0.0, (MediaQuery.sizeOf(context).width - maxWidth) / 2);
     final insets = MediaQuery.paddingOf(context);
+    final room = MediaQuery.sizeOf(context).width - insets.horizontal;
+    final side = max(0.0, (room - maxWidth) / 2) + 24;
+    // A camera cutout takes room from one side only.
     return EdgeInsets.only(
-      left: max(side + 24, insets.left),
-      right: max(side + 24, insets.right),
+      left: insets.left + side,
+      right: insets.right + side,
     );
   }
 

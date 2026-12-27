@@ -5,22 +5,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/widgets/fold_header.dart';
+import '../../../core/theme/question_font.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/widgets/action_bar.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../../core/widgets/unsaved_changes_scope.dart';
 import '../../deck/domain/deck.dart';
 import '../../dictionary/domain/dictionary.dart';
+import '../../settings/presentation/providers.dart';
 import '../application/insert_entry.dart';
 import '../domain/entry.dart';
+import '../domain/face.dart';
 import 'ai_suggestion.dart';
 import 'labels.dart';
 import 'providers.dart';
+import 'word_form.dart';
 
 const _kanjiField = Key('entry.kanji');
 const _readingField = Key('entry.reading');
 const _glossField = Key('entry.gloss');
-const _writingTypeField = Key('entry.writingType');
-const _kanjiEnabledField = Key('entry.kanjiEnabled');
 const _saveButton = Key('entry.save');
 const _saveAndAddButton = Key('entry.saveAndAdd');
 const _decoysToggle = Key('entry.decoys');
@@ -356,192 +359,147 @@ class _InsertScreenState extends ConsumerState<InsertScreen> with AiSuggestion {
         _reading.text.trim().isNotEmpty &&
         _gloss.text.trim().isNotEmpty;
 
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    final heightAboveKeyboard = MediaQuery.sizeOf(context).height - keyboard;
+    final family = ref.watch(questionFamilyProvider);
+    final quiet = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    final typedDecoys = [
+      for (final decoy in _decoys)
+        if (decoy.text.trim().isNotEmpty) decoy.text.trim(),
+    ];
 
     return UnsavedChangesScope(
       listenable: Listenable.merge([_kanji, _reading, _gloss, ..._decoys]),
       isDirty: () => _isDirty,
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.addEntry)),
-        bottomNavigationBar: Padding(
-          // Scaffold leaves this slot behind the keyboard. Lift it out unless
-          // that would cover the form, as on a phone in landscape.
-          padding: EdgeInsets.only(
-            bottom: heightAboveKeyboard < 400 ? 0 : keyboard,
-          ),
-          child: PageBody(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-              child: OverflowBar(
-                alignment: MainAxisAlignment.end,
-                overflowAlignment: OverflowBarAlignment.end,
-                spacing: 12,
-                overflowSpacing: 8,
-                children: [
-                  OutlinedButton.icon(
-                    key: _saveAndAddButton,
-                    onPressed: canSave ? () => _save(addAnother: true) : null,
-                    icon: const Icon(Icons.playlist_add),
-                    label: Text(l10n.saveAndAddAnother),
-                  ),
-                  FilledButton(
-                    key: _saveButton,
-                    onPressed: canSave ? _save : null,
-                    child: Text(l10n.save),
-                  ),
-                ],
-              ),
+        appBar: AppBar(
+          title: Text(l10n.addEntry),
+          actions: [FormDeckName(widget.deck.name)],
+        ),
+        bottomNavigationBar: AboveKeyboard(
+          child: ActionBar([
+            ActionBarItem(
+              key: _saveAndAddButton,
+              label: l10n.saveAndAddAnother,
+              onPressed: canSave ? () => _save(addAnother: true) : null,
             ),
-          ),
+            ActionBarItem(
+              key: _saveButton,
+              label: l10n.save,
+              primary: true,
+              onPressed: canSave ? _save : null,
+            ),
+          ]),
         ),
         body: PageBody(
-          child: ListView(
+          // Not a lazy list: Next must reach a field below many results.
+          child: SingleChildScrollView(
             controller: _scroll,
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-            children: [
-              TextField(
-                key: _kanjiField,
-                controller: _kanji,
-                focusNode: _kanjiFocus,
-                autofocus: true,
-                textInputAction: TextInputAction.next,
-                onEditingComplete: _readingFocus.requestFocus,
-                style: const TextStyle(locale: Locale('ja')),
-                onChanged: _onKanjiChanged,
-                decoration: InputDecoration(labelText: l10n.japaneseSpelling),
-              ),
-              if (_notReady)
-                _LookupMessage(l10n.dictionaryNotReady)
-              else if (_failed)
-                _LookupMessage(l10n.lookupError, isError: true)
-              else if (_matches case final matches? when matches.isEmpty)
-                _LookupMessage(l10n.dictionaryNoMatch)
-              else if (_matches case final matches?)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Column(
-                    children: [
-                      for (final word in matches)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: _Suggestion(
-                            word: word,
-                            onTap: () => _select(word),
-                          ),
-                        ),
-                    ],
-                  ),
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FaceField(
+                  fieldKey: _readingField,
+                  face: Face.reading,
+                  controller: _reading,
+                  focusNode: _readingFocus,
+                  questionFamily: family,
+                  onNext: _glossFocus.requestFocus,
+                  onChanged: (_) {
+                    _readingEdited = true;
+                    setState(() {
+                      clearSuggestion();
+                      _exampleJa = '';
+                      _exampleTr = '';
+                    });
+                  },
                 ),
-              const SizedBox(height: 16),
-              TextField(
-                key: _readingField,
-                controller: _reading,
-                focusNode: _readingFocus,
-                textInputAction: TextInputAction.next,
-                onEditingComplete: _glossFocus.requestFocus,
-                style: const TextStyle(locale: Locale('ja')),
-                onChanged: (_) {
-                  _readingEdited = true;
-                  setState(() {
-                    clearSuggestion();
-                    _exampleJa = '';
-                    _exampleTr = '';
-                  });
-                },
-                decoration: InputDecoration(labelText: l10n.reading),
-              ),
-              const SizedBox(height: 16),
-              InputDecorator(
-                decoration: InputDecoration(labelText: l10n.writingType),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<WritingType>(
-                    key: _writingTypeField,
-                    value: _writingType,
-                    isExpanded: true,
-                    items: [
-                      for (final type in WritingType.values)
-                        DropdownMenuItem(
-                          value: type,
-                          child: Text(writingTypeLabel(type, l10n)),
-                        ),
-                    ],
-                    onChanged: (type) {
-                      if (type != null) setState(() => _writingType = type);
-                    },
-                  ),
+                FaceField(
+                  fieldKey: _kanjiField,
+                  face: Face.kanji,
+                  controller: _kanji,
+                  focusNode: _kanjiFocus,
+                  questionFamily: family,
+                  autofocus: true,
+                  wordSize: formWordSize(context),
+                  onNext: _readingFocus.requestFocus,
+                  onChanged: _onKanjiChanged,
                 ),
-              ),
-              if (_writingType != WritingType.kanji && _hasKanji)
-                SwitchListTile.adaptive(
-                  key: _kanjiEnabledField,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.kanjiDirections),
-                  value: _kanjiEnabled,
-                  onChanged: (enabled) =>
+                if (_notReady)
+                  _LookupMessage(l10n.dictionaryNotReady)
+                else if (_failed)
+                  _LookupMessage(l10n.lookupError, isError: true)
+                else if (_matches case final matches? when matches.isEmpty)
+                  _LookupMessage(l10n.dictionaryNoMatch)
+                else if (_matches case final matches?)
+                  for (final word in matches)
+                    _Suggestion(
+                      word: word,
+                      questionFamily: family,
+                      onTap: () => _select(word),
+                    ),
+                FaceField(
+                  fieldKey: _glossField,
+                  face: Face.gloss,
+                  controller: _gloss,
+                  focusNode: _glossFocus,
+                  questionFamily: family,
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _hint == null
+                      ? l10n.glossLanguageHelp(widget.deck.language.name)
+                      : l10n.dictionaryHint(_hint!),
+                  style: quiet,
+                ),
+                if (_partOfSpeech.isNotEmpty)
+                  Text(
+                    '${l10n.partOfSpeech}: '
+                    '${partOfSpeechLabel(_partOfSpeech, l10n)}',
+                    style: quiet,
+                  ),
+                const SizedBox(height: 12),
+                suggestionControls(
+                  onSuggest:
+                      _kanji.text.trim().isEmpty || _reading.text.trim().isEmpty
+                      ? null
+                      : _suggest,
+                  onAccept: _acceptSuggestion,
+                ),
+                WritingTypeFields(
+                  type: _writingType,
+                  hasKanji: _hasKanji,
+                  kanjiEnabled: _kanjiEnabled,
+                  onType: (type) => setState(() => _writingType = type),
+                  onKanjiEnabled: (enabled) =>
                       setState(() => _kanjiEnabled = enabled),
                 ),
-              if (_partOfSpeech.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Text(
-                    '${l10n.partOfSpeech}: '
-                    '${_partOfSpeechLabel(_partOfSpeech, l10n)}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
+                FormRow(
+                  key: _decoysToggle,
+                  label: l10n.meaningDecoys,
+                  value: _decoysOpen
+                      ? null
+                      : typedDecoys.isEmpty
+                      ? l10n.decoysAutomatic
+                      : typedDecoys.join(', '),
+                  open: _decoysOpen,
+                  onTap: () => setState(() => _decoysOpen = !_decoysOpen),
                 ),
-              const SizedBox(height: 16),
-              TextField(
-                key: _glossField,
-                controller: _gloss,
-                focusNode: _glossFocus,
-                textInputAction: TextInputAction.done,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: l10n.gloss,
-                  helperText:
-                      _hint ??
-                      switch (widget.deck.language) {
-                        GlossLanguage.id => l10n.languageIndonesian,
-                        GlossLanguage.en => l10n.languageEnglish,
-                      },
-                  helperMaxLines: 3,
-                ),
-              ),
-              const SizedBox(height: 12),
-              suggestionControls(
-                onSuggest:
-                    _kanji.text.trim().isEmpty || _reading.text.trim().isEmpty
-                    ? null
-                    : _suggest,
-                onAccept: _acceptSuggestion,
-              ),
-              const SizedBox(height: 16),
-              FoldHeader(
-                l10n.meaningDecoys,
-                key: _decoysToggle,
-                open: _decoysOpen,
-                onTap: () => setState(() => _decoysOpen = !_decoysOpen),
-              ),
-              const SizedBox(height: 12),
-              if (_decoysOpen)
-                for (var index = 0; index < _decoys.length; index++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: TextField(
-                      key: decoyField(index),
-                      controller: _decoys[index],
-                      textInputAction: index < _decoys.length - 1
-                          ? TextInputAction.next
-                          : TextInputAction.done,
-                      decoration: InputDecoration(
-                        labelText: l10n.meaningDecoy(index + 1),
-                      ),
+                if (_decoysOpen)
+                  for (final (index, decoy) in _decoys.indexed)
+                    DecoyField(
+                      fieldKey: decoyField(index),
+                      face: Face.gloss,
+                      number: index + 1,
+                      controller: decoy,
+                      questionFamily: family,
+                      onNext: index < _decoys.length - 1
+                          ? FocusScope.of(context).nextFocus
+                          : null,
                     ),
-                  ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -559,10 +517,10 @@ class _LookupMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Text(
         message,
-        style: theme.textTheme.bodySmall?.copyWith(
+        style: theme.textTheme.bodyMedium?.copyWith(
           color: isError
               ? theme.colorScheme.error
               : theme.colorScheme.onSurfaceVariant,
@@ -573,73 +531,62 @@ class _LookupMessage extends StatelessWidget {
 }
 
 class _Suggestion extends StatelessWidget {
-  const _Suggestion({required this.word, required this.onTap});
+  const _Suggestion({
+    required this.word,
+    required this.questionFamily,
+    required this.onTap,
+  });
 
   final DictionaryWord word;
+  final String? questionFamily;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final pen = context.semanticColors.pen;
     final details = [
-      if (word.headword != word.reading) word.reading,
-      _partOfSpeechLabel(word.partOfSpeech, l10n),
+      partOfSpeechLabel(word.partOfSpeech, l10n),
       if (word.jlptLevel case final level?) l10n.jlptLevel(level),
     ].join(' · ');
 
-    return Card(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+      ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        contentPadding: const EdgeInsets.symmetric(vertical: 4),
         title: Text(
           word.headword,
-          locale: const Locale('ja'),
-          style: theme.textTheme.titleMedium,
+          style: studyTextStyle(questionFamily, size: 26, line: 34),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(details, locale: const Locale('ja')),
-            if (word.definition.isNotEmpty)
-              Text(
-                word.definition,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+            Text.rich(
+              TextSpan(
+                children: [
+                  if (word.headword != word.reading)
+                    TextSpan(
+                      text: word.reading,
+                      style: TextStyle(color: pen),
+                    ),
+                  if (word.headword != word.reading)
+                    const TextSpan(text: ' · '),
+                  TextSpan(text: details),
+                ],
               ),
+              locale: const Locale('ja'),
+              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            if (word.definition.isNotEmpty) Text(word.definition),
           ],
         ),
         onTap: onTap,
       ),
     );
   }
-}
-
-/// Groups JMdict tags into the vocabulary categories a learner recognises.
-String _partOfSpeechLabel(List<String> tags, AppLocalizations l10n) {
-  final labels = <String>{};
-  for (final tag in tags) {
-    if (tag == 'n' || tag.startsWith('n-') || tag == 'pn') {
-      labels.add(l10n.posNoun);
-    } else if (tag.startsWith('v') || tag.startsWith('aux-v')) {
-      labels.add(l10n.posVerb);
-    } else if (tag.startsWith('adj')) {
-      labels.add(l10n.posAdjective);
-    } else if (tag.startsWith('adv')) {
-      labels.add(l10n.posAdverb);
-    } else if (tag == 'exp') {
-      labels.add(l10n.posExpression);
-    } else if (tag == 'conj') {
-      labels.add(l10n.posConjunction);
-    } else if (tag == 'prt') {
-      labels.add(l10n.posParticle);
-    } else if (tag == 'ctr') {
-      labels.add(l10n.posCounter);
-    } else if (tag == 'pref') {
-      labels.add(l10n.posPrefix);
-    } else if (tag == 'suf') {
-      labels.add(l10n.posSuffix);
-    }
-  }
-  return labels.isEmpty ? l10n.posOther : labels.join(', ');
 }

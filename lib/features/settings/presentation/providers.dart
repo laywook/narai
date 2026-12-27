@@ -12,3 +12,13 @@ final appSettingsProvider = FutureProvider<AppSettings>((ref) async {
     return const AppSettings();
   }
 });
+
+/// The font family for study words: the chosen one, or null for the system
+/// font until the download brings it.
+final questionFamilyProvider = Provider<String?>((ref) {
+  final font = ref.watch(questionFontControllerProvider);
+  font.addListener(ref.invalidateSelf);
+  ref.onDispose(() => font.removeListener(ref.invalidateSelf));
+  final settings = ref.watch(appSettingsProvider).value ?? const AppSettings();
+  return font.familyFor(settings.questionFont);
+});
