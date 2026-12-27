@@ -12,6 +12,11 @@ enum ReviewPhase { card, recap, finished }
 
 enum ReviewEndReason { noCards, dailyLimit, ended }
 
+/// What a wrong answer means for its Card: it returns at the end of this Round,
+/// it is suspended until its Entry is edited, or neither, because the daily
+/// limit ends the Round first.
+enum AfterWrong { returns, suspended, neither }
+
 /// One answered Card on a Round.
 class SessionAnswer {
   const SessionAnswer({required this.card, required this.review});
@@ -27,6 +32,7 @@ class RoundRecap {
     required this.answers,
     required this.remaining,
     required this.last,
+    required this.limitReached,
   });
 
   final int roundNo;
@@ -38,6 +44,9 @@ class RoundRecap {
 
   /// The last Round, so the recap also shows Session totals.
   final bool last;
+
+  /// Whether the daily Review limit, not a lack of Cards, ends the Session.
+  final bool limitReached;
 
   int get size => answers.length;
   int get correct => answers.where((answer) => answer.review.correct).length;
@@ -100,6 +109,10 @@ class ReviewSession {
   DateTime? _dayStart;
   int _reviewsToday = 0;
   int _dueTotal = 0;
+
+  /// How many different Cards this Round set out to show.
+  int _roundCards = 0;
+  AfterWrong? _afterWrong;
   SessionCard? _current;
   Review? _lastReview;
   RoundRecap? _recap;
@@ -122,6 +135,32 @@ class ReviewSession {
   SessionCard? get current => _current;
   Review? get lastReview => _lastReview;
   RoundRecap? get recap => _recap;
+
+  /// Set while a wrong answer is showing.
+  AfterWrong? get afterWrong => _afterWrong;
+
+  /// This Round's answers so far, in order: whether each was correct.
+  List<bool> get roundResults => [
+    for (final answer in _roundAnswers) answer.review.correct,
+  ];
+
+  /// Cards this Round still shows after the current one, retries included.
+  int get roundPending {
+    final unanswered = _current != null && _lastReview == null ? 1 : 0;
+    return max(
+      0,
+      min(_unshownRoundCards + _retry.length, _reviewsLeft - unanswered),
+    );
+  }
+
+  /// The latest wrong answer of each Entry missed this session.
+  List<SessionAnswer> get missed => {
+    for (final answer in _allAnswers)
+      if (!answer.review.correct) answer.card.entry.id: answer,
+  }.values.toList();
+
+  int get _unshownRoundCards => max(0, _roundCards - _roundCardIds.length);
+  int get _reviewsLeft => max(0, settings.dailyReviews - _reviewsToday);
   int get roundNo => _roundNo;
 
   /// Whether an answer or the move to the next Card is still running.
@@ -170,6 +209,7 @@ class ReviewSession {
       _sessionCardIds.length,
       settings.dailyReviews - _reviewsToday,
     );
+    _roundCards = min(settings.roundSize, _dueTotal);
     await _advance(now);
   }
 
@@ -211,6 +251,14 @@ class ReviewSession {
           card.card.lapses + 1 < settings.leechThreshold) {
         _retry.add(card);
       }
+      _afterWrong = review.correct
+          ? null
+          : _retry.lastOrNull != card
+          ? AfterWrong.suspended
+          // Every Card before it in the Round uses up a Review first.
+          : _unshownRoundCards + _retry.length <= _reviewsLeft
+          ? AfterWrong.returns
+          : AfterWrong.neither;
       return review;
     } finally {
       _busy = false;
@@ -229,6 +277,7 @@ class ReviewSession {
       await _advance(now);
       // Cleared last, so the answered Card never looks unanswered meanwhile.
       _lastReview = null;
+      _afterWrong = null;
     } finally {
       _busy = false;
     }
@@ -244,6 +293,7 @@ class ReviewSession {
       await _syncDay(now);
       _roundNo++;
       _roundAnswers.clear();
+      _roundCards = min(settings.roundSize, _recap?.remaining ?? 0);
       _recap = null;
       _phase = ReviewPhase.card;
       _roundCardIds.clear();
@@ -368,6 +418,7 @@ class ReviewSession {
       answers: List.unmodifiable(_roundAnswers),
       remaining: remaining,
       last: remaining == 0,
+      limitReached: _reviewsLeft == 0,
     );
     _phase = ReviewPhase.recap;
   }
@@ -375,15 +426,14 @@ class ReviewSession {
   /// What the session could still present: the daily Review cap applies, locked
   /// directions and suspended Cards are excluded.
   Future<int> _remaining() async {
-    final reviewsLeft = settings.dailyReviews - _reviewsToday;
-    if (reviewsLeft <= 0) return 0;
+    if (_reviewsLeft == 0) return 0;
     final available = await build.available(
       _clock(),
       deckId: deckId,
       settings: settings,
       only: _sessionCardIds,
     );
-    return min(available.length, reviewsLeft);
+    return min(available.length, _reviewsLeft);
   }
 }
 

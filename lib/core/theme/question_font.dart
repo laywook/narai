@@ -1,13 +1,29 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../features/settings/domain/settings.dart';
 
 const minchoFontFamily = 'ZenOldMincho';
 const textbookFontFamily = 'KleeOne';
 const questionFontFileName = 'zen-old-mincho.ttf';
+
+/// A study word: Japanese glyph shapes in the question font [family], at the
+/// one weight those fonts have.
+TextStyle studyTextStyle(
+  String? family, {
+  required double size,
+  required double line,
+  Color? color,
+}) => TextStyle(
+  fontFamily: family,
+  fontSize: size,
+  height: line / size,
+  fontWeight: FontWeight.w400,
+  color: color,
+  locale: const Locale('ja'),
+);
 
 /// Loads the downloaded Zen Old Mincho font into Flutter's font registry once
 /// the Dictionary Pack install has placed it on disk.

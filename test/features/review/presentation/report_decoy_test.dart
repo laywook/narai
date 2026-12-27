@@ -79,13 +79,13 @@ void main() {
 
     // Unanswered options must look identical, or the missing report button
     // gives the correct answer away.
-    expect(find.byTooltip('Laporkan pengecoh yang buruk'), findsNothing);
+    expect(find.byTooltip('Laporkan pengecoh ini'), findsNothing);
 
     await tester.tap(find.text('anjing'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Laporkan pengecoh yang buruk'), findsWidgets);
+    expect(find.byTooltip('Laporkan pengecoh ini'), findsWidgets);
 
-    await tester.tap(find.byTooltip('Laporkan pengecoh yang buruk').first);
+    await tester.tap(find.byTooltip('Laporkan pengecoh ini').first);
     await tester.pumpAndSettle();
 
     final report = (await db.select(db.decoyReports).get()).single;

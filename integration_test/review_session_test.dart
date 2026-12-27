@@ -75,8 +75,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Round 1'), findsOneWidget);
-    expect(find.text('1 of 1 correct'), findsOneWidget);
-    expect(find.text('Reviews saved: 1'), findsOneWidget);
+    expect(find.text('1/1'), findsOneWidget);
+    expect(find.text('1 review saved'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('review.done')));
     await tester.pumpAndSettle();
@@ -109,9 +109,7 @@ void main() {
 
     // The session order is random, so answer whichever Card is showing.
     Future<void> answer({required bool correctly}) async {
-      final gloss = find.text('猫').evaluate().isNotEmpty
-          ? 'kucing'
-          : 'harimau';
+      final gloss = find.text('猫').evaluate().isNotEmpty ? 'kucing' : 'harimau';
       await tester.tap(find.text(correctly ? gloss : 'burung'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Next'));
@@ -120,19 +118,22 @@ void main() {
 
     await answer(correctly: false);
     await answer(correctly: true);
-    expect(find.text('1 of 2 correct'), findsOneWidget);
-    expect(find.text('2 cards remaining'), findsOneWidget);
+    expect(find.text('1/2'), findsOneWidget);
+    expect(find.textContaining('2 cards remaining'), findsOneWidget);
 
     await tester.tap(find.text('Next round'));
     await tester.pumpAndSettle();
     await answer(correctly: true);
-    expect(find.text('1 of 1 correct'), findsOneWidget);
-    expect(find.text('1 cards remaining'), findsOneWidget);
+    expect(find.text('1/1'), findsOneWidget);
+    expect(find.textContaining('1 card remaining'), findsOneWidget);
 
     await tester.tap(find.text('Next round'));
     await tester.pumpAndSettle();
     await answer(correctly: true);
-    expect(find.text('1 of 1 correct'), findsOneWidget);
+    expect(find.text('1/1'), findsOneWidget);
+    await tester.tap(find.text('Session results'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 word you got wrong'), findsOneWidget);
     expect(find.byKey(const Key('review.done')), findsOneWidget);
 
     final logs = await db.select(db.reviewLogs).get();
@@ -150,11 +151,9 @@ void main() {
 }
 
 Future<void> _seedReview(AppDatabase db) async {
-  final deck = await DriftDeckRepository(db).create(
-    name: 'Test deck',
-    language: GlossLanguage.id,
-    now: DateTime.now(),
-  );
+  final deck = await DriftDeckRepository(
+    db,
+  ).create(name: 'Test deck', language: GlossLanguage.id, now: DateTime.now());
   const entry = Entry(
     id: 0,
     kanji: '猫',

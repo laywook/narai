@@ -314,7 +314,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportDecoy.
   ///
   /// In id, this message translates to:
-  /// **'Laporkan pengecoh yang buruk'**
+  /// **'Laporkan pengecoh ini'**
   String get reportDecoy;
 
   /// No description provided for @decoyReported.
@@ -440,7 +440,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewCount.
   ///
   /// In id, this message translates to:
-  /// **'Ulasan tersimpan: {count}'**
+  /// **'{count} ulasan tersimpan'**
   String reviewCount(int count);
 
   /// No description provided for @loadError.
@@ -950,7 +950,7 @@ abstract class AppLocalizations {
   /// No description provided for @averageResponse.
   ///
   /// In id, this message translates to:
-  /// **'Rata-rata waktu jawab: {seconds} detik'**
+  /// **'Rata-rata {seconds} detik per kartu'**
   String averageResponse(String seconds);
 
   /// No description provided for @remainingCards.
@@ -958,12 +958,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{count} kartu tersisa'**
   String remainingCards(int count);
-
-  /// No description provided for @sessionScore.
-  ///
-  /// In id, this message translates to:
-  /// **'Sesi: {correct} dari {answers} benar'**
-  String sessionScore(int correct, int answers);
 
   /// No description provided for @nextRound.
   ///
@@ -986,7 +980,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionFinished.
   ///
   /// In id, this message translates to:
-  /// **'Sesi selesai.'**
+  /// **'Sesi selesai'**
   String get sessionFinished;
 
   /// No description provided for @reviewDailyLimit.
@@ -1504,6 +1498,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tambah: {label}'**
   String increaseNumber(String label);
+
+  /// No description provided for @closeReview.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup ulasan'**
+  String get closeReview;
+
+  /// No description provided for @comesBack.
+  ///
+  /// In id, this message translates to:
+  /// **'Muncul lagi di akhir ronde'**
+  String get comesBack;
+
+  /// No description provided for @cardPaused.
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu ini dijeda sampai katanya diedit'**
+  String get cardPaused;
+
+  /// No description provided for @roundPosition.
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu ke-{position} dari {total} di ronde ini, {correct} benar'**
+  String roundPosition(int position, int total, int correct);
+
+  /// No description provided for @allCardsDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua kartu selesai'**
+  String get allCardsDone;
+
+  /// No description provided for @missedWords.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} kata yang tadi salah'**
+  String missedWords(int count);
+
+  /// No description provided for @yourChoice.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilihanmu'**
+  String get yourChoice;
+
+  /// No description provided for @sessionResults.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil sesi'**
+  String get sessionResults;
+
+  /// No description provided for @averageTime.
+  ///
+  /// In id, this message translates to:
+  /// **'Rata-rata {seconds} detik'**
+  String averageTime(String seconds);
 }
 
 class _AppLocalizationsDelegate

@@ -64,7 +64,7 @@
     }
   },
   "noCardsDue": "Tidak ada kartu yang jatuh tempo.",
-  "reportDecoy": "Laporkan pengecoh yang buruk",
+  "reportDecoy": "Laporkan pengecoh ini",
   "decoyReported": "Pengecoh dihapus dan kumpulan diisi ulang.",
   "decoyReportError": "Pengecoh gagal dilaporkan.",
   "regenerateDecoys": "Buat ulang pengecoh",
@@ -99,7 +99,7 @@
     }
   },
   "decoysIncomplete": "Tersimpan. Kata ini tidak muncul di sebagian ulasan sampai setiap set punya tiga pengecoh.",
-  "reviewCount": "Ulasan tersimpan: {count}",
+  "reviewCount": "{count} ulasan tersimpan",
   "@reviewCount": {
     "placeholders": {
       "count": {
@@ -243,7 +243,7 @@
       }
     }
   },
-  "averageResponse": "Rata-rata waktu jawab: {seconds} detik",
+  "averageResponse": "Rata-rata {seconds} detik per kartu",
   "@averageResponse": {
     "placeholders": {
       "seconds": {
@@ -259,21 +259,10 @@
       }
     }
   },
-  "sessionScore": "Sesi: {correct} dari {answers} benar",
-  "@sessionScore": {
-    "placeholders": {
-      "correct": {
-        "type": "int"
-      },
-      "answers": {
-        "type": "int"
-      }
-    }
-  },
   "nextRound": "Ronde berikutnya",
   "finishReview": "Akhiri sesi",
   "doneReview": "Selesai",
-  "sessionFinished": "Sesi selesai.",
+  "sessionFinished": "Sesi selesai",
   "reviewDailyLimit": "Batas ulasan harian tercapai.",
   "sessionProgress": "{correct} / {total} benar",
   "@sessionProgress": {
@@ -468,6 +457,42 @@
   "@increaseNumber": {
     "placeholders": {
       "label": {
+        "type": "String"
+      }
+    }
+  },
+  "closeReview": "Tutup ulasan",
+  "comesBack": "Muncul lagi di akhir ronde",
+  "cardPaused": "Kartu ini dijeda sampai katanya diedit",
+  "roundPosition": "Kartu ke-{position} dari {total} di ronde ini, {correct} benar",
+  "@roundPosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "correct": {
+        "type": "int"
+      }
+    }
+  },
+  "allCardsDone": "Semua kartu selesai",
+  "missedWords": "{count} kata yang tadi salah",
+  "@missedWords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yourChoice": "Pilihanmu",
+  "sessionResults": "Hasil sesi",
+  "averageTime": "Rata-rata {seconds} detik",
+  "@averageTime": {
+    "placeholders": {
+      "seconds": {
         "type": "String"
       }
     }

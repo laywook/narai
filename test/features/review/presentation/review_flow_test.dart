@@ -5,11 +5,9 @@ import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart'
-    show Icons, LinearProgressIndicator, SnackBar;
+    show LinearProgressIndicator, SnackBar;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show ListTile;
 import 'package:narai/core/database/database.dart';
-import 'package:narai/core/widgets/paper_stack.dart';
 import 'package:narai/features/deck/data/deck_repository.dart';
 import 'package:narai/features/note/data/entry_repository.dart';
 import 'package:narai/features/note/domain/face.dart';
@@ -21,6 +19,7 @@ import 'package:narai/features/settings/domain/settings.dart';
 import 'package:narai/core/router/app.dart';
 import 'package:narai/core/di/providers.dart';
 
+import '../../../support/review.dart';
 import '../../../support/seed.dart';
 
 void main() {
@@ -99,8 +98,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ronde 1'), findsOneWidget);
-    expect(find.text('1 dari 1 benar'), findsOneWidget);
-    expect(find.text('Ulasan tersimpan: 1'), findsOneWidget);
+    expect(find.text('1/1'), findsOneWidget);
+    expect(find.bySemanticsLabel('1 dari 1 benar'), findsOneWidget);
+    expect(find.text('1 ulasan tersimpan'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('review.done')));
     await tester.pumpAndSettle();
@@ -113,7 +113,7 @@ void main() {
 
     expect(find.text('Tidak ada kartu yang jatuh tempo.'), findsOneWidget);
     expect(find.byType(HankoStamp), findsNothing);
-    expect(find.text('Ulasan tersimpan: 1'), findsOneWidget);
+    expect(find.text('1 ulasan tersimpan'), findsOneWidget);
   });
 
   testWidgets('a double tap on an option saves one Review without an error', (
@@ -167,8 +167,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Round 1'), findsOneWidget);
-      expect(find.text('1 of 2 correct'), findsOneWidget);
-      expect(find.text('1 cards remaining'), findsOneWidget);
+      expect(find.text('1/2'), findsOneWidget);
+      expect(find.textContaining('1 card remaining'), findsOneWidget);
 
       await tester.tap(find.text('Next round'));
       await tester.pumpAndSettle();
@@ -180,7 +180,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Round 2'), findsOneWidget);
-      expect(find.text('1 of 1 correct'), findsOneWidget);
+      expect(find.text('1/1'), findsOneWidget);
+      expect(find.byType(HankoStamp), findsNothing);
+      await tester.tap(find.text('Session results'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 of 3 correct'), findsOneWidget);
+      expect(find.byType(HankoStamp), findsOneWidget);
       expect(find.byKey(const Key('review.done')), findsOneWidget);
 
       final logs = await (db.select(
@@ -217,7 +222,7 @@ void main() {
 
     await tester.tap(find.text('Finish session'));
     await tester.pumpAndSettle();
-    expect(find.text('Session finished.'), findsOneWidget);
+    expect(find.text('Session finished'), findsOneWidget);
     expect(find.byType(HankoStamp), findsOneWidget);
     final card = (await db.select(db.cards).get()).single;
     expect(card.due.isAfter(DateTime.now()), isFalse);
@@ -255,14 +260,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ronde 1'), findsOneWidget);
-    expect(find.text('1 dari 1 benar'), findsOneWidget);
+    expect(find.text('1/1'), findsOneWidget);
+    expect(find.bySemanticsLabel('1 dari 1 benar'), findsOneWidget);
     expect(find.text('Selesai'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('review.done')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('deck.startReview')), findsOneWidget);
-    expect(find.text('Sesi selesai.'), findsNothing);
+    expect(find.text('Sesi selesai'), findsNothing);
   });
 
   testWidgets('reopening review does not replay an answered Card', (
@@ -286,7 +292,7 @@ void main() {
 
     expect(find.text('Tidak ada kartu yang jatuh tempo.'), findsOneWidget);
     expect(find.byType(HankoStamp), findsNothing);
-    expect(find.text('Ulasan tersimpan: 1'), findsOneWidget);
+    expect(find.text('1 ulasan tersimpan'), findsOneWidget);
   });
 
   testWidgets('background time is excluded from the response time', (
@@ -353,8 +359,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ronde 1'), findsOneWidget);
-    expect(find.text('Sesi: 2 dari 2 benar'), findsOneWidget);
-    expect(find.text('Ulasan tersimpan: 2'), findsOneWidget);
+    expect(find.text('2/2'), findsOneWidget);
+    expect(find.text('2 ulasan tersimpan'), findsOneWidget);
   });
 
   testWidgets('an unanswered direction remains after restarting review', (
@@ -421,53 +427,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final (size, stacked) in [
-    (const Size(360, 560), false),
-    (const Size(400, 844), true),
-  ]) {
-    testWidgets('the question card leaves room to answer at $size', (
-      tester,
-    ) async {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      useLocale(tester, const Locale('en'));
-      await pumpApp(tester);
-      await tester.tap(find.byKey(const Key('deck.startReview')));
-      await tester.pumpAndSettle();
-
-      expect(
-        tester.widget<PaperStack>(find.byType(PaperStack)).stacked,
-        stacked,
-      );
-      const options = ['kucing', 'anjing', 'burung', 'ikan'];
-      Map<String, Rect> geometry() => {
-        for (final text in ['猫', ...options])
-          text: tester.getRect(find.text(text)),
-      };
-      for (final option in options) {
-        expect(find.text(option).hitTestable(), findsOneWidget);
-      }
-      final before = geometry();
-      final byHeight = [...options]
-        ..sort((a, b) => before[a]!.top.compareTo(before[b]!.top));
-
-      await tester.tap(find.text('kucing'));
-      await tester.pumpAndSettle();
-
-      expect(geometry(), before);
-      final footer = tester.getRect(find.byIcon(Icons.check_circle).last);
-      // The test font wraps the instruction, so the short screen shows two
-      // whole options here, as it did before the question had a card.
-      for (final option in byHeight.take(stacked ? 4 : 2)) {
-        expect(before[option]!.bottom, lessThan(footer.top));
-        expect(find.text(option).hitTestable(), findsOneWidget);
-      }
-      expect(tester.takeException(), isNull);
-    });
-  }
-
-  testWidgets('the feedback box is the same size for every answer', (
+  testWidgets('the answer bar is the same size for every answer', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(400, 844);
@@ -493,7 +453,7 @@ void main() {
       await tester.tap(find.text(choice));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      return tester.getSize(find.byKey(const Key('review.feedback')));
+      return tester.getSize(find.byKey(const Key('review.bar')));
     }
 
     final size = await feedback('kucing', 'kucing');
@@ -566,7 +526,7 @@ void main() {
       await answer(tester, 'anjing');
       await tester.pump(const Duration(seconds: 5));
       await tester.pump();
-      expect(find.textContaining('Wrong.'), findsOneWidget);
+      expect(find.text('Wrong'), findsOneWidget);
       expect(find.text('Next'), findsOneWidget);
     });
 
@@ -611,7 +571,7 @@ void main() {
     testWidgets('leaving the review stops the move', (tester) async {
       await startReview(tester);
       await answer(tester, 'kucing');
-      await tester.pageBack();
+      await tester.tap(find.byTooltip('Close review'));
       await tester.pumpAndSettle(const Duration(seconds: 1));
       expect(tester.takeException(), isNull);
       expect(find.byKey(const Key('deck.startReview')), findsOneWidget);
@@ -629,39 +589,44 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.byKey(const Key('deck.startReview')));
     await tester.pumpAndSettle();
-    const options = ['猫', 'kucing', 'anjing', 'burung', 'ikan'];
-    Rect geometry(String option) => tester.getRect(find.text(option));
+    const options = ['kucing', 'anjing', 'burung', 'ikan'];
+    Rect prompt() => tester.getRect(find.text('猫'));
+    Rect geometry(String option) => tester.getRect(reviewOption(option));
+    final asked = prompt();
     final before = {for (final option in options) option: geometry(option)};
 
     await tester.tap(find.text('anjing'));
     await tester.pumpAndSettle();
 
+    expect(prompt(), asked);
     for (final option in options) {
       expect(geometry(option), before[option]);
     }
-    expect(find.byTooltip('Report bad decoy'), findsNWidgets(3));
+    expect(find.byTooltip('Report this decoy'), findsNWidgets(3));
 
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    final prompt = geometry('猫');
+    final askedAgain = prompt();
     await tester.tap(find.text('kucing'));
     await tester.pumpAndSettle();
-    expect(geometry('猫'), prompt);
+    expect(prompt(), askedAgain);
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
 
-    // Each attempt stacks its answer under its prompt, with the Grade beside.
-    final first = find.byType(ListTile).first;
-    Rect inFirst(String text) =>
-        tester.getRect(find.descendant(of: first, matching: find.text(text)));
-    expect(inFirst('kucing').top, greaterThanOrEqualTo(inFirst('猫').bottom));
-    expect(inFirst('Again').left, greaterThan(inFirst('kucing').right));
+    // Each attempt shows its prompt, its answer and its Grade side by side.
+    Rect first(String text) => tester.getRect(find.text(text).first);
+    expect(first('kucing').left, greaterThan(first('猫').right));
+    expect(first('Again').left, greaterThan(first('kucing').right));
+    // The wrong choice is struck out below the answer.
+    expect(first('anjing').top, greaterThanOrEqualTo(first('kucing').bottom));
+    expect(
+      tester.widget<Text>(find.text('anjing')).style!.decoration,
+      TextDecoration.lineThrough,
+    );
 
     // Both attempts are listed; the wrong one comes first.
-    expect(
-      tester.getTopLeft(find.byIcon(Icons.cancel)).dy,
-      lessThan(tester.getTopLeft(find.byIcon(Icons.check_circle)).dy),
-    );
+    expect(find.text('猫'), findsNWidgets(2));
+    expect(first('Again').top, lessThan(first('Good').top));
   });
 
   testWidgets('a round can end before its configured size', (tester) async {
@@ -709,11 +674,72 @@ void main() {
     await tester.tap(find.text('Finish session'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Session finished.'), findsOneWidget);
+    expect(find.text('Session finished'), findsOneWidget);
     expect(find.byType(HankoStamp), findsOneWidget);
     await tester.tap(find.byKey(const Key('review.done')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('deck.startReview')), findsOneWidget);
+  });
+
+  testWidgets('a missed word opens Edit as it is now', (tester) async {
+    useLocale(tester, const Locale('en'));
+    await DriftSettingsRepository(db).save(const AppSettings(roundSize: 1));
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('deck.startReview')));
+    await tester.pumpAndSettle();
+    // Wrong twice, so the word is missed once with its latest choice.
+    for (final choice in ['anjing', 'burung', 'kucing']) {
+      await tester.tap(find.text(choice));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Finish session'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 of 3 correct'), findsOneWidget);
+    expect(find.text('1 word you got wrong'), findsOneWidget);
+    expect(find.text('burung'), findsOneWidget);
+    expect(find.text('anjing'), findsNothing);
+
+    // Edit saves what it is given, so it must not get this session's copy.
+    await db
+        .update(db.entries)
+        .write(const EntriesCompanion(gloss: Value('kucing rumah')));
+    await tester.tap(find.text('猫'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit entry'), findsOneWidget);
+    expect(find.text('kucing rumah'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('kucing rumah'), findsOneWidget);
+
+    final entry = (await db.select(db.entries).get()).single;
+    await DriftEntryRepository(db).delete(entry.id);
+    await tester.tap(find.text('猫'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit entry'), findsNothing);
+    expect(find.text('1 word you got wrong'), findsNothing);
+    expect(find.text('Session finished'), findsOneWidget);
+  });
+
+  testWidgets('the X leaves at once and keeps what was answered', (
+    tester,
+  ) async {
+    useLocale(tester, const Locale('en'));
+    await addReadingDirection();
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('deck.startReview')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('anjing'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Close review'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('deck.startReview')), findsOneWidget);
+    expect(await db.select(db.reviewLogs).get(), hasLength(1));
   });
 
   testWidgets('falls back to English when the device is in English', (

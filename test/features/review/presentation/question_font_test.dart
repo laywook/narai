@@ -18,6 +18,7 @@ import 'package:narai/features/review/data/study_repository.dart';
 import 'package:narai/features/settings/data/settings_repository.dart';
 import 'package:narai/features/settings/domain/settings.dart';
 
+import '../../../support/review.dart';
 import '../../../support/seed.dart';
 
 class _LoadedFontController extends QuestionFontController {
@@ -76,12 +77,7 @@ void main() {
   }
 
   String? optionFamily(WidgetTester tester, String label) {
-    final button = tester.widget<FilledButton>(
-      find
-          .ancestor(of: find.text(label), matching: find.byType(FilledButton))
-          .first,
-    );
-    return button.style?.textStyle?.resolve(<WidgetState>{})?.fontFamily;
+    return tester.widget<Text>(reviewOption(label)).style?.fontFamily;
   }
 
   testWidgets('kanji prompt uses Mincho while gloss options stay system', (
@@ -91,7 +87,8 @@ void main() {
 
     final prompt = tester.widget<Text>(find.text('猫'));
     expect(prompt.style?.fontFamily, minchoFontFamily);
-    expect(prompt.locale, const Locale('ja'));
+    expect(prompt.style?.locale, const Locale('ja'));
+    expect(prompt.style?.fontWeight, FontWeight.w400);
     final optionContext = tester.element(find.text('kucing'));
     final systemFamily = Theme.of(optionContext)
         .textTheme
@@ -138,7 +135,7 @@ void main() {
         .displayLarge
         ?.fontFamily;
     expect(prompt.style?.fontFamily, systemFamily);
-    expect(prompt.locale, isNull);
+    expect(prompt.style?.locale, isNull);
     expect(optionFamily(tester, '猫'), minchoFontFamily);
   });
 
@@ -177,7 +174,7 @@ void main() {
     await pumpReview(tester);
     await tester.tap(find.text('猫'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Next'));
+    await tester.tap(find.text('Next'));
     for (var i = 0; i < 20 && find.text('anjing').evaluate().isEmpty; i++) {
       await tester.pump();
     }
@@ -208,19 +205,15 @@ void main() {
 
     final prompt = tester.widget<Text>(find.text(reading));
     expect(prompt.maxLines, 1);
-    expect(prompt.softWrap, isFalse);
-    final baseSize = Theme.of(tester.element(find.text(reading)))
-        .textTheme
-        .displayLarge!
-        .fontSize!;
-    expect(prompt.style!.fontSize, lessThan(baseSize));
     final fitted = tester.widget<FittedBox>(
       find
           .ancestor(of: find.text(reading), matching: find.byType(FittedBox))
           .first,
     );
     expect(fitted.fit, BoxFit.scaleDown);
-    expect(tester.getSize(find.text(reading)).height, lessThan(baseSize));
+    final drawn = tester.getRect(find.text(reading));
+    expect(drawn.left, greaterThanOrEqualTo(24));
+    expect(drawn.right, lessThanOrEqualTo(336));
     expect(tester.takeException(), isNull);
   });
 
@@ -258,15 +251,20 @@ void main() {
     await tester.tap(find.text('犬'));
     await tester.pumpAndSettle();
 
-    final feedback = tester.widget<Text>(find.textContaining('Wrong.'));
-    TextSpan? answer;
-    feedback.textSpan!.visitChildren((span) {
-      if (span is TextSpan && span.text == '猫') answer = span;
-      return answer == null;
-    });
-    expect(feedback.textSpan!.toPlainText(), 'Wrong. The correct answer is: 猫');
-    expect(answer!.style!.fontFamily, minchoFontFamily);
-    expect(answer!.style!.locale, const Locale('ja'));
+    expect(
+      find.bySemanticsLabel(
+        'Wrong. The correct answer is: 猫. '
+        'Comes back at the end of the round',
+      ),
+      findsOneWidget,
+    );
+    // The answer, uncovered above the prompt, and its option.
+    final answers = tester.widgetList<Text>(find.text('猫'));
+    expect(answers, hasLength(2));
+    for (final answer in answers) {
+      expect(answer.style!.fontFamily, minchoFontFamily);
+      expect(answer.style!.locale, const Locale('ja'));
+    }
   });
 
   for (final scale in [1.0, 2.0]) {
@@ -286,7 +284,7 @@ void main() {
       await pumpReview(tester);
 
       final size = tester.widget<Text>(find.text(gloss)).style!.fontSize!;
-      expect(size, inInclusiveRange(24, 35));
+      expect(size, inInclusiveRange(24, 36));
       if (scale == 1) {
         for (final option in ['猫', '犬', '鳥', '魚']) {
           expect(find.text(option).hitTestable(), findsOneWidget);
@@ -294,7 +292,7 @@ void main() {
       }
       await tester.ensureVisible(find.text('猫'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('猫'));
+      await tester.tap(reviewOption('猫'));
       await tester.pumpAndSettle();
       expect(tester.widget<Text>(find.text(gloss)).style!.fontSize, size);
       expect(find.text('Next').hitTestable(), findsOneWidget);
@@ -311,6 +309,6 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await seedGlossPrompt('air');
     await pumpReview(tester);
-    expect(tester.widget<Text>(find.text('air')).style!.fontSize, 36);
+    expect(tester.widget<Text>(find.text('air')).style!.fontSize, 84);
   });
 }

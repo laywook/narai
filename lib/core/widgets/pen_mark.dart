@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
 
-/// The teacher's pen: a loop around what is right, a cross over what is wrong.
+/// The teacher's pen: a loop around what is right, a cross over what is wrong,
+/// and two lines under a score.
 /// It fills its box, and [semanticLabel] says it for screen readers.
 class PenMark extends StatelessWidget {
   const PenMark.right({
@@ -18,6 +19,13 @@ class PenMark extends StatelessWidget {
     this.animate = false,
     this.semanticLabel,
   }) : _strokes = _cross;
+
+  const PenMark.underline({
+    super.key,
+    this.strokeWidth = 4,
+    this.animate = false,
+    this.semanticLabel,
+  }) : _strokes = _underline;
 
   final double strokeWidth;
 
@@ -118,5 +126,19 @@ List<Path> _cross(Size size) {
     Path()
       ..moveTo(x(43), y(0))
       ..cubicTo(x(31), y(13), x(16), y(30), x(1), y(48)),
+  ];
+}
+
+List<Path> _underline(Size size) {
+  // Drawn at 142 x 22 in the design.
+  double x(double value) => value * size.width / 142;
+  double y(double value) => value * size.height / 22;
+  return [
+    Path()
+      ..moveTo(x(4), y(5))
+      ..cubicTo(x(48), y(1), x(94), y(1), x(139), y(4)),
+    Path()
+      ..moveTo(x(12), y(19))
+      ..cubicTo(x(50), y(15), x(90), y(15), x(131), y(18)),
   ];
 }

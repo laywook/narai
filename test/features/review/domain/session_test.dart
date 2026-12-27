@@ -265,6 +265,101 @@ void main() {
     expect(session.recap!.last, isTrue);
   });
 
+  group('after a wrong answer', () {
+    test('the Card says it returns only when the Round can reach it', () async {
+      // Card 1 is wrong, Card 2 comes next, so its retry is the third Review.
+      for (final (dailyReviews, expected) in [
+        (3, AfterWrong.returns),
+        (2, AfterWrong.neither),
+        (1, AfterWrong.neither),
+      ]) {
+        final study = FakeStudy(2);
+        final session = sessionFor(
+          study,
+          FakeReviews(study),
+          dailyReviews: dailyReviews,
+        );
+        await session.start();
+        await session.submit('anjing', 500);
+        expect(session.afterWrong, expected, reason: '$dailyReviews');
+
+        await session.next();
+        while (session.phase == ReviewPhase.card) {
+          expect(session.afterWrong, isNull);
+          await session.submit('kucing', 500);
+          expect(session.afterWrong, isNull);
+          await session.next();
+        }
+        expect(
+          session.recap!.answers.where((answer) => answer.card.repeat).length,
+          expected == AfterWrong.returns ? 1 : 0,
+        );
+      }
+    });
+
+    test('a suspended Card says so instead', () async {
+      final study = FakeStudy(1);
+      final session = sessionFor(study, FakeReviews(study), leechThreshold: 1);
+      await session.start();
+      await session.submit('anjing', 500);
+      expect(session.afterWrong, AfterWrong.suspended);
+      expect(study.cards.single.suspended, isTrue);
+    });
+  });
+
+  test('the Round knows its results and what is still to come', () async {
+    final study = FakeStudy(4);
+    final session = sessionFor(study, FakeReviews(study), roundSize: 3);
+
+    await session.start();
+    expect(session.roundResults, isEmpty);
+    expect(session.roundPending, 2);
+    await session.submit('anjing', 500);
+    // The retry joins the two Cards not shown yet.
+    expect(session.roundResults, [false]);
+    expect(session.roundPending, 3);
+    await session.next();
+    expect(session.roundResults, [false]);
+    expect(session.roundPending, 2);
+    for (final pending in [1, 0]) {
+      await session.submit('kucing', 500);
+      await session.next();
+      expect(session.roundPending, pending);
+    }
+    await session.submit('kucing', 500);
+    expect(session.roundResults, [false, true, true, true]);
+    expect(session.roundPending, 0);
+    await session.next();
+
+    // Card 4 and the later visit of Card 1.
+    await session.startNextRound();
+    expect(session.roundResults, isEmpty);
+    expect(session.roundPending, 1);
+  });
+
+  test('what is still to come stops at the daily Review cap', () async {
+    final study = FakeStudy(5);
+    final session = sessionFor(study, FakeReviews(study), dailyReviews: 3);
+    await session.start();
+    expect(session.roundPending, 2);
+    await session.submit('anjing', 500);
+    expect(session.roundPending, 2);
+  });
+
+  test('missed words list each Entry once with its latest choice', () async {
+    final study = FakeStudy(2);
+    final session = sessionFor(study, FakeReviews(study));
+    await session.start();
+    expect(session.missed, isEmpty);
+    // Card 1 wrong, Card 2 correct, Card 1 wrong again, then correct.
+    for (final choice in ['anjing', 'kucing', 'burung', 'kucing']) {
+      await session.submit(choice, 500);
+      await session.next();
+    }
+    final missed = session.missed.single;
+    expect((missed.card.entry.id, missed.review.chosen), (1, 'burung'));
+  });
+
   test('the daily Review cap ends the session', () async {
     final study = FakeStudy(2);
     final reviews = FakeReviews(study);
@@ -278,6 +373,7 @@ void main() {
     expect(session.recap!.size, 1);
     expect(session.recap!.remaining, 0);
     expect(session.recap!.last, isTrue);
+    expect(session.recap!.limitReached, isTrue);
 
     await session.startNextRound();
     expect(session.phase, ReviewPhase.finished);
