@@ -708,8 +708,14 @@ void main() {
         .write(const EntriesCompanion(gloss: Value('kucing rumah')));
     await tester.tap(find.text('猫'));
     await tester.pumpAndSettle();
-    expect(find.text('Edit entry'), findsOneWidget);
-    expect(find.text('kucing rumah'), findsOneWidget);
+    expect(find.text('Edit word'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('entry.gloss')),
+        matching: find.text('kucing rumah'),
+      ),
+      findsOneWidget,
+    );
 
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -719,7 +725,7 @@ void main() {
     await DriftEntryRepository(db).delete(entry.id);
     await tester.tap(find.text('猫'));
     await tester.pumpAndSettle();
-    expect(find.text('Edit entry'), findsNothing);
+    expect(find.text('Edit word'), findsNothing);
     expect(find.text('1 word you got wrong'), findsNothing);
     expect(find.text('Session finished'), findsOneWidget);
   });

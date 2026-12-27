@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ import 'package:narai/features/llm/domain/repositories.dart';
 import 'package:narai/features/note/domain/entry.dart';
 import 'package:narai/features/note/presentation/insert_screen.dart';
 import 'package:narai/core/l10n/app_localizations.dart';
+import 'package:narai/core/theme/theme.dart';
 import 'package:narai/core/di/providers.dart';
 
 import '../../../support/fake_entry_repository.dart';
@@ -28,6 +30,18 @@ const _acceptSuggestionButton = Key('entry.acceptSuggestion');
 const _suggestionCard = Key('entry.suggestion');
 
 void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    // The test font is far wider than the real one.
+    final loader = FontLoader(uiFontFamily);
+    for (final weight in ['Medium', 'Bold']) {
+      loader.addFont(
+        rootBundle.load('assets/fonts/ZenKakuGothicNew-$weight-Latin.ttf'),
+      );
+    }
+    await loader.load();
+  });
+
   final deck = Deck(
     id: 1,
     name: 'Test deck',
@@ -52,6 +66,7 @@ void main() {
         llmRepositoryProvider.overrideWithValue(llmRepository),
     ],
     child: MaterialApp(
+      theme: naraiLightTheme(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('id'),
@@ -390,7 +405,7 @@ void main() {
 
       expect(find.text('Kelas kata: kata benda, kata sifat'), findsOneWidget);
       expect(find.text('Biasanya kana'), findsOneWidget);
-      expect(find.text('a lot'), findsOneWidget);
+      expect(find.text('Kamus: a lot'), findsOneWidget);
     },
   );
 
@@ -857,6 +872,30 @@ void main() {
     expect(find.byKey(_saveButton).hitTestable(), findsOneWidget);
   });
 
+  testWidgets('the whole word shows above a phone keyboard in landscape', (
+    tester,
+  ) async {
+    // A Pixel with its Japanese keyboard open.
+    tester.view.physicalSize = const Size(891, 411);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(left: 47, top: 24);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 251);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(_kanjiField), '猫');
+    await tester.pumpAndSettle();
+
+    final word = tester.getRect(
+      find.descendant(
+        of: find.byKey(_kanjiField),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(word.top, greaterThanOrEqualTo(80));
+    expect(word.bottom, lessThanOrEqualTo(160));
+  });
+
   testWidgets('Next moves from the word to its Reading and Gloss', (
     tester,
   ) async {
@@ -874,6 +913,101 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pump();
     expect(focused(_glossField), isTrue);
+  });
+
+  testWidgets('Next reaches the Gloss below a long list of results', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(app(source: const ManyReadingSource()));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(_kanjiField), '猫');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.byKey(_glossField).hitTestable(), findsNothing);
+
+    for (var i = 0; i < 2; i++) {
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+    }
+    expect(find.byKey(_glossField).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('a long word shrinks to stay whole beside its label', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    double size() =>
+        tester.widget<TextField>(find.byKey(_kanjiField)).style!.fontSize!;
+    await tester.enterText(find.byKey(_kanjiField), '猫');
+    await tester.pumpAndSettle();
+    final height = tester.getSize(find.byKey(_kanjiField)).height;
+    expect(size(), 100);
+
+    await tester.enterText(find.byKey(_kanjiField), 'アルバイト');
+    await tester.pumpAndSettle();
+    expect(size(), lessThan(70));
+    expect(tester.getSize(find.byKey(_kanjiField)).height, closeTo(height, 1));
+    expect(
+      tester.getRect(find.byType(EditableText).at(1)).right,
+      lessThan(tester.getRect(find.text('kanji')).left),
+    );
+  });
+
+  testWidgets('a hint that wraps leaves no empty line under the Gloss', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    double height() => tester.getSize(find.byKey(_glossField)).height;
+    final empty = height();
+
+    await tester.enterText(find.byKey(_glossField), 'a');
+    await tester.pumpAndSettle();
+    expect(height(), lessThan(empty * 0.75));
+  });
+
+  testWidgets('folded meaning decoys show what was typed', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    final toggle = find.byKey(const Key('entry.decoys'));
+    expect(find.text('Dibuat otomatis'), findsOneWidget);
+
+    await tester.tap(toggle);
+    await tester.pump();
+    await tester.enterText(find.byKey(decoyField(0)), 'anjing');
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await tester.pump();
+    expect(
+      tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(decoyField(1)),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .focusNode
+          .hasFocus,
+      isTrue,
+    );
+    await tester.enterText(find.byKey(decoyField(2)), 'burung');
+    await tester.tap(toggle);
+    await tester.pump();
+    expect(find.text('anjing, burung'), findsOneWidget);
+    expect(find.text('Dibuat otomatis'), findsNothing);
   });
 
   testWidgets('a suggestion for a previous word is discarded', (tester) async {

@@ -452,7 +452,7 @@ abstract class AppLocalizations {
   /// No description provided for @editEntry.
   ///
   /// In id, this message translates to:
-  /// **'Ubah entri'**
+  /// **'Ubah kata'**
   String get editEntry;
 
   /// No description provided for @exampleSentence.
@@ -473,41 +473,17 @@ abstract class AppLocalizations {
   /// **'Tag kamus dipisah koma, misalnya n, v1.'**
   String get partOfSpeechHelp;
 
-  /// No description provided for @entryWord.
-  ///
-  /// In id, this message translates to:
-  /// **'Kata'**
-  String get entryWord;
-
-  /// No description provided for @entryDetails.
-  ///
-  /// In id, this message translates to:
-  /// **'Detail'**
-  String get entryDetails;
-
   /// No description provided for @decoyPools.
   ///
   /// In id, this message translates to:
   /// **'Pengecoh'**
   String get decoyPools;
 
-  /// No description provided for @decoyPool.
-  ///
-  /// In id, this message translates to:
-  /// **'Kumpulan pengecoh'**
-  String get decoyPool;
-
   /// No description provided for @regeneratePool.
   ///
   /// In id, this message translates to:
-  /// **'Buat ulang kumpulan ini'**
+  /// **'Buat ulang'**
   String get regeneratePool;
-
-  /// No description provided for @japaneseSpelling.
-  ///
-  /// In id, this message translates to:
-  /// **'Tulisan Jepang'**
-  String get japaneseSpelling;
 
   /// No description provided for @reading.
   ///
@@ -596,7 +572,7 @@ abstract class AppLocalizations {
   /// No description provided for @meaningDecoys.
   ///
   /// In id, this message translates to:
-  /// **'Pengecoh arti (opsional)'**
+  /// **'Pengecoh arti'**
   String get meaningDecoys;
 
   /// No description provided for @meaningDecoy.
@@ -614,7 +590,7 @@ abstract class AppLocalizations {
   /// No description provided for @saveAndAddAnother.
   ///
   /// In id, this message translates to:
-  /// **'Simpan dan tambah lagi'**
+  /// **'Simpan, tambah lagi'**
   String get saveAndAddAnother;
 
   /// No description provided for @entrySaved.
@@ -650,7 +626,7 @@ abstract class AppLocalizations {
   /// No description provided for @saveError.
   ///
   /// In id, this message translates to:
-  /// **'Entri gagal disimpan.'**
+  /// **'Kata gagal disimpan.'**
   String get saveError;
 
   /// No description provided for @duplicateEntry.
@@ -1025,23 +1001,11 @@ abstract class AppLocalizations {
   /// **'Hapus kata'**
   String get deleteEntry;
 
-  /// No description provided for @deleteEntryConfirm.
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus {word}? Kartu, pengecoh, dan riwayat ulasannya ikut dihapus permanen.'**
-  String deleteEntryConfirm(String word);
-
   /// No description provided for @deleteDeck.
   ///
   /// In id, this message translates to:
   /// **'Hapus dek'**
   String get deleteDeck;
-
-  /// No description provided for @deleteDeckConfirm.
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus {name}? {count} kata di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor basis data di Pengaturan dulu.'**
-  String deleteDeckConfirm(String name, int count);
 
   /// No description provided for @deleteError.
   ///
@@ -1588,6 +1552,90 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tutup pencarian'**
   String get closeSearch;
+
+  /// No description provided for @glossHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis artinya'**
+  String get glossHint;
+
+  /// No description provided for @glossLanguageHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'Dalam {language, select, id{bahasa Indonesia} other{bahasa Inggris}}'**
+  String glossLanguageHelp(String language);
+
+  /// No description provided for @dictionaryHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamus: {definition}'**
+  String dictionaryHint(String definition);
+
+  /// No description provided for @aiSuggestion.
+  ///
+  /// In id, this message translates to:
+  /// **'Saran AI'**
+  String get aiSuggestion;
+
+  /// No description provided for @exampleLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'contoh'**
+  String get exampleLabel;
+
+  /// No description provided for @partOfSpeechUnset.
+  ///
+  /// In id, this message translates to:
+  /// **'belum diisi'**
+  String get partOfSpeechUnset;
+
+  /// No description provided for @decoysAutomatic.
+  ///
+  /// In id, this message translates to:
+  /// **'Dibuat otomatis'**
+  String get decoysAutomatic;
+
+  /// No description provided for @decoyPoolsHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilihan salah yang muncul saat ulasan. Ketuk untuk mengubahnya.'**
+  String get decoyPoolsHelp;
+
+  /// No description provided for @decoyOf.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengecoh {face} {number}'**
+  String decoyOf(String face, int number);
+
+  /// No description provided for @regeneratePoolOf.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat ulang pengecoh {face}'**
+  String regeneratePoolOf(String face);
+
+  /// No description provided for @deleteTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus {name}?'**
+  String deleteTitle(String name);
+
+  /// No description provided for @deleteEntryBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu, pengecoh, dan riwayat ulasannya ikut dihapus permanen.'**
+  String get deleteEntryBody;
+
+  /// No description provided for @deleteDeckBody.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} kata di dalamnya dan riwayat ulasannya ikut dihapus permanen. Untuk menyimpan salinan, ekspor basis data di Pengaturan dulu.'**
+  String deleteDeckBody(int count);
+
+  /// No description provided for @decoysNotMade.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengecoh tidak cukup. Kamu bisa menulisnya sendiri.'**
+  String get decoysNotMade;
 }
 
 class _AppLocalizationsDelegate

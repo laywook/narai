@@ -89,6 +89,8 @@ void main() {
         find.byKey(const Key('entry.gloss')),
         'kucing rumahan',
       );
+      await tester.tap(find.byKey(const Key('entry.partOfSpeechRow')));
+      await tester.pump();
       await tester.enterText(
         find.byKey(const Key('entry.partOfSpeech')),
         'n, adj-na',
@@ -158,7 +160,7 @@ void main() {
     await tester.tap(find.text('猫'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ubah entri'), findsWidgets);
+    expect(find.text('Ubah kata'), findsWidgets);
     expect(find.byKey(const Key('entry.kanji')), findsOneWidget);
 
     // Nothing changed yet, so leaving needs no confirmation.
@@ -175,7 +177,7 @@ void main() {
     expect(find.text('Buang perubahan?'), findsOneWidget);
     await tester.tap(find.text('Lanjut mengedit'));
     await tester.pumpAndSettle();
-    expect(find.text('anjing'), findsOneWidget);
+    expect(fieldText(tester, const Key('entry.gloss')), 'anjing');
 
     await tester.tap(find.byKey(const Key('entry.save')));
     await tester.pumpAndSettle();
@@ -263,30 +265,70 @@ void main() {
     return llm;
   }
 
-  final decoysToggle = find.byKey(const Key('entry.decoys'));
   final firstDecoy = find.byKey(poolDecoyField(Face.gloss, 0));
 
-  testWidgets('healthy Decoys stay folded until opened or rejected', (
+  testWidgets('a rejected Decoy scrolls into view, ready to be changed', (
     tester,
   ) async {
     await pumpUpgradeEditor(tester, withLlm: false, readyPools: true);
-    expect(firstDecoy, findsNothing);
-
-    await tester.tap(decoysToggle);
-    await tester.pump();
+    await tester.binding.setSurfaceSize(const Size(390, 600));
+    await tester.pumpAndSettle();
     await tester.enterText(firstDecoy, 'kucingan');
-    await tester.tap(decoysToggle);
-    await tester.pump();
-    expect(firstDecoy, findsNothing);
+    await tester.pumpAndSettle();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.ensureVisible(find.byKey(const Key('entry.reading')));
+    await tester.pumpAndSettle();
+    expect(firstDecoy.hitTestable(), findsNothing);
 
-    // Saving finds the bad Decoy inside the folded section.
     await tester.tap(find.byKey(const Key('entry.save')));
     await tester.pumpAndSettle();
     expect(fieldText(tester, poolDecoyField(Face.gloss, 0)), 'kucingan');
+    expect(firstDecoy.hitTestable(), findsOneWidget);
+    expect(tester.widget<TextField>(firstDecoy).focusNode!.hasFocus, isTrue);
+  });
+
+  testWidgets('the part of speech has a friendly name over its raw tags', (
+    tester,
+  ) async {
+    await pumpUpgradeEditor(tester, withLlm: false, readyPools: true);
+    final tags = find.byKey(const Key('entry.partOfSpeech'));
+    expect(find.text('kata benda'), findsOneWidget);
+    expect(tags, findsNothing);
+
+    await tester.tap(find.byKey(const Key('entry.partOfSpeechRow')));
+    await tester.pump();
+    expect(fieldText(tester, const Key('entry.partOfSpeech')), 'n');
+    await tester.enterText(tags, 'v1, vt');
+    await tester.pump();
+    expect(find.text('kata kerja'), findsOneWidget);
+    await tester.enterText(tags, '');
+    await tester.pump();
+    expect(find.text('belum diisi'), findsOneWidget);
+  });
+
+  testWidgets('screen readers name every field and what it regenerates', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpUpgradeEditor(tester, withLlm: false, readyPools: true);
+
+    for (final (key, label, value) in [
+      (const Key('entry.kanji'), 'kanji', '猫'),
+      (const Key('entry.reading'), 'bacaan', 'ねこ'),
+      (const Key('entry.gloss'), 'arti', 'kucing'),
+      (poolDecoyField(Face.gloss, 1), 'Pengecoh arti 2', 'kursi'),
+    ]) {
+      expect(
+        tester.getSemantics(find.byKey(key)),
+        isSemantics(label: label, value: value, isTextField: true),
+      );
+    }
+    expect(find.bySemanticsLabel('Buat ulang pengecoh bacaan'), findsOne);
+    semantics.dispose();
   });
 
   for (final status in ['ready', 'failed']) {
-    testWidgets('Decoys open for a $status pool that needs attention', (
+    testWidgets('Decoys show for a $status pool that needs attention', (
       tester,
     ) async {
       await pumpUpgradeEditor(
@@ -308,7 +350,7 @@ void main() {
     tester,
   ) async {
     await pumpUpgradeEditor(tester, readyPools: true);
-    expect(firstDecoy, findsNothing);
+    expect(fieldText(tester, poolDecoyField(Face.gloss, 0)), 'meja');
     await tester.tap(find.byKey(const Key('entry.suggest')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('entry.acceptSuggestion')));
@@ -474,6 +516,16 @@ void main() {
       for (var i = 0; i < 3; i++) field(Face.reading, i),
     ], jsonDecode(reading.items));
     expect(field(Face.gloss, 0), 'kucingan');
+  });
+
+  testWidgets('regenerating says when no Decoys could be made', (tester) async {
+    // No other word in the Deck has a meaning to borrow.
+    await pumpUpgradeEditor(tester, withLlm: false);
+    await tester.tap(find.byKey(poolRegenerateButton(Face.gloss)));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Pengecoh tidak cukup'), findsOneWidget);
+    expect(find.text('Kumpulan pengecoh dibuat ulang.'), findsNothing);
   });
 
   testWidgets('regenerating a pool keeps unsaved text in the other pools', (

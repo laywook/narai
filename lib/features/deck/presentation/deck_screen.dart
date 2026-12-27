@@ -195,7 +195,7 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
 
   Widget _list(Deck deck, List<EntryWithCards> entries) {
     final l10n = AppLocalizations.of(context);
-    final font = ref.watch(questionFontControllerProvider);
+    final questionFamily = ref.watch(questionFamilyProvider);
     final settings =
         ref.watch(appSettingsProvider).value ?? const AppSettings();
     final covered = _covered ?? settings.coverAnswers;
@@ -205,73 +205,69 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
         if (item.entry.matches(_search.text)) item,
     ];
 
-    return ListenableBuilder(
-      listenable: font,
-      builder: (context, _) => CustomScrollView(
-        slivers: [
+    return CustomScrollView(
+      slivers: [
+        if (_searching == null)
+          SliverToBoxAdapter(
+            child: _Header(
+              deck: deck,
+              entryCount: entries.length,
+              covered: covered,
+              onCovered: _setCovered,
+            ),
+          ),
+        if (found.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: EmptyState(
+              icon: entries.isEmpty
+                  ? Icons.menu_book_outlined
+                  : Icons.search_off,
+              message: entries.isEmpty
+                  ? l10n.noEntries
+                  : l10n.noMatchingEntries,
+            ),
+          )
+        else ...[
+          // The search field brings a line of its own.
           if (_searching == null)
             SliverToBoxAdapter(
-              child: _Header(
-                deck: deck,
-                entryCount: entries.length,
-                covered: covered,
-                onCovered: _setCovered,
+              child: Container(
+                height: 2,
+                margin: PageBody.gutters(context).copyWith(top: 10),
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
-          if (found.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: EmptyState(
-                icon: entries.isEmpty
-                    ? Icons.menu_book_outlined
-                    : Icons.search_off,
-                message: entries.isEmpty
-                    ? l10n.noEntries
-                    : l10n.noMatchingEntries,
-              ),
-            )
-          else ...[
-            // The search field brings a line of its own.
-            if (_searching == null)
-              SliverToBoxAdapter(
-                child: Container(
-                  height: 2,
-                  margin: PageBody.gutters(context).copyWith(top: 10),
-                  color: Theme.of(context).colorScheme.onSurface,
+          SliverList.builder(
+            itemCount: found.length,
+            itemBuilder: (context, index) {
+              final EntryWithCards(:entry, :failedPools) = found[index];
+              final lifted = _lifted.contains(entry.id);
+              return EntryRow(
+                key: ValueKey(entry.id),
+                index: index,
+                entry: entry,
+                failed: failedPools.isNotEmpty,
+                questionFamily: questionFamily,
+                // Matches must show why they match.
+                strip: !covered || filtered
+                    ? StripPosition.away
+                    : lifted
+                    ? StripPosition.lifted
+                    : StripPosition.covering,
+                onEdit: () =>
+                    _open(Routes.editEntry, (deck: deck, entry: entry)),
+                onLift: () => setState(
+                  () =>
+                      lifted ? _lifted.remove(entry.id) : _lifted.add(entry.id),
                 ),
-              ),
-            SliverList.builder(
-              itemCount: found.length,
-              itemBuilder: (context, index) {
-                final EntryWithCards(:entry, :failedPools) = found[index];
-                final lifted = _lifted.contains(entry.id);
-                return EntryRow(
-                  key: ValueKey(entry.id),
-                  index: index,
-                  entry: entry,
-                  failed: failedPools.isNotEmpty,
-                  questionFamily: font.familyFor(settings.questionFont),
-                  // Matches must show why they match.
-                  strip: !covered || filtered
-                      ? StripPosition.away
-                      : lifted
-                      ? StripPosition.lifted
-                      : StripPosition.covering,
-                  onEdit: () =>
-                      _open(Routes.editEntry, (deck: deck, entry: entry)),
-                  onLift: () => setState(
-                    () => lifted
-                        ? _lifted.remove(entry.id)
-                        : _lifted.add(entry.id),
-                  ),
-                  onRetry: () => _regenerate(entry),
-                );
-              },
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 24)),
-          ],
+                onRetry: () => _regenerate(entry),
+              );
+            },
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 24)),
         ],
-      ),
+      ],
     );
   }
 }

@@ -214,7 +214,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addEntry => 'Add word';
 
   @override
-  String get editEntry => 'Edit entry';
+  String get editEntry => 'Edit word';
 
   @override
   String get exampleSentence => 'Example sentence';
@@ -227,22 +227,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Comma-separated dictionary tags, such as n, v1.';
 
   @override
-  String get entryWord => 'Word';
-
-  @override
-  String get entryDetails => 'Details';
-
-  @override
   String get decoyPools => 'Decoys';
 
   @override
-  String get decoyPool => 'Decoy pool';
-
-  @override
-  String get regeneratePool => 'Regenerate this pool';
-
-  @override
-  String get japaneseSpelling => 'Japanese spelling';
+  String get regeneratePool => 'Regenerate';
 
   @override
   String get reading => 'Reading';
@@ -291,7 +279,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The AI provider\'s daily limit is reached. Try again tomorrow or type the meaning yourself.';
 
   @override
-  String get meaningDecoys => 'Meaning decoys (optional)';
+  String get meaningDecoys => 'Meaning decoys';
 
   @override
   String meaningDecoy(int number) {
@@ -302,7 +290,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get save => 'Save';
 
   @override
-  String get saveAndAddAnother => 'Save and add another';
+  String get saveAndAddAnother => 'Save, add another';
 
   @override
   String entrySaved(String word) {
@@ -322,7 +310,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keepEditing => 'Keep editing';
 
   @override
-  String get saveError => 'Could not save the entry.';
+  String get saveError => 'Could not save the word.';
 
   @override
   String get duplicateEntry => 'This word is already in your deck.';
@@ -549,23 +537,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteEntry => 'Delete word';
 
   @override
-  String deleteEntryConfirm(String word) {
-    return 'Delete $word? Its cards, decoys and review history are removed for good.';
-  }
-
-  @override
   String get deleteDeck => 'Delete deck';
-
-  @override
-  String deleteDeckConfirm(String name, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count words',
-      one: '1 word',
-    );
-    return 'Delete $name? This permanently removes $_temp0 and all their review history. To keep a copy, export the database in Settings first.';
-  }
 
   @override
   String get deleteError => 'Could not delete.';
@@ -911,4 +883,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closeSearch => 'Close search';
+
+  @override
+  String get glossHint => 'Write the meaning';
+
+  @override
+  String glossLanguageHelp(String language) {
+    String _temp0 = intl.Intl.selectLogic(language, {
+      'id': 'Indonesian',
+      'other': 'English',
+    });
+    return 'In $_temp0';
+  }
+
+  @override
+  String dictionaryHint(String definition) {
+    return 'Dictionary: $definition';
+  }
+
+  @override
+  String get aiSuggestion => 'AI suggestion';
+
+  @override
+  String get exampleLabel => 'example';
+
+  @override
+  String get partOfSpeechUnset => 'not set';
+
+  @override
+  String get decoysAutomatic => 'Made automatically';
+
+  @override
+  String get decoyPoolsHelp => 'Wrong choices shown in reviews. Tap to edit.';
+
+  @override
+  String decoyOf(String face, int number) {
+    return '$face decoy $number';
+  }
+
+  @override
+  String regeneratePoolOf(String face) {
+    return 'Regenerate $face decoys';
+  }
+
+  @override
+  String deleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get deleteEntryBody =>
+      'Its cards, decoys and review history are removed for good.';
+
+  @override
+  String deleteDeckBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count words',
+      one: '1 word',
+    );
+    return 'This permanently removes $_temp0 and all their review history. To keep a copy, export the database in Settings first.';
+  }
+
+  @override
+  String get decoysNotMade =>
+      'Not enough decoys could be made. You can type your own.';
 }

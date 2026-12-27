@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/di/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/question_font.dart';
@@ -12,7 +11,6 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/load_error.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../../core/widgets/paper_stack.dart';
-import '../../settings/domain/settings.dart';
 import '../../settings/presentation/providers.dart';
 import '../domain/deck.dart';
 import 'providers.dart';
@@ -26,9 +24,7 @@ class DeckListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final decks = ref.watch(decksProvider);
     final hasDecks = decks.value?.isNotEmpty ?? false;
-    final font = ref.watch(questionFontControllerProvider);
-    final settings =
-        ref.watch(appSettingsProvider).value ?? const AppSettings();
+    final questionFamily = ref.watch(questionFamilyProvider);
     void create() => _pushAndRefresh(context, ref, Routes.createDeck);
 
     return Scaffold(
@@ -70,28 +66,23 @@ class DeckListScreen extends ConsumerWidget {
                   : [
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(24, 23, 24, 0),
-                        sliver: ListenableBuilder(
-                          listenable: font,
-                          builder: (context, _) => SliverList.builder(
-                            itemCount: decks.length,
-                            itemBuilder: (context, index) => _DeckRow(
-                              index: index,
-                              summary: decks[index],
-                              questionFamily: font.familyFor(
-                                settings.questionFont,
-                              ),
-                              onTap: () => _pushAndRefresh(
-                                context,
-                                ref,
-                                Routes.deck,
-                                decks[index].deck,
-                              ),
-                              onReview: () => _pushAndRefresh(
-                                context,
-                                ref,
-                                Routes.review,
-                                decks[index].deck,
-                              ),
+                        sliver: SliverList.builder(
+                          itemCount: decks.length,
+                          itemBuilder: (context, index) => _DeckRow(
+                            index: index,
+                            summary: decks[index],
+                            questionFamily: questionFamily,
+                            onTap: () => _pushAndRefresh(
+                              context,
+                              ref,
+                              Routes.deck,
+                              decks[index].deck,
+                            ),
+                            onReview: () => _pushAndRefresh(
+                              context,
+                              ref,
+                              Routes.review,
+                              decks[index].deck,
                             ),
                           ),
                         ),

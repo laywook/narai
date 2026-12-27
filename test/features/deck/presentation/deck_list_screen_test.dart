@@ -9,6 +9,7 @@ import 'package:narai/core/database/database.dart';
 import 'package:narai/core/di/providers.dart';
 import 'package:narai/core/l10n/app_localizations.dart';
 import 'package:narai/core/router/app.dart';
+import 'package:narai/core/widgets/page_body.dart';
 import 'package:narai/features/deck/data/deck_repository.dart';
 import 'package:narai/features/deck/domain/deck.dart';
 import 'package:narai/features/deck/presentation/deck_list_screen.dart';
@@ -229,7 +230,7 @@ void main() {
         // Not the text fields, which scroll too.
         scrollable: find
             .descendant(
-              of: find.byType(ListView).last,
+              of: find.byType(PageBody).last,
               matching: find.byType(Scrollable),
             )
             .first,
@@ -240,7 +241,7 @@ void main() {
     }
 
     Future<void> cancelAndGoBack() async {
-      await tester.tap(find.byType(TextButton).last);
+      await tester.tap(find.text('Batal'));
       await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -249,14 +250,15 @@ void main() {
     await tester.tap(word);
     await tester.pumpAndSettle();
     await tapAtBottom(const Key('entry.delete'));
-    expect(find.textContaining('Hapus 猫?'), findsOneWidget);
+    expect(find.text('Hapus 猫?'), findsOneWidget);
     await cancelAndGoBack();
     expect(await db.select(db.entries).get(), hasLength(1));
 
     await tester.tap(find.byKey(const Key('deck.openSettings')));
     await tester.pumpAndSettle();
     await tapAtBottom(const Key('deck.delete'));
-    expect(find.textContaining('Hapus Test deck? 1 kata'), findsOneWidget);
+    expect(find.text('Hapus Test deck?'), findsOneWidget);
+    expect(find.textContaining('1 kata di dalamnya'), findsOneWidget);
     await cancelAndGoBack();
     expect(await db.select(db.decks).get(), hasLength(1));
     expect(scheduler.cancelled, 0);
