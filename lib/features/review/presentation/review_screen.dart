@@ -362,7 +362,10 @@ class _CardView extends StatelessWidget {
     );
     final promptIsJapanese = sessionCard.card.promptFace != Face.gloss;
     final answerIsJapanese = sessionCard.card.answerFace != Face.gloss;
-    final promptStyle = theme.textTheme.displayLarge;
+    // The prompt sits on a card in the main action's colour.
+    final promptStyle = theme.textTheme.displayLarge?.copyWith(
+      color: scheme.onPrimary,
+    );
     final answerStyle = _faceStyle(sessionCard.card.answerFace, questionFamily);
     Widget prompt(
       BoxConstraints constraints,
@@ -479,9 +482,7 @@ class _CardView extends StatelessWidget {
                                       },
                                       textAlign: TextAlign.center,
                                       style: theme.textTheme.bodyLarge
-                                          ?.copyWith(
-                                            color: scheme.onSurfaceVariant,
-                                          ),
+                                          ?.copyWith(color: scheme.onPrimary),
                                     ),
                                   ],
                                 ),
@@ -553,8 +554,8 @@ class _AnsweredFooter extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final feedbackColor = review.correct
-        ? context.semanticColors.correct
-        : context.semanticColors.incorrect;
+        ? theme.colorScheme.primary
+        : context.semanticColors.pen;
     final message = review.correct
         ? TextSpan(text: l10n.correct)
         : _incorrectSpan(l10n, answer, answerStyle);
@@ -679,7 +680,7 @@ class _RecapView extends ConsumerWidget {
             // The last recap ends the session, so it carries the seal.
             if (recap.last) ...[
               const SizedBox(width: 12),
-              HankoStamp(size: 64, questionFamily: questionFamily),
+              const HankoStamp(size: 64),
             ],
           ],
         ),
@@ -713,12 +714,12 @@ class _RecapView extends ConsumerWidget {
                   leading: answer.review.correct
                       ? Icon(
                           Icons.check_circle,
-                          color: context.semanticColors.correct,
+                          color: scheme.primary,
                           semanticLabel: l10n.correct,
                         )
                       : Icon(
                           Icons.cancel,
-                          color: context.semanticColors.incorrect,
+                          color: context.semanticColors.pen,
                           semanticLabel: l10n.wrongAnswer,
                         ),
                   title: Text(
@@ -738,10 +739,9 @@ class _RecapView extends ConsumerWidget {
                   trailing: Text(
                     _gradeLabel(l10n, answer.review.grade),
                     style: theme.textTheme.labelMedium?.copyWith(
-                      color: _gradeColor(
-                        context.semanticColors,
-                        answer.review.grade,
-                      ),
+                      color: answer.review.grade == Grade.again
+                          ? context.semanticColors.pen
+                          : scheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -810,10 +810,7 @@ class _FinishedView extends ConsumerWidget {
               ReviewEndReason.dailyLimit => const PaperIcon(
                 Icons.hourglass_bottom_rounded,
               ),
-              ReviewEndReason.ended => HankoStamp(
-                size: 80,
-                questionFamily: questionFamily,
-              ),
+              ReviewEndReason.ended => const HankoStamp(size: 80),
             },
             const SizedBox(height: 16),
             Text(
@@ -1117,16 +1114,15 @@ class _OptionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final semantic = context.semanticColors;
     Color? background;
     Color? foreground;
     if (answered) {
       if (isAnswer) {
-        background = semantic.correct;
-        foreground = semantic.onCorrect;
+        background = scheme.primary;
+        foreground = scheme.onPrimary;
       } else if (isChosen) {
-        background = semantic.incorrect;
-        foreground = semantic.onIncorrect;
+        background = scheme.error;
+        foreground = scheme.onError;
       }
     }
     final neutralBackground = scheme.surfaceContainerLowest;
@@ -1207,10 +1203,3 @@ class _OptionButton extends StatelessWidget {
 }
 
 const _optionSlot = 48.0;
-
-Color _gradeColor(NaraiColors colors, Grade grade) => switch (grade) {
-  Grade.again => colors.gradeAgain,
-  Grade.hard => colors.gradeHard,
-  Grade.good => colors.gradeGood,
-  Grade.easy => colors.gradeEasy,
-};

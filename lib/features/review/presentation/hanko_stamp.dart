@@ -5,10 +5,9 @@ import '../../../core/theme/theme.dart';
 /// The icon's 習 seal, pressed onto a finished session. Decorative: the text
 /// beside it already says the session is over.
 class HankoStamp extends StatelessWidget {
-  const HankoStamp({super.key, required this.size, this.questionFamily});
+  const HankoStamp({super.key, required this.size});
 
   final double size;
-  final String? questionFamily;
 
   @override
   Widget build(BuildContext context) {
@@ -25,22 +24,19 @@ class HankoStamp extends StatelessWidget {
           child: Transform.scale(scale: 1.5 - 0.5 * value, child: child),
         ),
         child: Transform.rotate(
-          angle: -0.07,
+          angle: -0.12,
           child: Container(
             width: size,
             height: size,
-            padding: EdgeInsets.all(size * 0.05),
+            padding: EdgeInsets.all(size * 0.055),
             decoration: BoxDecoration(
-              color: colors.hanko,
-              borderRadius: BorderRadius.circular(size * 0.14),
+              color: colors.sheet,
+              borderRadius: BorderRadius.circular(size * 0.13),
             ),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                border: Border.all(
-                  color: colors.onHanko.withValues(alpha: 0.8),
-                  width: size * 0.02,
-                ),
-                borderRadius: BorderRadius.circular(size * 0.1),
+                border: Border.all(color: colors.onSheet, width: size * 0.02),
+                borderRadius: BorderRadius.circular(size * 0.09),
               ),
               child: Center(
                 child: Text(
@@ -48,11 +44,11 @@ class HankoStamp extends StatelessWidget {
                   locale: const Locale('ja'),
                   textScaler: TextScaler.noScaling,
                   style: TextStyle(
-                    fontFamily: questionFamily,
-                    fontSize: size * 0.6,
+                    // Bundled with this one character, already bold.
+                    fontFamily: 'BIZUDMinchoSeal',
+                    fontSize: size * 0.64,
                     height: 1,
-                    fontWeight: FontWeight.w700,
-                    color: colors.onHanko,
+                    color: colors.onSheet,
                   ),
                 ),
               ),

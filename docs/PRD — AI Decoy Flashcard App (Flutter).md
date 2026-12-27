@@ -343,10 +343,10 @@ The round size setting (default 7) is stored in app settings.
 
 **Question font**
 
-Question prompts and answer options use a Mincho (明朝体) typeface, like JLPT question booklets. The rest of the UI uses the system font.
+Question prompts and answer options use a Mincho (明朝体) typeface, like JLPT question booklets. The rest of the UI uses Zen Kaku Gothic New for Latin letters and the system font for Japanese.
 
 - **Default:** Zen Old Mincho (SIL Open Font License), a traditional book-style Mincho. The exact booklet font is not published and is most likely commercial, so it isn't used.
-- **Setting:** question font can be Mincho (JLPT style), Gothic (system font) or a textbook style such as UD Digi Kyokasho. Some kana, such as き and さ, look different in Mincho than in handwriting, so switching helps learners.
+- **Setting:** question font can be Mincho (JLPT style), Gothic (system font) or a textbook style (Klee One, bundled with the app). Some kana, such as き and さ, look different in Mincho than in handwriting, so switching helps learners.
 - **Delivery:** one weight (Regular), limited to the JIS X 0208 character set, is downloaded together with JMdict on first launch. The system font is used until the download finishes.
 - Question text also sets `locale: Locale('ja')`.
 
@@ -355,9 +355,9 @@ Question prompts and answer options use a Mincho (明朝体) typeface, like JLPT
 The app ships light and dark themes in v1, following the system setting by default.
 
 - **Setting:** theme can be System (default), Light or Dark, and the choice is saved.
-- **Themes:** Material 3 light and dark `ThemeData` built from one `ColorScheme.fromSeed`, so every screen gets both themes without per-screen colours.
-- **Semantic colours:** correct and wrong answers, the four rating colours and the recap use named theme colours that meet WCAG AA contrast in both themes. Colour is never the only signal: icons or labels mark correct and wrong too.
-- **Mincho in the dark:** the thin strokes of Mincho text blur on pure white over pure black, so dark mode uses off-white text on a dark grey background.
+- **Themes:** Material 3 light and dark `ThemeData` built from two fixed colour schemes, so every screen gets both themes without per-screen colours.
+- **Semantic colours:** the red pen (answers and marks) and the red sheet (covering an answer, or confirming a delete) are named theme colours whose text meets WCAG AA contrast in both themes. Colour is never the only signal: circles, crosses or labels mark correct and wrong too.
+- **Mincho in the dark:** the thin strokes of Mincho text blur on pure white over pure black, so dark mode uses off-white text on a dark blue background.
 - **Platform details:** dark variants for the splash screen, and an Android themed (monochrome) icon.
 
 ## Public release

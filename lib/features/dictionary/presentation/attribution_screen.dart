@@ -10,12 +10,15 @@ const _jmdictLinks =
 const _jlptLinks = 'https://github.com/Bluskyo/JLPT_Vocabulary';
 const _fontLinks =
     'https://github.com/googlefonts/zen-oldmincho\n'
+    'https://github.com/googlefonts/zen-kakugothic\n'
+    'https://github.com/fontworks-fonts/Klee\n'
+    'https://github.com/googlefonts/morisawa-biz-ud-mincho\n'
     'https://openfontlicense.org';
 const _appLicence =
     'Narai © 2026 Syahrul Ardiansyah, MIT License.\n'
     'https://github.com/laywook/narai';
 
-/// Names the app's licence and those of the data, font and packages it uses.
+/// Names the app's licence and those of the data, fonts and packages it uses.
 class AttributionScreen extends StatelessWidget {
   const AttributionScreen({super.key});
 

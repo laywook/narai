@@ -433,7 +433,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get attributionFont =>
-      'Zen Old Mincho © 2021 The Zen Old Mincho Project Authors, SIL Open Font License 1.1.';
+      'Zen Old Mincho © 2021, Zen Kaku Gothic New © 2022, Klee One © 2020, dan BIZ UDMincho © 2022 oleh The Zen Old Mincho, Zen Kaku Gothic, Klee, dan BIZ UDMincho Project Authors, SIL Open Font License 1.1.';
 
   @override
   String get attributionChanges =>
@@ -796,4 +796,14 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get backupImportConfirmBody =>
       'Ini menggantikan semua dek, entri, kartu, ulasan, dan pengaturan saat ini. Kunci API tidak ada di cadangan dan harus dimasukkan lagi.';
+
+  @override
+  String decreaseNumber(String label) {
+    return 'Kurangi: $label';
+  }
+
+  @override
+  String increaseNumber(String label) {
+    return 'Tambah: $label';
+  }
 }

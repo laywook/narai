@@ -203,7 +203,7 @@
   "attributionTitle": "Tentang",
   "attributionJmdict": "JMdict © Electronic Dictionary Research and Development Group (EDRDG), CC BY-SA 4.0.",
   "attributionJlpt": "Daftar kosakata JLPT © Jonathan Waller (tanos.co.uk), CC BY.",
-  "attributionFont": "Zen Old Mincho © 2021 The Zen Old Mincho Project Authors, SIL Open Font License 1.1.",
+  "attributionFont": "Zen Old Mincho © 2021, Zen Kaku Gothic New © 2022, Klee One © 2020, dan BIZ UDMincho © 2022 oleh The Zen Old Mincho, Zen Kaku Gothic, Klee, dan BIZ UDMincho Project Authors, SIL Open Font License 1.1.",
   "attributionChanges": "Data kamus diringkas menjadi kata, bacaan, kelas kata, dan arti singkat. Kamus JLPT hanya memuat kata N5–N1. Perubahan mengikuti lisensi CC BY-SA 4.0.",
   "jlptLevel": "JLPT N{level}",
   "@jlptLevel": {
@@ -455,5 +455,21 @@
     }
   },
   "backupImportConfirmTitle": "Pulihkan cadangan?",
-  "backupImportConfirmBody": "Ini menggantikan semua dek, entri, kartu, ulasan, dan pengaturan saat ini. Kunci API tidak ada di cadangan dan harus dimasukkan lagi."
+  "backupImportConfirmBody": "Ini menggantikan semua dek, entri, kartu, ulasan, dan pengaturan saat ini. Kunci API tidak ada di cadangan dan harus dimasukkan lagi.",
+  "decreaseNumber": "Kurangi: {label}",
+  "@decreaseNumber": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "increaseNumber": "Tambah: {label}",
+  "@increaseNumber": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  }
 }
