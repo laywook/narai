@@ -430,7 +430,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attributionJlpt =>
-      'JLPT vocabulary lists © Jonathan Waller, CC BY 4.0.';
+      'JLPT vocabulary lists © Jonathan Waller (tanos.co.uk), CC BY.';
 
   @override
   String get attributionFont =>

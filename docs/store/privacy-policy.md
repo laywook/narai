@@ -82,4 +82,4 @@ anyone.
 
 Material changes to this policy will be published with the app. Questions and
 requests can be opened at
-<https://github.com/sfardiansyah/narai/issues>.
+<https://github.com/laywook/narai/issues>.

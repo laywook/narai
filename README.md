@@ -129,9 +129,9 @@ dart run tool/build_dictionary.dart \
   --out jmdict-n5-n1.sqlite \
   --manifest dictionary-manifest.json \
   --version 2026-12-09 \
-  --url https://github.com/sfardiansyah/narai/releases/download/dictionary-2026-12-09/jmdict-n5-n1.sqlite \
+  --url https://github.com/laywook/narai/releases/download/dictionary-2026-12-09/jmdict-n5-n1.sqlite \
   --font ZenOldMincho-Regular.ttf \
-  --font-url https://github.com/sfardiansyah/narai/releases/download/dictionary-2026-12-09/ZenOldMincho-Regular.ttf
+  --font-url https://github.com/laywook/narai/releases/download/dictionary-2026-12-09/ZenOldMincho-Regular.ttf
 ```
 
 The full JMdict pack needs `--full` and a version ending in `-full`. It is
@@ -144,9 +144,9 @@ dart run tool/build_dictionary.dart --full \
   --out jmdict-full.sqlite \
   --manifest dictionary-full-manifest.json \
   --version 2026-12-24-full \
-  --url https://github.com/sfardiansyah/narai/releases/download/<tag>/jmdict-full.sqlite.gz \
+  --url https://github.com/laywook/narai/releases/download/<tag>/jmdict-full.sqlite.gz \
   --font ZenOldMincho-Regular.ttf \
-  --font-url https://github.com/sfardiansyah/narai/releases/download/<tag>/ZenOldMincho-Regular.ttf
+  --font-url https://github.com/laywook/narai/releases/download/<tag>/ZenOldMincho-Regular.ttf
 ```
 
 The app reads both manifests from the **latest** release, so every release must
@@ -164,7 +164,18 @@ GitHub Release assets; the app reads
 `--dart-define=DICTIONARY_MANIFEST_URL=...` points a build at a CDN or staging
 manifest instead. Inputs are the JMdict and JLPT sources credited below.
 
-## Dictionary data and licences
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licences
+
+The app code is under the [MIT License](LICENSE). That licence does not cover
+the data and font the app downloads: the Dictionary Packs are CC BY-SA 4.0, and
+the [Zen Old Mincho](https://github.com/googlefonts/zen-oldmincho) font is under
+the [SIL Open Font License 1.1](https://openfontlicense.org).
+
+### Dictionary data
 
 The downloaded Dictionary Pack is a modified, reduced subset of:
 
@@ -176,12 +187,10 @@ The downloaded Dictionary Pack is a modified, reduced subset of:
   normalised into the app's pack schema, short English definitions kept as
   insert hints, and JLPT levels joined in, plus a full-JMdict normal-form index
   used to reject same-Reading kanji Decoys (search-only forms excluded).
-- **JLPT vocabulary lists** by Jonathan Waller
-  ([tanos.co.uk](https://www.tanos.co.uk/jlpt/)), licensed under
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), distributed as
-  JSON by [Bluskyo/JLPT_Vocabulary](https://github.com/Bluskyo/JLPT_Vocabulary)
-  (MIT).
+- **JLPT vocabulary lists** by Jonathan Waller (tanos.co.uk), licensed under
+  Creative Commons BY, distributed as JSON by
+  [Bluskyo/JLPT_Vocabulary](https://github.com/Bluskyo/JLPT_Vocabulary) (MIT).
 
 The generated pack is distributed under the same CC BY-SA 4.0 terms as JMdict.
-The app code is separate from that data licence. The in-app attribution screen
-names both sources.
+The in-app About screen names and links the sources, and lists the licences of
+the packages the app uses.

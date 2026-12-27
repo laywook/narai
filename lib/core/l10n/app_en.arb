@@ -174,7 +174,7 @@
   "dictionaryPackKeep": "Keep this dictionary",
   "attributionTitle": "About",
   "attributionJmdict": "JMdict © Electronic Dictionary Research and Development Group (EDRDG), CC BY-SA 4.0.",
-  "attributionJlpt": "JLPT vocabulary lists © Jonathan Waller, CC BY 4.0.",
+  "attributionJlpt": "JLPT vocabulary lists © Jonathan Waller (tanos.co.uk), CC BY.",
   "attributionFont": "Zen Old Mincho © 2021 The Zen Old Mincho Project Authors, SIL Open Font License 1.1.",
   "attributionChanges": "The dictionary is reduced to words, readings, parts of speech, and short definitions. The JLPT dictionary keeps only N5–N1 words. Changes follow the CC BY-SA 4.0 licence.",
   "jlptLevel": "JLPT N{level}",

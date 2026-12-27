@@ -848,7 +848,7 @@ abstract class AppLocalizations {
   /// No description provided for @attributionJlpt.
   ///
   /// In id, this message translates to:
-  /// **'Daftar kosakata JLPT © Jonathan Waller, CC BY 4.0.'**
+  /// **'Daftar kosakata JLPT © Jonathan Waller (tanos.co.uk), CC BY.'**
   String get attributionJlpt;
 
   /// No description provided for @attributionFont.

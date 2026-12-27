@@ -91,8 +91,27 @@ void main() {
     expect(find.textContaining('JMdict'), findsOneWidget);
     expect(find.textContaining('CC BY-SA 4.0'), findsWidgets);
     expect(find.textContaining('kosakata JLPT'), findsOneWidget);
-    expect(find.textContaining('CC BY 4.0'), findsOneWidget);
+    expect(
+      find.textContaining('Jonathan Waller (tanos.co.uk), CC BY.'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Zen Old Mincho'), findsOneWidget);
     expect(find.textContaining('SIL Open Font License'), findsOneWidget);
+    expect(find.textContaining('licenses/by-sa/4.0'), findsOneWidget);
+    expect(find.textContaining('MIT License'), findsOneWidget);
+  });
+
+  testWidgets('About opens the package licences', (tester) async {
+    await tester.pumpWidget(app(const AttributionScreen()));
+    final button = find.byKey(const Key('attribution.licenses'));
+    await tester.scrollUntilVisible(
+      button,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LicensePage), findsOneWidget);
   });
 }

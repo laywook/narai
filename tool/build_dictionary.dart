@@ -15,9 +15,9 @@ import 'dictionary_builder.dart';
 ///   --out jmdict-n5-n1.sqlite \
 ///   --manifest dictionary-manifest.json \
 ///   --version 2026-12-09 \
-///   --url https://github.com/sfardiansyah/narai/releases/download/.../jmdict-n5-n1.sqlite \
+///   --url https://github.com/laywook/narai/releases/download/.../jmdict-n5-n1.sqlite \
 ///   --font ZenOldMincho-Regular.ttf \
-///   --font-url https://github.com/sfardiansyah/narai/releases/download/.../ZenOldMincho-Regular.ttf
+///   --font-url https://github.com/laywook/narai/releases/download/.../ZenOldMincho-Regular.ttf
 /// ```
 ///
 /// `--full` keeps every JMdict word and also writes `<out>.gz`, which is the

@@ -429,7 +429,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get attributionJlpt =>
-      'Daftar kosakata JLPT © Jonathan Waller, CC BY 4.0.';
+      'Daftar kosakata JLPT © Jonathan Waller (tanos.co.uk), CC BY.';
 
   @override
   String get attributionFont =>

@@ -131,7 +131,7 @@ class DictionaryRelease {
 const dictionaryManifestUrl = String.fromEnvironment(
   'DICTIONARY_MANIFEST_URL',
   defaultValue:
-      'https://github.com/sfardiansyah/narai/releases/latest/download/'
+      'https://github.com/laywook/narai/releases/latest/download/'
       'dictionary-manifest.json',
 );
 
@@ -140,7 +140,7 @@ const dictionaryManifestUrl = String.fromEnvironment(
 const dictionaryFullManifestUrl = String.fromEnvironment(
   'DICTIONARY_FULL_MANIFEST_URL',
   defaultValue:
-      'https://github.com/sfardiansyah/narai/releases/latest/download/'
+      'https://github.com/laywook/narai/releases/latest/download/'
       'dictionary-full-manifest.json',
 );
 
