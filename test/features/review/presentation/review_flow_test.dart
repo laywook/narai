@@ -544,9 +544,10 @@ void main() {
       await startReview(tester);
       await answer(tester, 'kucing');
       expect(find.text('Correct'), findsOneWidget);
+      expect(find.text('Next'), findsNothing);
 
       var waited = 0;
-      while (find.text('Next').evaluate().isNotEmpty) {
+      while (find.text('Correct').evaluate().isNotEmpty) {
         expect(waited += 50, lessThanOrEqualTo(850));
         await tester.pump(const Duration(milliseconds: 50));
       }
@@ -575,6 +576,7 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       await tester.pump();
       expect(find.text('Correct'), findsOneWidget);
+      expect(find.text('Next'), findsOneWidget);
     });
 
     testWidgets('a screen reader keeps Next', (tester) async {
@@ -588,21 +590,7 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       await tester.pump();
       expect(find.text('Correct'), findsOneWidget);
-    });
-
-    testWidgets('Next skips the wait and moves on only once', (tester) async {
-      await startReview(tester);
-      await answer(tester, 'kucing');
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      expect(find.text('Next'), findsNothing);
-
-      // A move left running would now skip this answer's feedback.
-      await answer(tester, 'anjing');
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pump();
-      expect(find.textContaining('Wrong.'), findsOneWidget);
-      expect(await logs(), 2);
+      expect(find.text('Next'), findsOneWidget);
     });
 
     testWidgets('leaving the app stops the move', (tester) async {
@@ -617,6 +605,7 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       await tester.pump();
       expect(find.text('Correct'), findsOneWidget);
+      expect(find.text('Next'), findsOneWidget);
     });
 
     testWidgets('leaving the review stops the move', (tester) async {

@@ -134,7 +134,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
       case AppLifecycleState.paused:
         _responseTime.stop();
         // Nothing moves on unseen; the user returns to the answer and Next.
-        _autoNext?.cancel();
+        setState(() => _autoNext?.cancel());
       case AppLifecycleState.detached:
         break;
     }
@@ -160,16 +160,21 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
     try {
       await session.submit(option, _responseTime.elapsedMilliseconds);
       if (!mounted) return;
-      setState(() {});
       // Screen reader users keep Next, so nothing moves while it is read out.
       if (_settings.autoAdvance &&
           (session.lastReview?.correct ?? false) &&
           !MediaQuery.accessibleNavigationOf(context)) {
         _autoNext = Timer(_autoNextDelay, () async {
-          await _next();
-          if (mounted) _tapGuard = Timer(_tapGuardTime, () {});
+          try {
+            await _next();
+            if (mounted) _tapGuard = Timer(_tapGuardTime, () {});
+          } finally {
+            // If the move failed, this brings Next back.
+            if (mounted) setState(() {});
+          }
         });
       }
+      setState(() {});
       ref.invalidate(reviewCountProvider);
       _syncReminder();
     } catch (_) {
@@ -225,7 +230,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
     final fill = ref.read(fillDecoyPoolsProvider);
     if (fill == null) return;
 
-    _autoNext?.cancel();
+    setState(() => _autoNext?.cancel());
     _reporting = true;
     try {
       final now = DateTime.now();
@@ -294,7 +299,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
         dueTotal: session.dueTotal,
         onSelect: (option) => _select(session.current!, option),
         onReport: (option) => _report(session.current!, option),
-        onNext: _next,
+        onNext: (_autoNext?.isActive ?? false) ? null : _next,
       ),
       ReviewPhase.recap when session.recap != null => _RecapView(
         recap: session.recap!,
@@ -341,7 +346,9 @@ class _CardView extends StatelessWidget {
   final int dueTotal;
   final ValueChanged<String> onSelect;
   final ValueChanged<String> onReport;
-  final VoidCallback onNext;
+
+  /// Null while the review moves on by itself, which hides Next.
+  final VoidCallback? onNext;
 
   @override
   Widget build(BuildContext context) {
@@ -539,7 +546,7 @@ class _AnsweredFooter extends StatelessWidget {
   final Review review;
   final String answer;
   final TextStyle? answerStyle;
-  final VoidCallback onNext;
+  final VoidCallback? onNext;
 
   @override
   Widget build(BuildContext context) {
@@ -608,11 +615,13 @@ class _AnsweredFooter extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(onPressed: onNext, child: Text(l10n.next)),
-          ),
+          if (onNext != null) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(onPressed: onNext, child: Text(l10n.next)),
+            ),
+          ],
         ],
       ),
     );
