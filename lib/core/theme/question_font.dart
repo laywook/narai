@@ -7,6 +7,10 @@ import '../../features/settings/domain/settings.dart';
 
 const minchoFontFamily = 'ZenOldMincho';
 const textbookFontFamily = 'KleeOne';
+
+/// Bundled, for the pages shown before Mincho is downloaded. It has only their
+/// characters: see assets/fonts/README.md.
+const introFontFamily = 'ZenOldMinchoIntro';
 const questionFontFileName = 'zen-old-mincho.ttf';
 
 /// A study word: Japanese glyph shapes in the question font [family], at the

@@ -43,17 +43,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('No decks yet. Create one to get started.'),
-      findsOneWidget,
-    );
+    expect(find.text('Create your first deck'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('deck.create')));
-    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('deck.name')), 'My deck');
-    await tester.tap(find.byKey(const Key('deck.language')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('🇮🇩 Indonesian').last);
+    await tester.pump();
+    final indonesian = find.byKey(const Key('deck.language.id'));
+    await tester.ensureVisible(indonesian);
+    await tester.tap(indonesian);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('deck.save')));
     await tester.pumpAndSettle();

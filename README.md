@@ -4,14 +4,14 @@ Japanese vocabulary flashcards that you answer by choosing, not by grading
 yourself. Made for Indonesian speakers, with English supported too.
 
 <p>
-  <img src="docs/screenshots/words.png" width="30%" alt="A deck of six JLPT N5 words with readings and Indonesian meanings">
+  <img src="docs/screenshots/words.png" width="30%" alt="A deck of six JLPT N5 words, with red sheets over the readings and meanings; one is slid aside to show them">
   <img src="docs/screenshots/question.png" width="30%" alt="A review question: choose the reading of 友達 from four similar readings">
-  <img src="docs/screenshots/answer.png" width="30%" alt="A correct answer highlighted in green, with a Next button">
+  <img src="docs/screenshots/answer.png" width="30%" alt="The correct answer circled in red pen, with the meaning, an example sentence and a Next button">
 </p>
 
 **[Download the latest APK](https://github.com/laywook/narai/releases/latest)**
-(Android 11 or later). On first launch, choose a dictionary to download, about
-25 MB.
+(Android 11 or later). On first launch, choose a language and a dictionary to
+download, about 25 MB.
 
 **Bahasa Indonesia:** Narai adalah aplikasi kartu kosakata bahasa Jepang untuk
 penutur bahasa Indonesia. Tambahkan kata, lalu jawab soal pilihan ganda;

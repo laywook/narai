@@ -17,6 +17,7 @@ import '../../features/review/presentation/review_screen.dart';
 import '../../features/settings/domain/settings.dart';
 import '../../features/settings/presentation/providers.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/settings/presentation/welcome_screen.dart';
 import '../di/providers.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/theme.dart';
@@ -72,21 +73,59 @@ class NaraiApp extends ConsumerWidget {
   }
 }
 
-/// Asks for a Dictionary Pack once, then stays on the Deck list.
+/// Asks for a language and a Dictionary Pack once, then stays on the Deck list.
 class _Home extends ConsumerWidget {
   const _Home();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(appSettingsProvider).value;
     final dictionary = ref.watch(dictionaryServiceProvider);
     if (dictionary == null) return const DeckListScreen();
     return StreamBuilder<DictionaryStatus>(
       stream: dictionary.changes,
-      builder: (context, _) => dictionary.pack == null
-          ? const DictionaryPackScreen()
-          : const DeckListScreen(),
+      builder: (context, _) {
+        if (dictionary.pack != null) return const DeckListScreen();
+        // Until it is known whether the language is already chosen.
+        if (settings == null) return const Scaffold();
+        return _FirstLaunch(languageChosen: settings.language != null);
+      },
     );
   }
+}
+
+/// The two pages before the Deck list. They have a navigator of their own, so
+/// that a launch can start on the second and still go back to the first.
+class _FirstLaunch extends StatefulWidget {
+  const _FirstLaunch({required this.languageChosen});
+
+  /// Whether an earlier launch got past the first page.
+  final bool languageChosen;
+
+  @override
+  State<_FirstLaunch> createState() => _FirstLaunchState();
+}
+
+class _FirstLaunchState extends State<_FirstLaunch> {
+  final _navigator = GlobalKey<NavigatorState>();
+  late bool _languageDone = widget.languageChosen;
+
+  @override
+  Widget build(BuildContext context) => NavigatorPopHandler(
+    onPopWithResult: (_) => _navigator.currentState!.maybePop(),
+    child: Navigator(
+      key: _navigator,
+      pages: [
+        MaterialPage(
+          child: WelcomeScreen(
+            onDone: () => setState(() => _languageDone = true),
+          ),
+        ),
+        if (_languageDone) const MaterialPage(child: DictionaryPackScreen()),
+      ],
+      onDidRemovePage: (_) => _languageDone = false,
+    ),
+  );
 }
 
 Deck _deckArgument(BuildContext context) =>

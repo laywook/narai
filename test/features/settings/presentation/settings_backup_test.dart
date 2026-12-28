@@ -157,6 +157,38 @@ void main() {
     final decks = await DriftDeckRepository(db).all(DateTime.now());
     expect(decks.map((summary) => summary.deck.name), ['Restored']);
     expect((await DriftSettingsRepository(db).load()).theme, ThemeSetting.dark);
+
+    // Home had asked for a first Deck until now.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Restored'), findsOneWidget);
+    expect(find.text('Create your first deck'), findsNothing);
+  });
+
+  testWidgets('import keeps the app language when the backup has none', (
+    tester,
+  ) async {
+    final source = AppDatabase(NativeDatabase.memory());
+    addTearDown(source.close);
+    // As in backups from before the language could be chosen.
+    await seedDeck(source, name: 'Restored');
+    await DriftSettingsRepository(source)
+        .save(const AppSettings(theme: ThemeSetting.dark));
+    files.readContents = await DatabaseBackup(source).export();
+
+    await DriftSettingsRepository(db)
+        .save(const AppSettings(language: AppLanguage.id));
+    await pumpApp(tester);
+    await openSettings(tester);
+    await tester.tap(find.byKey(const Key('settings.import')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sheet.confirm')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cadangan dipulihkan.'), findsOneWidget);
+    final settings = await DriftSettingsRepository(db).load();
+    expect(settings.language, AppLanguage.id);
+    expect(settings.theme, ThemeSetting.dark);
   });
 
   testWidgets('import refreshes a Deck that was already opened', (

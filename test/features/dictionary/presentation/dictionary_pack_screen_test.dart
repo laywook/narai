@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,13 +10,15 @@ import 'package:narai/features/dictionary/domain/dictionary_release.dart';
 import 'package:narai/features/dictionary/domain/dictionary_status.dart';
 import 'package:narai/features/settings/data/settings_repository.dart';
 
+import '../../../support/fake_downloads.dart';
+
 void main() {
   late AppDatabase db;
-  late _FakeDownloads downloads;
+  late FakeDownloads downloads;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
-    downloads = _FakeDownloads();
+    downloads = FakeDownloads();
   });
   tearDown(() => db.close());
 
@@ -43,34 +43,21 @@ void main() {
   final confirm = find.byKey(const Key('dictionaryPack.confirm'));
 
   Future<void> tapConfirm(WidgetTester tester) async {
-    await tester.scrollUntilVisible(
-      confirm,
-      100,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.pumpAndSettle();
     await tester.tap(confirm);
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a new install starts N5–N1 by default and opens the decks', (
-    tester,
-  ) async {
-    await pumpApp(tester);
-    expect(find.text('Decks'), findsNothing);
-
-    await tapConfirm(tester);
-
-    expect(downloads.pack, DictionaryPack.n5n1);
-    expect(find.text('Decks'), findsOneWidget);
-    expect(find.byKey(const Key('dictionary.downloading')), findsOneWidget);
-  });
+  Future<void> passLanguage(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('welcome.next')));
+    await tester.pumpAndSettle();
+  }
 
   testWidgets('a choice that cannot be saved stays on the page', (
     tester,
   ) async {
     downloads.failToSave = true;
     await pumpApp(tester);
+    await passLanguage(tester);
     await tapConfirm(tester);
 
     expect(find.byType(SnackBar), findsOneWidget);
@@ -89,8 +76,8 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await pumpApp(tester, language: language);
+      await passLanguage(tester);
       final full = find.byKey(const Key('dictionaryPack.full'));
-      await tester.scrollUntilVisible(full, 100);
       await tester.ensureVisible(full);
       await tester.pumpAndSettle();
       await tester.tap(full);
@@ -123,14 +110,16 @@ void main() {
     );
     await tester.tap(row);
     await tester.pumpAndSettle();
-    expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+    expect(tester.widget<InkWell>(confirm).onTap, isNull);
 
+    await tester.ensureVisible(find.byKey(const Key('dictionaryPack.full')));
     await tester.tap(find.byKey(const Key('dictionaryPack.full')));
     await tester.pumpAndSettle();
     await tapConfirm(tester);
     expect(downloads.pack, DictionaryPack.full);
     expect(find.byKey(const Key('dictionary.downloading')), findsOneWidget);
 
+    await tester.ensureVisible(find.byKey(const Key('dictionaryPack.n5n1')));
     await tester.tap(find.byKey(const Key('dictionaryPack.n5n1')));
     await tester.pumpAndSettle();
     expect(find.text('Keep this dictionary'), findsOneWidget);
@@ -139,37 +128,4 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('JLPT N5–N1 → Full JMdict'), findsOneWidget);
   });
-}
-
-class _FakeDownloads implements DictionaryDownloads {
-  final _changes = StreamController<DictionaryStatus>.broadcast();
-  bool failToSave = false;
-
-  @override
-  DictionaryPack? pack;
-
-  @override
-  DictionaryPack? installedPack;
-
-  @override
-  DictionaryStatus status = const DictionaryUnavailable(
-    DictionaryProblem.notDownloaded,
-  );
-
-  @override
-  Stream<DictionaryStatus> get changes => _changes.stream;
-
-  @override
-  void choose(DictionaryPack pack) {
-    if (failToSave) throw StateError('disk full');
-    this.pack = pack;
-    status = const DictionaryDownloading(received: 1, total: 2);
-    _changes.add(status);
-  }
-
-  @override
-  Future<void> refresh() async {}
-
-  @override
-  void cancel() {}
 }

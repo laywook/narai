@@ -21,8 +21,8 @@ void main() {
       app(
         DictionaryDownloadBanner(
           status: const DictionaryDownloading(
-            received: 1024 * 1024,
-            total: 2 * 1024 * 1024,
+            received: 12200000,
+            total: 24387584,
           ),
           onRetry: () {},
           onCancel: () => cancelled++,
@@ -30,7 +30,7 @@ void main() {
       ),
     );
 
-    expect(find.textContaining('1.0 / 2.0 MB'), findsOneWidget);
+    expect(find.text('Mengunduh kamus, 12,2 dari 24,4 MB'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('dictionary.cancel')));
@@ -82,7 +82,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(ListTile), findsNothing);
+    expect(find.byType(Text), findsNothing);
   });
 
   testWidgets('the attribution names both data licences', (tester) async {

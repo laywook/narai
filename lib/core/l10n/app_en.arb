@@ -2,13 +2,12 @@
   "@@locale": "en",
   "appTitle": "Narai",
   "decksTitle": "Decks",
-  "noDecks": "No decks yet. Create one to get started.",
   "createDeck": "Create deck",
   "deckName": "Deck name",
-  "glossLanguage": "Gloss language",
+  "glossLanguage": "Meanings are written in",
   "languageIndonesian": "Indonesian",
   "languageEnglish": "English",
-  "deckLanguageLocked": "The gloss language cannot be changed. To study in another language, create a new deck.",
+  "deckLanguageLocked": "This language cannot be changed after the deck is created.",
   "entriesCount": "{count, plural, =1{1 word} other{{count} words}}",
   "@entriesCount": {
     "placeholders": {
@@ -36,7 +35,7 @@
   "correct": "Correct",
   "wrongAnswer": "Wrong",
   "incorrect": "Wrong. The correct answer is: {answer}",
-  "noCardsDue": "No cards are due.",
+  "noCardsDue": "No cards to review.",
   "reportDecoy": "Report this decoy",
   "decoyReported": "Decoy removed and the pool refilled.",
   "decoyReportError": "Could not report the decoy.",
@@ -133,7 +132,17 @@
   "lookupError": "Could not load the dictionary.",
   "dictionaryNotReady": "The dictionary is still downloading. Type the reading yourself.",
   "dictionaryChecking": "Checking the dictionary…",
-  "dictionaryDownloading": "Downloading the Japanese dictionary",
+  "dictionaryDownloading": "Downloading dictionary, {received} of {total} MB",
+  "@dictionaryDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "dictionaryCancel": "Cancel",
   "dictionaryPaused": "Dictionary download paused.",
   "dictionaryResume": "Resume",
@@ -141,10 +150,17 @@
   "dictionaryDownload": "Download",
   "dictionaryFailed": "Could not download the dictionary.",
   "dictionaryPackTitle": "Dictionary",
-  "dictionaryPackIntro": "Choose the Japanese dictionary to download. You can change it later in Settings.",
+  "dictionaryPackIntro": "To look up the readings and meanings of new words. You can change it later in Settings.",
   "dictionaryPackSwitchHelp": "The old dictionary keeps working until the new one is ready. Your decks and review history do not change.",
   "dictionaryPackName": "{pack, select, full{Full JMdict} other{JLPT N5–N1}}",
-  "dictionaryPackDetails": "{pack, select, full{About 295,000 words, most without a JLPT level. Downloads about 26 MB, uses about 65 MB.} other{About 8,800 words for the JLPT exams. Downloads about 25 MB, uses about 25 MB.}}",
+  "dictionaryPackDetails": "{pack, select, full{About 295,000 words, most without a JLPT level. Uses 65 MB.} other{About 8,800 words for the JLPT exams. Uses 25 MB.}}",
+  "@dictionaryPackDetails": {
+    "placeholders": {
+      "pack": {
+        "type": "String"
+      }
+    }
+  },
   "dictionaryPackKeep": "Keep this dictionary",
   "attributionTitle": "About Narai",
   "attributionJmdict": "JMdict © Electronic Dictionary Research and Development Group (EDRDG), CC BY-SA 4.0.",
@@ -546,5 +562,20 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dictionaryPackSize": "{pack, select, full{26 MB} other{25 MB}}",
+  "@dictionaryPackSize": {
+    "placeholders": {
+      "pack": {
+        "type": "String"
+      }
+    }
+  },
+  "dictionaryPackChoose": "Choose a dictionary",
+  "welcomeMeaning": "habit",
+  "welcomeLanguage": "Choose the app's language. You can change it later in Settings.",
+  "welcomeNext": "Continue",
+  "firstDeckTitle": "Create your first deck",
+  "firstDeckHelp": "You can start adding words while you wait for the dictionary.",
+  "deckNameHint": "For example, JLPT N5"
 }

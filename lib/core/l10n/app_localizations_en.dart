@@ -16,16 +16,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get decksTitle => 'Decks';
 
   @override
-  String get noDecks => 'No decks yet. Create one to get started.';
-
-  @override
   String get createDeck => 'Create deck';
 
   @override
   String get deckName => 'Deck name';
 
   @override
-  String get glossLanguage => 'Gloss language';
+  String get glossLanguage => 'Meanings are written in';
 
   @override
   String get languageIndonesian => 'Indonesian';
@@ -35,7 +32,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deckLanguageLocked =>
-      'The gloss language cannot be changed. To study in another language, create a new deck.';
+      'This language cannot be changed after the deck is created.';
 
   @override
   String entriesCount(int count) {
@@ -108,7 +105,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noCardsDue => 'No cards are due.';
+  String get noCardsDue => 'No cards to review.';
 
   @override
   String get reportDecoy => 'Report this decoy';
@@ -340,7 +337,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dictionaryChecking => 'Checking the dictionary…';
 
   @override
-  String get dictionaryDownloading => 'Downloading the Japanese dictionary';
+  String dictionaryDownloading(String received, String total) {
+    return 'Downloading dictionary, $received of $total MB';
+  }
 
   @override
   String get dictionaryCancel => 'Cancel';
@@ -365,7 +364,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dictionaryPackIntro =>
-      'Choose the Japanese dictionary to download. You can change it later in Settings.';
+      'To look up the readings and meanings of new words. You can change it later in Settings.';
 
   @override
   String get dictionaryPackSwitchHelp =>
@@ -383,8 +382,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String dictionaryPackDetails(String pack) {
     String _temp0 = intl.Intl.selectLogic(pack, {
-      'full': 'About 295,000 words, most without a JLPT level. Downloads about 26 MB, uses about 65 MB.',
-      'other': 'About 8,800 words for the JLPT exams. Downloads about 25 MB, uses about 25 MB.',
+      'full': 'About 295,000 words, most without a JLPT level. Uses 65 MB.',
+      'other': 'About 8,800 words for the JLPT exams. Uses 25 MB.',
     });
     return '$_temp0';
   }
@@ -986,4 +985,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String usageTodayUnder(String tokens, String cost) {
     return '$tokens tokens today, under $cost';
   }
+
+  @override
+  String dictionaryPackSize(String pack) {
+    String _temp0 = intl.Intl.selectLogic(pack, {
+      'full': '26 MB',
+      'other': '25 MB',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get dictionaryPackChoose => 'Choose a dictionary';
+
+  @override
+  String get welcomeMeaning => 'habit';
+
+  @override
+  String get welcomeLanguage =>
+      'Choose the app\'s language. You can change it later in Settings.';
+
+  @override
+  String get welcomeNext => 'Continue';
+
+  @override
+  String get firstDeckTitle => 'Create your first deck';
+
+  @override
+  String get firstDeckHelp =>
+      'You can start adding words while you wait for the dictionary.';
+
+  @override
+  String get deckNameHint => 'For example, JLPT N5';
 }

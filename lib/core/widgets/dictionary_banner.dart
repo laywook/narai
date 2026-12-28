@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/dictionary/domain/dictionary_status.dart';
@@ -42,93 +43,93 @@ class DictionaryDownloadBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodyLarge?.copyWith(fontSize: 16);
+    final decimal = NumberFormat('0.0', l10n.localeName);
+    // Millions of bytes, as in the phone's own storage settings.
+    String megabytes(int bytes) => decimal.format(bytes / 1000000);
+
     final content = switch (status) {
-      DictionaryReady() => const SizedBox.shrink(),
-      DictionaryChecking() => ListTile(
-        key: const Key('dictionary.checking'),
-        leading: const SizedBox.square(
-          dimension: 20,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-        title: Text(l10n.dictionaryChecking),
+      DictionaryReady() => null,
+      DictionaryChecking() => (
+        name: 'checking',
+        text: l10n.dictionaryChecking,
+        action: null,
       ),
-      DictionaryDownloading(:final received, :final total, :final fraction) =>
-        Padding(
-          key: const Key('dictionary.downloading'),
-          padding: const EdgeInsets.fromLTRB(16, 8, 8, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+      DictionaryDownloading(:final received, :final total) => (
+        name: 'downloading',
+        text: l10n.dictionaryDownloading(megabytes(received), megabytes(total)),
+        action: ('cancel', l10n.dictionaryCancel, onCancel),
+      ),
+      DictionaryUnavailable(problem: DictionaryProblem.paused) => (
+        name: 'paused',
+        text: l10n.dictionaryPaused,
+        action: ('resume', l10n.dictionaryResume, onRetry),
+      ),
+      DictionaryUnavailable(problem: DictionaryProblem.notDownloaded) => (
+        name: 'notDownloaded',
+        text: l10n.dictionaryNotDownloaded,
+        action: ('download', l10n.dictionaryDownload, onRetry),
+      ),
+      DictionaryUnavailable(problem: DictionaryProblem.failed) => (
+        name: 'failed',
+        text: l10n.dictionaryFailed,
+        action: ('retry', l10n.retry, onRetry),
+      ),
+    };
+    if (content == null) return const SizedBox.shrink();
+    return Column(
+      key: Key('dictionary.${content.name}'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          // Large text moves the button below instead of squeezing.
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            runAlignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
-              // Large text moves the button below instead of squeezing.
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    '${l10n.dictionaryDownloading} · '
-                    '${_megabytes(received)} / ${_megabytes(total)} MB',
+              Text(content.text, style: style),
+              if (content.action case (final name, final label, final onTap))
+                TextButton(
+                  key: Key('dictionary.$name'),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    textStyle: theme.textTheme.labelLarge?.copyWith(
+                      fontSize: 16,
+                    ),
                   ),
-                  TextButton(
-                    key: const Key('dictionary.cancel'),
-                    onPressed: onCancel,
-                    child: Text(l10n.dictionaryCancel),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: LinearProgressIndicator(
-                  value: fraction,
-                  minHeight: 6,
-                  borderRadius: BorderRadius.circular(999),
+                  onPressed: onTap,
+                  child: Text(label),
                 ),
-              ),
             ],
           ),
         ),
-      DictionaryUnavailable(problem: DictionaryProblem.paused) => ListTile(
-        key: const Key('dictionary.paused'),
-        title: Text(l10n.dictionaryPaused),
-        trailing: TextButton(
-          key: const Key('dictionary.resume'),
-          onPressed: onRetry,
-          child: Text(l10n.dictionaryResume),
-        ),
-      ),
-      DictionaryUnavailable(problem: DictionaryProblem.notDownloaded) =>
-        ListTile(
-          key: const Key('dictionary.notDownloaded'),
-          title: Text(l10n.dictionaryNotDownloaded),
-          trailing: TextButton(
-            key: const Key('dictionary.download'),
-            onPressed: onRetry,
-            child: Text(l10n.dictionaryDownload),
+        const SizedBox(height: 4),
+        SizedBox(
+          height: 14,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              const Divider(height: 2, thickness: 2),
+              if (status case DictionaryChecking() || DictionaryDownloading())
+                LinearProgressIndicator(
+                  value: switch (status) {
+                    DictionaryDownloading(:final fraction) => fraction,
+                    _ => null,
+                  },
+                  minHeight: 6,
+                  semanticsLabel: l10n.dictionaryPackTitle,
+                  color: theme.colorScheme.primary,
+                  backgroundColor: Colors.transparent,
+                ),
+            ],
           ),
         ),
-      DictionaryUnavailable() => ListTile(
-        key: const Key('dictionary.failed'),
-        title: Text(l10n.dictionaryFailed),
-        trailing: TextButton(
-          key: const Key('dictionary.retry'),
-          onPressed: onRetry,
-          child: Text(l10n.retry),
-        ),
-      ),
-    };
-    if (status is DictionaryReady) return content;
-    return Material(
-      color: scheme.surfaceContainerLow,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          content,
-          Divider(height: 1, thickness: 1, color: scheme.outlineVariant),
-        ],
-      ),
+        const SizedBox(height: 24),
+      ],
     );
   }
 }
-
-String _megabytes(int bytes) => (bytes / (1024 * 1024)).toStringAsFixed(1);
