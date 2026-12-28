@@ -2,13 +2,12 @@
   "@@locale": "id",
   "appTitle": "Narai",
   "decksTitle": "Dek",
-  "noDecks": "Belum ada dek. Buat satu untuk mulai.",
   "createDeck": "Buat dek",
   "deckName": "Nama dek",
-  "glossLanguage": "Bahasa arti",
-  "languageIndonesian": "Bahasa Indonesia",
+  "glossLanguage": "Arti ditulis dalam bahasa",
+  "languageIndonesian": "Indonesia",
   "languageEnglish": "Inggris",
-  "deckLanguageLocked": "Bahasa arti tidak dapat diubah. Untuk belajar dalam bahasa lain, buat dek baru.",
+  "deckLanguageLocked": "Bahasa ini tidak bisa diganti setelah dek dibuat.",
   "entriesCount": "{count} kata",
   "@entriesCount": {
     "placeholders": {
@@ -43,7 +42,7 @@
       }
     }
   },
-  "noCardsDue": "Tidak ada kartu yang jatuh tempo.",
+  "noCardsDue": "Tidak ada kartu untuk diulas.",
   "reportDecoy": "Laporkan pengecoh ini",
   "decoyReported": "Pengecoh dihapus dan kumpulan diisi ulang.",
   "decoyReportError": "Pengecoh gagal dilaporkan.",
@@ -147,7 +146,17 @@
   "lookupError": "Kamus gagal dimuat.",
   "dictionaryNotReady": "Kamus sedang diunduh. Ketik bacaan sendiri dulu.",
   "dictionaryChecking": "Memeriksa kamus…",
-  "dictionaryDownloading": "Mengunduh kamus Jepang",
+  "dictionaryDownloading": "Mengunduh kamus, {received} dari {total} MB",
+  "@dictionaryDownloading": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "dictionaryCancel": "Batal",
   "dictionaryPaused": "Unduhan kamus dijeda.",
   "dictionaryResume": "Lanjutkan",
@@ -155,7 +164,7 @@
   "dictionaryDownload": "Unduh",
   "dictionaryFailed": "Kamus gagal diunduh.",
   "dictionaryPackTitle": "Kamus",
-  "dictionaryPackIntro": "Pilih kamus Jepang yang akan diunduh. Pilihan ini bisa diganti nanti di Pengaturan.",
+  "dictionaryPackIntro": "Untuk mencari bacaan dan arti kata baru. Bisa diganti nanti di Pengaturan.",
   "dictionaryPackSwitchHelp": "Kamus lama tetap bisa dipakai sampai kamus baru siap. Dek dan riwayat ulasan tidak berubah.",
   "dictionaryPackName": "{pack, select, full{JMdict lengkap} other{JLPT N5–N1}}",
   "@dictionaryPackName": {
@@ -165,7 +174,7 @@
       }
     }
   },
-  "dictionaryPackDetails": "{pack, select, full{Sekitar 295.000 kata, kebanyakan tanpa level JLPT. Unduhan sekitar 26 MB, memakai sekitar 65 MB.} other{Sekitar 8.800 kata untuk ujian JLPT. Unduhan sekitar 25 MB, memakai sekitar 25 MB.}}",
+  "dictionaryPackDetails": "{pack, select, full{Sekitar 295.000 kata, kebanyakan tanpa level JLPT. Memakai 65 MB.} other{Sekitar 8.800 kata untuk ujian JLPT. Memakai 25 MB.}}",
   "@dictionaryPackDetails": {
     "placeholders": {
       "pack": {
@@ -581,5 +590,20 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dictionaryPackSize": "{pack, select, full{26 MB} other{25 MB}}",
+  "@dictionaryPackSize": {
+    "placeholders": {
+      "pack": {
+        "type": "String"
+      }
+    }
+  },
+  "dictionaryPackChoose": "Pilih kamus",
+  "welcomeMeaning": "kebiasaan",
+  "welcomeLanguage": "Pilih bahasa aplikasi. Bisa diganti nanti di Pengaturan.",
+  "welcomeNext": "Lanjut",
+  "firstDeckTitle": "Buat dek pertamamu",
+  "firstDeckHelp": "Kamu bisa mulai menambah kata sambil menunggu kamus.",
+  "deckNameHint": "Misalnya JLPT N5"
 }

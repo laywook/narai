@@ -143,7 +143,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       final contents = await ref.read(backupFileStoreProvider).read();
       if (contents == null) return;
       final oldProviderIds = await _providerIds();
+      final language = _settings?.language;
       await ref.read(backupRepositoryProvider).import(contents);
+      // Backups older than the language setting do not have one to restore.
+      final stored = ref.read(settingsRepositoryProvider);
+      final restored = await stored.load();
+      if (restored.language == null && language != null) {
+        await stored.save(restored.copyWith(language: language));
+      }
       await _clearKeys({...oldProviderIds, ...await _providerIds()});
       if (!mounted) return;
       ref.invalidate(appSettingsProvider);

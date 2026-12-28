@@ -111,7 +111,7 @@ void main() {
     await tester.tap(find.byKey(const Key('deck.startReview')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tidak ada kartu yang jatuh tempo.'), findsOneWidget);
+    expect(find.text('Tidak ada kartu untuk diulas.'), findsOneWidget);
     expect(find.byType(HankoStamp), findsNothing);
     expect(find.text('1 ulasan tersimpan'), findsOneWidget);
   });
@@ -290,7 +290,7 @@ void main() {
     await tester.tap(find.byKey(const Key('deck.startReview')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tidak ada kartu yang jatuh tempo.'), findsOneWidget);
+    expect(find.text('Tidak ada kartu untuk diulas.'), findsOneWidget);
     expect(find.byType(HankoStamp), findsNothing);
     expect(find.text('1 ulasan tersimpan'), findsOneWidget);
   });

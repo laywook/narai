@@ -16,26 +16,23 @@ class AppLocalizationsId extends AppLocalizations {
   String get decksTitle => 'Dek';
 
   @override
-  String get noDecks => 'Belum ada dek. Buat satu untuk mulai.';
-
-  @override
   String get createDeck => 'Buat dek';
 
   @override
   String get deckName => 'Nama dek';
 
   @override
-  String get glossLanguage => 'Bahasa arti';
+  String get glossLanguage => 'Arti ditulis dalam bahasa';
 
   @override
-  String get languageIndonesian => 'Bahasa Indonesia';
+  String get languageIndonesian => 'Indonesia';
 
   @override
   String get languageEnglish => 'Inggris';
 
   @override
   String get deckLanguageLocked =>
-      'Bahasa arti tidak dapat diubah. Untuk belajar dalam bahasa lain, buat dek baru.';
+      'Bahasa ini tidak bisa diganti setelah dek dibuat.';
 
   @override
   String entriesCount(int count) {
@@ -102,7 +99,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get noCardsDue => 'Tidak ada kartu yang jatuh tempo.';
+  String get noCardsDue => 'Tidak ada kartu untuk diulas.';
 
   @override
   String get reportDecoy => 'Laporkan pengecoh ini';
@@ -327,7 +324,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get dictionaryChecking => 'Memeriksa kamus…';
 
   @override
-  String get dictionaryDownloading => 'Mengunduh kamus Jepang';
+  String dictionaryDownloading(String received, String total) {
+    return 'Mengunduh kamus, $received dari $total MB';
+  }
 
   @override
   String get dictionaryCancel => 'Batal';
@@ -352,7 +351,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dictionaryPackIntro =>
-      'Pilih kamus Jepang yang akan diunduh. Pilihan ini bisa diganti nanti di Pengaturan.';
+      'Untuk mencari bacaan dan arti kata baru. Bisa diganti nanti di Pengaturan.';
 
   @override
   String get dictionaryPackSwitchHelp =>
@@ -370,8 +369,9 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String dictionaryPackDetails(String pack) {
     String _temp0 = intl.Intl.selectLogic(pack, {
-      'full': 'Sekitar 295.000 kata, kebanyakan tanpa level JLPT. Unduhan sekitar 26 MB, memakai sekitar 65 MB.',
-      'other': 'Sekitar 8.800 kata untuk ujian JLPT. Unduhan sekitar 25 MB, memakai sekitar 25 MB.',
+      'full':
+          'Sekitar 295.000 kata, kebanyakan tanpa level JLPT. Memakai 65 MB.',
+      'other': 'Sekitar 8.800 kata untuk ujian JLPT. Memakai 25 MB.',
     });
     return '$_temp0';
   }
@@ -938,4 +938,36 @@ class AppLocalizationsId extends AppLocalizations {
   String usageTodayUnder(String tokens, String cost) {
     return '$tokens token hari ini, di bawah $cost';
   }
+
+  @override
+  String dictionaryPackSize(String pack) {
+    String _temp0 = intl.Intl.selectLogic(pack, {
+      'full': '26 MB',
+      'other': '25 MB',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get dictionaryPackChoose => 'Pilih kamus';
+
+  @override
+  String get welcomeMeaning => 'kebiasaan';
+
+  @override
+  String get welcomeLanguage =>
+      'Pilih bahasa aplikasi. Bisa diganti nanti di Pengaturan.';
+
+  @override
+  String get welcomeNext => 'Lanjut';
+
+  @override
+  String get firstDeckTitle => 'Buat dek pertamamu';
+
+  @override
+  String get firstDeckHelp =>
+      'Kamu bisa mulai menambah kata sambil menunggu kamus.';
+
+  @override
+  String get deckNameHint => 'Misalnya JLPT N5';
 }

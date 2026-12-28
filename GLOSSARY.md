@@ -107,7 +107,7 @@ The language a Deck's Glosses and gloss Decoys are written in. One per Deck, cho
 _Avoid_: App Language, translation
 
 **App Language**:
-The language of the app's own texts and its reminder. It follows the phone until one is chosen in Settings.
+The language of the app's own texts and its reminder. It is chosen on first launch and can be changed in Settings; until then it follows the phone.
 _Avoid_: Locale, Gloss Language
 
 **Reviewable Entry**:

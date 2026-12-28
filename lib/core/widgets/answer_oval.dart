@@ -55,6 +55,7 @@ class OvalChoice extends StatelessWidget {
     this.radio = false,
     this.ovalWidth = 30,
     this.gap = 22,
+    this.minHeight = 48,
     this.above,
   });
 
@@ -66,6 +67,7 @@ class OvalChoice extends StatelessWidget {
   final bool radio;
   final double ovalWidth;
   final double gap;
+  final double minHeight;
 
   /// Shown over the oval as part of the control, such as a sample.
   final Widget? above;
@@ -84,7 +86,7 @@ class OvalChoice extends StatelessWidget {
           children: [
             ?above,
             ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: BoxConstraints(minHeight: minHeight),
               child: Row(
                 children: [
                   AnswerOval(
@@ -102,4 +104,55 @@ class OvalChoice extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The options of a question that takes up most of a page, one per row under
+/// the line that opens the group.
+class OvalChoices<T extends Enum> extends StatelessWidget {
+  const OvalChoices({
+    super.key,
+    required this.name,
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+    required this.minHeight,
+  });
+
+  /// Starts each option's key.
+  final String name;
+  final Map<T, Widget> options;
+  final T selected;
+  final ValueChanged<T> onSelected;
+  final double minHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, option) in options.keys.indexed)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                top: index == 0
+                    ? BorderSide(color: scheme.onSurface, width: 2)
+                    : BorderSide(color: scheme.outlineVariant),
+              ),
+            ),
+            child: OvalChoice(
+              key: Key('$name.${option.name}'),
+              radio: true,
+              selected: option == selected,
+              minHeight: minHeight,
+              onTap: () => onSelected(option),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: options[option],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }

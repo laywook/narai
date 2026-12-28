@@ -7,93 +7,84 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/question_font.dart';
 import '../../../core/widgets/dictionary_banner.dart';
-import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/load_error.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../../core/widgets/paper_stack.dart';
 import '../../settings/presentation/providers.dart';
 import '../domain/deck.dart';
+import 'create_deck_screen.dart';
 import 'providers.dart';
 
-const _createDeckButton = Key('deck.create');
-
+/// Home: the Decks, or the form for the first one while there are none.
 class DeckListScreen extends ConsumerWidget {
   const DeckListScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final decks = ref.watch(decksProvider);
-    final hasDecks = decks.value?.isNotEmpty ?? false;
-    final questionFamily = ref.watch(questionFamilyProvider);
-    void create() => _pushAndRefresh(context, ref, Routes.createDeck);
-
-    return Scaffold(
-      body: PageBody(
-        child: CustomScrollView(
+  Widget build(BuildContext context, WidgetRef ref) => ref
+      .watch(decksProvider)
+      .when(
+        // No header yet: which of the two pages follows is still unknown.
+        loading: () =>
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
+        error: (error, stackTrace) => _page(
           slivers: [
-            SliverToBoxAdapter(
-              child: _Header(
-                dueToday: hasDecks ? ref.watch(dueTodayProvider).value : null,
-              ),
-            ),
-            // Its rows start 16 px in; this lines them up with the page.
-            const SliverPadding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              sliver: SliverToBoxAdapter(child: DictionaryBanner()),
-            ),
-            ...decks.when(
-              loading: () => const [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              ],
-              error: (error, stackTrace) => [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: LoadError(
-                    onRetry: () => ref.invalidate(decksProvider),
-                  ),
-                ),
-              ],
-              data: (decks) => decks.isEmpty
-                  ? [
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: _EmptyDecks(onCreate: create),
-                      ),
-                    ]
-                  : [
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(24, 23, 24, 0),
-                        sliver: SliverList.builder(
-                          itemCount: decks.length,
-                          itemBuilder: (context, index) => _DeckRow(
-                            index: index,
-                            summary: decks[index],
-                            questionFamily: questionFamily,
-                            onTap: () => _pushAndRefresh(
-                              context,
-                              ref,
-                              Routes.deck,
-                              decks[index].deck,
-                            ),
-                            onReview: () => _pushAndRefresh(
-                              context,
-                              ref,
-                              Routes.review,
-                              decks[index].deck,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SliverToBoxAdapter(child: _CreateDeck(onTap: create)),
-                    ],
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: LoadError(onRetry: () => ref.invalidate(decksProvider)),
             ),
           ],
         ),
+        data: (decks) => decks.isEmpty
+            ? const CreateDeckScreen(first: true)
+            : _page(
+                dueToday: ref.watch(dueTodayProvider).value,
+                slivers: _decks(context, ref, decks),
+              ),
+      );
+
+  Widget _page({int? dueToday, required List<Widget> slivers}) => Scaffold(
+    body: PageBody(
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(child: _Header(dueToday: dueToday)),
+          const SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: 24),
+            sliver: SliverToBoxAdapter(child: DictionaryBanner()),
+          ),
+          ...slivers,
+        ],
       ),
-    );
+    ),
+  );
+
+  List<Widget> _decks(
+    BuildContext context,
+    WidgetRef ref,
+    List<DeckWithCounts> decks,
+  ) {
+    final questionFamily = ref.watch(questionFamilyProvider);
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(24, 23, 24, 0),
+        sliver: SliverList.builder(
+          itemCount: decks.length,
+          itemBuilder: (context, index) => _DeckRow(
+            index: index,
+            summary: decks[index],
+            questionFamily: questionFamily,
+            onTap: () =>
+                _pushAndRefresh(context, ref, Routes.deck, decks[index].deck),
+            onReview: () =>
+                _pushAndRefresh(context, ref, Routes.review, decks[index].deck),
+          ),
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: _CreateDeck(
+          onTap: () => _pushAndRefresh(context, ref, Routes.createDeck),
+        ),
+      ),
+    ];
   }
 
   Future<void> _pushAndRefresh(
@@ -110,7 +101,7 @@ class DeckListScreen extends ConsumerWidget {
 class _Header extends StatelessWidget {
   const _Header({required this.dueToday});
 
-  /// Null until it is counted, and without Decks.
+  /// Null until it is counted.
   final int? dueToday;
 
   @override
@@ -125,14 +116,7 @@ class _Header extends StatelessWidget {
           Row(
             children: [
               Expanded(child: PageTitle(l10n.decksTitle)),
-              IconButton(
-                key: const Key('deck.settings'),
-                tooltip: l10n.settings,
-                iconSize: 27,
-                icon: const Icon(Icons.settings_outlined),
-                onPressed: () =>
-                    Navigator.of(context).pushNamed(Routes.settings),
-              ),
+              const SettingsButton(),
             ],
           ),
           Text(
@@ -147,27 +131,6 @@ class _Header extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _EmptyDecks extends StatelessWidget {
-  const _EmptyDecks({required this.onCreate});
-
-  final VoidCallback onCreate;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return EmptyState(
-      icon: Icons.style_outlined,
-      message: l10n.noDecks,
-      action: FilledButton.icon(
-        key: _createDeckButton,
-        onPressed: onCreate,
-        icon: const Icon(Icons.add),
-        label: Text(l10n.createDeck),
       ),
     );
   }
@@ -346,7 +309,7 @@ class _CreateDeck extends StatelessWidget {
       container: true,
       button: true,
       child: InkWell(
-        key: _createDeckButton,
+        key: const Key('deck.create'),
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 64),

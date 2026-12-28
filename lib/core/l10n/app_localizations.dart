@@ -107,12 +107,6 @@ abstract class AppLocalizations {
   /// **'Dek'**
   String get decksTitle;
 
-  /// No description provided for @noDecks.
-  ///
-  /// In id, this message translates to:
-  /// **'Belum ada dek. Buat satu untuk mulai.'**
-  String get noDecks;
-
   /// No description provided for @createDeck.
   ///
   /// In id, this message translates to:
@@ -128,13 +122,13 @@ abstract class AppLocalizations {
   /// No description provided for @glossLanguage.
   ///
   /// In id, this message translates to:
-  /// **'Bahasa arti'**
+  /// **'Arti ditulis dalam bahasa'**
   String get glossLanguage;
 
   /// No description provided for @languageIndonesian.
   ///
   /// In id, this message translates to:
-  /// **'Bahasa Indonesia'**
+  /// **'Indonesia'**
   String get languageIndonesian;
 
   /// No description provided for @languageEnglish.
@@ -146,7 +140,7 @@ abstract class AppLocalizations {
   /// No description provided for @deckLanguageLocked.
   ///
   /// In id, this message translates to:
-  /// **'Bahasa arti tidak dapat diubah. Untuk belajar dalam bahasa lain, buat dek baru.'**
+  /// **'Bahasa ini tidak bisa diganti setelah dek dibuat.'**
   String get deckLanguageLocked;
 
   /// No description provided for @entriesCount.
@@ -272,7 +266,7 @@ abstract class AppLocalizations {
   /// No description provided for @noCardsDue.
   ///
   /// In id, this message translates to:
-  /// **'Tidak ada kartu yang jatuh tempo.'**
+  /// **'Tidak ada kartu untuk diulas.'**
   String get noCardsDue;
 
   /// No description provided for @reportDecoy.
@@ -686,8 +680,8 @@ abstract class AppLocalizations {
   /// No description provided for @dictionaryDownloading.
   ///
   /// In id, this message translates to:
-  /// **'Mengunduh kamus Jepang'**
-  String get dictionaryDownloading;
+  /// **'Mengunduh kamus, {received} dari {total} MB'**
+  String dictionaryDownloading(String received, String total);
 
   /// No description provided for @dictionaryCancel.
   ///
@@ -734,7 +728,7 @@ abstract class AppLocalizations {
   /// No description provided for @dictionaryPackIntro.
   ///
   /// In id, this message translates to:
-  /// **'Pilih kamus Jepang yang akan diunduh. Pilihan ini bisa diganti nanti di Pengaturan.'**
+  /// **'Untuk mencari bacaan dan arti kata baru. Bisa diganti nanti di Pengaturan.'**
   String get dictionaryPackIntro;
 
   /// No description provided for @dictionaryPackSwitchHelp.
@@ -752,7 +746,7 @@ abstract class AppLocalizations {
   /// No description provided for @dictionaryPackDetails.
   ///
   /// In id, this message translates to:
-  /// **'{pack, select, full{Sekitar 295.000 kata, kebanyakan tanpa level JLPT. Unduhan sekitar 26 MB, memakai sekitar 65 MB.} other{Sekitar 8.800 kata untuk ujian JLPT. Unduhan sekitar 25 MB, memakai sekitar 25 MB.}}'**
+  /// **'{pack, select, full{Sekitar 295.000 kata, kebanyakan tanpa level JLPT. Memakai 65 MB.} other{Sekitar 8.800 kata untuk ujian JLPT. Memakai 25 MB.}}'**
   String dictionaryPackDetails(String pack);
 
   /// No description provided for @dictionaryPackKeep.
@@ -1684,6 +1678,54 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{tokens} token hari ini, di bawah {cost}'**
   String usageTodayUnder(String tokens, String cost);
+
+  /// No description provided for @dictionaryPackSize.
+  ///
+  /// In id, this message translates to:
+  /// **'{pack, select, full{26 MB} other{25 MB}}'**
+  String dictionaryPackSize(String pack);
+
+  /// No description provided for @dictionaryPackChoose.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kamus'**
+  String get dictionaryPackChoose;
+
+  /// No description provided for @welcomeMeaning.
+  ///
+  /// In id, this message translates to:
+  /// **'kebiasaan'**
+  String get welcomeMeaning;
+
+  /// No description provided for @welcomeLanguage.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih bahasa aplikasi. Bisa diganti nanti di Pengaturan.'**
+  String get welcomeLanguage;
+
+  /// No description provided for @welcomeNext.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut'**
+  String get welcomeNext;
+
+  /// No description provided for @firstDeckTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat dek pertamamu'**
+  String get firstDeckTitle;
+
+  /// No description provided for @firstDeckHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu bisa mulai menambah kata sambil menunggu kamus.'**
+  String get firstDeckHelp;
+
+  /// No description provided for @deckNameHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Misalnya JLPT N5'**
+  String get deckNameHint;
 }
 
 class _AppLocalizationsDelegate

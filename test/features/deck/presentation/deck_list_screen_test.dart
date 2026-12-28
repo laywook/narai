@@ -25,7 +25,6 @@ import '../../../support/seed.dart';
 
 const _createButton = Key('deck.create');
 const _nameField = Key('deck.name');
-const _languageField = Key('deck.language');
 const _saveButton = Key('deck.save');
 
 void main() {
@@ -70,8 +69,8 @@ void main() {
   ) async {
     await pumpApp(tester);
 
-    expect(find.text('Belum ada dek. Buat satu untuk mulai.'), findsOneWidget);
-    expect(find.byKey(_createButton), findsOneWidget);
+    expect(find.text('Buat dek pertamamu'), findsOneWidget);
+    expect(find.byKey(_nameField), findsOneWidget);
     expect(await db.select(db.decks).get(), isEmpty);
     expect(await db.select(db.cards).get(), isEmpty);
   });
@@ -94,24 +93,19 @@ void main() {
     expect(find.textContaining('SIL Open Font License'), findsOneWidget);
   });
 
-  testWidgets('a Deck needs both a name and a Gloss Language', (tester) async {
+  testWidgets('a Deck needs a name and starts in the app language', (
+    tester,
+  ) async {
     await pumpApp(tester);
-    await tester.tap(find.byKey(_createButton));
-    await tester.pumpAndSettle();
 
-    TextButton save() => tester.widget<TextButton>(find.byKey(_saveButton));
-    expect(save().onPressed, isNull);
+    InkWell save() => tester.widget<InkWell>(find.byKey(_saveButton));
+    expect(save().onTap, isNull);
+    await tester.enterText(find.byKey(_nameField), '  ');
+    await tester.pump();
+    expect(save().onTap, isNull);
 
     await tester.enterText(find.byKey(_nameField), 'Bahasa');
     await tester.pump();
-    expect(save().onPressed, isNull);
-
-    await tester.tap(find.byKey(_languageField));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('🇮🇩 Bahasa Indonesia').last);
-    await tester.pumpAndSettle();
-    expect(save().onPressed, isNotNull);
-
     await tester.tap(find.byKey(_saveButton));
     await tester.pumpAndSettle();
 
@@ -122,6 +116,34 @@ void main() {
     expect(
       (await DriftDeckRepository(db).all(DateTime.now())).single.deck.language,
       GlossLanguage.id,
+    );
+  });
+
+  testWidgets('a later Deck uses the same form, in another language', (
+    tester,
+  ) async {
+    await seedDeck(db, name: 'Bahasa');
+    await pumpApp(tester);
+    await tester.tap(find.byKey(_createButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Buat dek pertamamu'), findsNothing);
+
+    await tester.enterText(find.byKey(_nameField), 'English');
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const Key('deck.language.en')));
+    await tester.tap(find.byKey(const Key('deck.language.en')));
+    await tester.pump();
+    await tester.tap(find.byKey(_saveButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bahasa'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(
+      {
+        for (final summary in await DriftDeckRepository(db).all(DateTime.now()))
+          summary.deck.name: summary.deck.language,
+      },
+      {'Bahasa': GlossLanguage.id, 'English': GlossLanguage.en},
     );
   });
 
@@ -277,7 +299,7 @@ void main() {
     await tapAtBottom(const Key('deck.delete'));
     await tester.tap(confirm);
     await tester.pumpAndSettle();
-    expect(find.text('Belum ada dek. Buat satu untuk mulai.'), findsOneWidget);
+    expect(find.text('Buat dek pertamamu'), findsOneWidget);
     expect(await db.select(db.decks).get(), isEmpty);
     expect(scheduler.cancelled, 2);
   });

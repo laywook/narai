@@ -378,7 +378,7 @@ void main() {
 
     await tester.tap(review);
     await tester.pumpAndSettle();
-    expect(find.text('Tidak ada kartu yang jatuh tempo.'), findsOneWidget);
+    expect(find.text('Tidak ada kartu untuk diulas.'), findsOneWidget);
   });
 
   testWidgets('a failed Entry says so and can be tried again', (tester) async {

@@ -63,10 +63,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(attempts, 2);
-    expect(find.text('Decks'), findsOneWidget);
+    expect(find.text('Create your first deck'), findsOneWidget);
     // Startup and the screens share one job, so no batch is sent twice.
     final container = ProviderScope.containerOf(
-      tester.element(find.text('Decks')),
+      tester.element(find.text('Create your first deck')),
     );
     expect(container.read(upgradeDecoyPoolsProvider), same(upgrade));
     expect(container.read(llmClientProvider), same(llm));

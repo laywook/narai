@@ -2,18 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'paper_stack.dart';
 
-/// Centered icon, message and optional action for screens with no content.
+/// Centered icon and message for screens with no content.
 class EmptyState extends StatelessWidget {
-  const EmptyState({
-    super.key,
-    required this.icon,
-    required this.message,
-    this.action,
-  });
+  const EmptyState({super.key, required this.icon, required this.message});
 
   final IconData icon;
   final String message;
-  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -35,10 +29,6 @@ class EmptyState extends StatelessWidget {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-              if (action case final action?) ...[
-                const SizedBox(height: 24),
-                action,
-              ],
             ],
           ),
         ),
