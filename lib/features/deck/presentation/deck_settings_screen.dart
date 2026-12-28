@@ -309,7 +309,7 @@ class _Directions extends ConsumerWidget {
                           face: prompt,
                           family: questionFamily,
                           size: prompt == Face.kanji ? 34 : 24,
-                          glossSize: 21,
+                          glossSizes: const [21],
                         ),
                       ),
                     ),

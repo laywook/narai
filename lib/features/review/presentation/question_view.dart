@@ -6,6 +6,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/question_font.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/answer_oval.dart';
+import '../../../core/widgets/measure_text.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../../core/widgets/pen_mark.dart';
 import '../../../core/widgets/red_sheet.dart';
@@ -14,7 +15,6 @@ import '../../note/domain/face.dart';
 import '../domain/build_session.dart';
 import '../domain/review.dart';
 import '../domain/session.dart';
-import 'review_text.dart';
 
 /// Where this Card stands in its Round.
 typedef RoundProgress = ({int number, List<bool> results, int pending});
@@ -155,18 +155,17 @@ class _QuestionState extends State<_Question> {
       final lower = faces.lower.isEmpty
           ? null
           : Text(
-              faces.lower,
-              style: styles
-                  .lower(japanese: faces.lowerIsJapanese)
-                  .copyWith(color: colors.pen),
+              layout.below.text,
+              semanticsLabel: faces.lower,
+              style: layout.below.word.copyWith(color: colors.pen),
             );
       // A correct answer that moves on by itself leaves no time to read one.
       final example = [
         if (!(answered && review.correct && view.onNext == null)) ...[
           if (entry.exampleJa.isNotEmpty)
-            Text(entry.exampleJa, style: styles.example),
-          if (entry.exampleTr.isNotEmpty)
-            Text(entry.exampleTr, style: styles.translation),
+            Text(entry.exampleJa, style: layout.below.example),
+          if (entry.exampleTr.isNotEmpty && layout.below.hasTranslation)
+            Text(entry.exampleTr, style: layout.below.translation),
         ],
       ];
       final lowerAfterOptions = layout.crowded && faces.askedAbove;
@@ -222,6 +221,7 @@ class _QuestionState extends State<_Question> {
                       alignment: Alignment.centerLeft,
                       child: _Prompt(
                         view.sessionCard.prompt,
+                        shown: layout.promptText,
                         japanese: faces.promptIsJapanese,
                         style: styles
                             .prompt(japanese: faces.promptIsJapanese)
@@ -248,6 +248,7 @@ class _QuestionState extends State<_Question> {
                       key: Key('review.option.$index'),
                       number: index + 1,
                       label: option,
+                      shown: layout.optionTexts[index],
                       japanese: faces.answerIsJapanese,
                       style: layout.optionStyle,
                       textScaler: faces.answerIsJapanese
@@ -381,9 +382,6 @@ class _Styles {
 
   TextStyle get sheet => _text.titleMedium!.copyWith(color: _onSheet);
   TextStyle get upper => studyTextStyle(_family, size: 38, line: 48);
-  TextStyle get example => studyTextStyle(_family, size: 18, line: 26);
-  TextStyle get translation =>
-      _text.bodyMedium!.copyWith(color: _scheme.onSurfaceVariant);
   TextStyle get verdict =>
       _text.headlineMedium!.copyWith(fontSize: 28, height: 34 / 28);
   TextStyle get next => _text.titleMedium!.copyWith(fontSize: 18);
@@ -392,12 +390,139 @@ class _Styles {
   TextStyle prompt({required bool japanese}) => japanese
       ? studyTextStyle(_family, size: 152, line: 160)
       : _text.headlineMedium!.copyWith(fontSize: 84, height: 1.15);
-  TextStyle lower({required bool japanese}) => japanese
-      ? studyTextStyle(_family, size: 25, line: 32)
-      : _text.headlineSmall!;
-  TextStyle option({required bool japanese}) => japanese
-      ? studyTextStyle(_family, size: 32, line: 40)
-      : _text.bodyLarge!.copyWith(fontSize: 23, height: 30 / 23);
+  TextStyle lower(_Step size, {required bool japanese}) => japanese
+      ? studyTextStyle(_family, size: size.font, line: size.line)
+      : size.of(_text.headlineSmall!);
+  TextStyle example(_Step size) =>
+      studyTextStyle(_family, size: size.font, line: size.line);
+  TextStyle translation(_Step size) =>
+      size.of(_text.bodyMedium!).copyWith(color: _scheme.onSurfaceVariant);
+  TextStyle japaneseOption(double size) =>
+      studyTextStyle(_family, size: size, line: size * 1.25);
+  TextStyle glossOption(_Step size) => size.of(_text.bodyLarge!);
+}
+
+/// A text size with its line height and the most lines it may take.
+class _Step {
+  const _Step(this.font, this.line, this.lines);
+
+  final double font;
+  final double line;
+  final int lines;
+
+  TextStyle of(TextStyle style) =>
+      style.copyWith(fontSize: font, height: line / font);
+
+  /// Whether [text] keeps to its lines in [width].
+  bool fits(BuildContext context, String text, TextStyle style, double width) {
+    final height = measureText(context, text, style, maxWidth: width).height;
+    final line = MediaQuery.textScalerOf(context).scale(this.line);
+    return (height / line).round() <= lines;
+  }
+}
+
+/// Four Glosses to choose from take the same step, so size never hints at the
+/// right one.
+const _optionSizes = [
+  _Step(23, 26, 1),
+  _Step(19, 24, 2),
+  _Step(17, 21, 3),
+  _Step(15, 19, 3),
+];
+
+/// The text below the prompt after an answer: a Face, the example sentence and
+/// its translation. They share one space and step down together.
+class _Below {
+  const _Below({
+    required this.text,
+    required this.word,
+    required this.example,
+    required this.translation,
+    required this.wordHeight,
+    required this.height,
+    required this.hasTranslation,
+  });
+
+  /// The largest text for [face] that keeps to [room]. Past [most], the
+  /// translation is left out.
+  factory _Below.of(
+    BuildContext context,
+    String face,
+    Entry entry, {
+    required bool japanese,
+    required _Styles styles,
+    required double width,
+    required double room,
+    required double most,
+  }) {
+    double height(String text, TextStyle style) => text.isEmpty
+        ? 0
+        : measureText(context, text, style, maxWidth: width).height;
+    late _Below below;
+    for (final (word, example, translation) in _sizes) {
+      final wordStyle = styles.lower(word, japanese: japanese);
+      final text = keepPairs(context, face, wordStyle, maxWidth: width);
+      final exampleStyle = styles.example(example);
+      final translationStyle = styles.translation(translation);
+      final wordHeight = height(text, wordStyle);
+      final sentence = height(entry.exampleJa, exampleStyle);
+      final translated = height(entry.exampleTr, translationStyle);
+      final gap = sentence + translated > 0 ? _exampleGap : 0.0;
+      final all = wordHeight + gap + sentence + translated;
+      below = _Below(
+        text: text,
+        word: wordStyle,
+        example: exampleStyle,
+        translation: translationStyle,
+        wordHeight: wordHeight,
+        height: all,
+        hasTranslation: true,
+      );
+      if (all <= room &&
+          word.fits(context, text, wordStyle, width) &&
+          example.fits(context, entry.exampleJa, exampleStyle, width) &&
+          translation.fits(context, entry.exampleTr, translationStyle, width) &&
+          // A Japanese sentence may break anywhere.
+          keepsWords(context, text, wordStyle, maxWidth: width) &&
+          keepsWords(
+            context,
+            entry.exampleTr,
+            translationStyle,
+            maxWidth: width,
+          )) {
+        return below;
+      }
+    }
+    if (below.height <= most) return below;
+    return _Below(
+      text: below.text,
+      word: below.word,
+      example: below.example,
+      translation: below.translation,
+      wordHeight: below.wordHeight,
+      height: below.height - height(entry.exampleTr, below.translation),
+      hasTranslation: false,
+    );
+  }
+
+  static const _sizes = [
+    (_Step(25, 32, 1), _Step(18, 26, 1), _Step(15, 22, 1)),
+    (_Step(25, 32, 1), _Step(17, 24, 2), _Step(15, 20, 2)),
+    (_Step(19, 24, 2), _Step(18, 26, 1), _Step(15, 22, 1)),
+    (_Step(19, 24, 2), _Step(17, 24, 2), _Step(15, 20, 2)),
+    (_Step(18, 22, 2), _Step(16, 22, 2), _Step(14, 18, 2)),
+    (_Step(17, 21, 3), _Step(16, 21, 2), _Step(14, 18, 2)),
+  ];
+
+  final String text;
+  final TextStyle word;
+  final TextStyle example;
+  final TextStyle translation;
+  final double wordHeight;
+  final double height;
+
+  /// A typed Gloss can be so long that the translation has to go.
+  final bool hasTranslation;
 }
 
 /// Every measure of one Card's page. It depends only on the screen, the text
@@ -408,9 +533,12 @@ class _QuestionLayout {
     required this.sheet,
     required this.upper,
     required this.prompt,
+    required this.promptText,
     required this.promptSize,
     required this.lower,
+    required this.below,
     required this.options,
+    required this.optionTexts,
     required this.optionStyle,
     required this.bar,
     required this.crowded,
@@ -440,18 +568,6 @@ class _QuestionLayout {
     );
     final upper = max(sheet.height, styles.bigScaler.scale(48));
 
-    double textHeight(String text, TextStyle style) => text.isEmpty
-        ? 0
-        : measureText(context, text, style, maxWidth: width).height;
-    // When the meaning is asked, every option fits, so the space left for it
-    // says nothing about which one is right.
-    final lowerText = [
-      for (final text in faces.askedAbove ? [faces.lower] : card.options)
-        textHeight(text, styles.lower(japanese: faces.lowerIsJapanese)),
-    ].reduce(max);
-    final example =
-        textHeight(card.entry.exampleJa, styles.example) +
-        textHeight(card.entry.exampleTr, styles.translation);
     double lowerHeight(double text) =>
         max(faces.askedAbove ? 0.0 : sheet.height, text);
 
@@ -480,75 +596,130 @@ class _QuestionLayout {
             textScaler: TextScaler.noScaling,
           ).height;
 
-    final optionStyle = styles.option(japanese: faces.answerIsJapanese);
     final optionWidth = width - _optionIndent - _flagWidth;
-    late _QuestionLayout layout;
-    // The prompt and the rows shrink first, then the options' text. If that is
-    // not enough, the page scrolls.
-    for (final (scale, crowded) in const [
-      (1.0, false),
-      (0.88, false),
-      (0.76, false),
-      (0.76, true),
-    ]) {
-      final style = optionStyle.copyWith(
-        fontSize: optionStyle.fontSize! * scale,
-      );
-      final texts = [
-        for (final option in card.options)
-          faces.answerIsJapanese
-              ? styles.bigScaler.scale(40 * scale)
-              : measureText(
+    List<String> optionsIn(TextStyle style) => [
+      for (final option in card.options)
+        faces.answerIsJapanese
+            ? option
+            : keepPairs(context, option, style, maxWidth: optionWidth),
+    ];
+    // The longest Japanese answer sets the size of all four.
+    final widest = faces.answerIsJapanese
+        ? card.options
+              .map(
+                (option) => measureText(
                   context,
                   option,
-                  style,
-                  maxWidth: optionWidth,
-                ).height,
+                  styles.japaneseOption(32),
+                  textScaler: styles.bigScaler,
+                ).width,
+              )
+              .reduce(max)
+        : 0.0;
+    final japaneseSize = 32 * min(1.0, optionWidth / max(1, widest));
+    final fitting = _optionSizes.indexWhere((size) {
+      final style = styles.glossOption(size);
+      return optionsIn(style).every(
+        (option) =>
+            size.fits(context, option, style, optionWidth) &&
+            keepsWords(context, option, style, maxWidth: optionWidth),
+      );
+    });
+    final glossStep = fitting < 0 ? _optionSizes.length - 1 : fitting;
+    late _QuestionLayout layout;
+    // The prompt and the rows shrink first, then the options and the text below
+    // the prompt. If that is not enough, the page scrolls.
+    for (final (step, crowded) in const [
+      (0, false),
+      (1, false),
+      (2, false),
+      (2, true),
+    ]) {
+      final style = faces.answerIsJapanese
+          ? styles.japaneseOption(japaneseSize * (1 - 0.12 * step))
+          : styles.glossOption(
+              _optionSizes[min(glossStep + step, _optionSizes.length - 1)],
+            );
+      final options = optionsIn(style);
+      final texts = [
+        for (final option in options)
+          measureText(
+            context,
+            option,
+            style,
+            maxWidth: faces.answerIsJapanese ? double.infinity : optionWidth,
+            textScaler: faces.answerIsJapanese ? styles.bigScaler : null,
+          ).height,
       ];
-      final leastRows = [for (final text in texts) max(52.0, text + 12)];
-      final mostRows = [for (final text in texts) max(76.0, text + 24)];
+      final belowRoom = styles.scaler.scale(130);
+      _Below belowOf(String text) => _Below.of(
+        context,
+        text,
+        card.entry,
+        japanese: faces.lowerIsJapanese,
+        styles: styles,
+        width: width,
+        room: belowRoom * (1 - 0.2 * step),
+        // A page that scrolls has room for everything.
+        most: crowded || usesLargeText(context) ? double.infinity : belowRoom,
+      );
+      // When the Gloss is asked, every option fits, so the space left for it
+      // says nothing about which one is right.
+      final belows = [
+        for (final text in faces.askedAbove ? [faces.lower] : card.options)
+          belowOf(text),
+      ];
+      final wordHeight = belows.map((below) => below.wordHeight).reduce(max);
+      final belowHeight = belows.map((below) => below.height).reduce(max);
+      final rowGap = styles.scaler.scale(5);
+      final leastRows = [for (final text in texts) max(52.0, text + rowGap)];
+      final mostRows = [for (final text in texts) max(68.0, text + rowGap)];
       final leastLower = lowerHeight(
         crowded
-            ? (faces.askedAbove ? 0 : lowerText + 6)
-            : lowerText + (example > 0 ? _exampleGap + example : 0) + 6,
+            ? (faces.askedAbove ? 0 : wordHeight + 6)
+            : belowHeight + (belowHeight > 0 ? 4 : 0),
       );
       final fixed = upper + 2 * _slotGap;
       final least = 8 + fixed + leastPrompt + leastLower + leastRows.sum;
       final mostPrompt = max(160.0, leastPrompt);
-      final mostLower = max(crowded ? 0.0 : 102.0, leastLower);
+      final mostLower = max(crowded ? 0.0 : 134.0, leastLower);
       final most = 20 + fixed + mostPrompt + mostLower + mostRows.sum;
       final roomy = ((room - least) / (most - least)).clamp(0.0, 1.0);
       double between(double from, double to) => from + (to - from) * roomy;
       // Tall screens share what is left above the page and above the options.
       final spare = max(0.0, room - most) / 2;
       final prompt = between(leastPrompt, mostPrompt);
+      final promptSize = faces.promptIsJapanese
+          ? min(152.0, prompt * 0.95)
+          : glossSize(84, leastGloss, prompt);
 
       layout = _QuestionLayout(
         top: between(8, 20) + spare,
         sheet: sheet,
         upper: upper,
         prompt: prompt,
-        promptSize: faces.promptIsJapanese
-            ? min(152, prompt * 0.95)
-            : glossSize(84, leastGloss, prompt),
+        promptText: faces.promptIsJapanese
+            ? card.prompt
+            : keepPairs(
+                context,
+                card.prompt,
+                promptStyle.copyWith(fontSize: promptSize),
+                maxWidth: width,
+                textScaler: TextScaler.noScaling,
+              ),
+        promptSize: promptSize,
         lower: between(leastLower, mostLower) + spare,
+        below: belowOf(faces.lower),
         options: [
           for (final (index, row) in leastRows.indexed)
             between(row, mostRows[index]),
         ],
+        optionTexts: options,
         optionStyle: style,
         bar: bar,
         crowded: crowded,
       );
-      if (least <= room &&
-          (scale < 0.8 ||
-              faces.answerIsJapanese ||
-              card.options.every(
-                (option) =>
-                    _keepsWords(context, option, style, optionWidth, null),
-              ))) {
-        break;
-      }
+      if (least <= room) break;
     }
     return layout;
   }
@@ -580,9 +751,12 @@ class _QuestionLayout {
   final Size sheet;
   final double upper;
   final double prompt;
+  final String promptText;
   final double promptSize;
   final double lower;
+  final _Below below;
   final List<double> options;
+  final List<String> optionTexts;
   final TextStyle optionStyle;
   final double bar;
 
@@ -600,21 +774,6 @@ extension on List<double> {
   double get sum => fold(0, (total, value) => total + value);
 }
 
-/// Whether [text] wraps in [width] without splitting a word.
-bool _keepsWords(
-  BuildContext context,
-  String text,
-  TextStyle style,
-  double width,
-  TextScaler? textScaler,
-) => text
-    .split(' ')
-    .every(
-      (word) =>
-          measureText(context, word, style, textScaler: textScaler).width <=
-          width,
-    );
-
 /// The largest size at which [text] fits [box] without splitting a word.
 double _largestSize(
   BuildContext context,
@@ -627,7 +786,13 @@ double _largestSize(
   const unscaled = TextScaler.noScaling;
   for (var size = largest; size > smallest; size -= 2) {
     final sized = style.copyWith(fontSize: size);
-    if (_keepsWords(context, text, sized, box.width, unscaled) &&
+    if (keepsWords(
+          context,
+          text,
+          sized,
+          maxWidth: box.width,
+          textScaler: unscaled,
+        ) &&
         measureText(
               context,
               text,
@@ -717,9 +882,17 @@ class _Explanation extends StatelessWidget {
 }
 
 class _Prompt extends StatelessWidget {
-  const _Prompt(this.text, {required this.japanese, required this.style});
+  const _Prompt(
+    this.text, {
+    required this.shown,
+    required this.japanese,
+    required this.style,
+  });
 
   final String text;
+
+  /// [text] as it is painted, see [keepPairs].
+  final String shown;
   final bool japanese;
 
   /// Its size already follows the device's text size.
@@ -728,7 +901,8 @@ class _Prompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = Text(
-      text,
+      shown,
+      semanticsLabel: text,
       key: const Key('review.prompt'),
       maxLines: japanese ? 1 : null,
       textScaler: TextScaler.noScaling,
@@ -749,6 +923,7 @@ class _Option extends StatelessWidget {
     super.key,
     required this.number,
     required this.label,
+    required this.shown,
     required this.japanese,
     required this.style,
     required this.textScaler,
@@ -762,6 +937,9 @@ class _Option extends StatelessWidget {
 
   final int number;
   final String label;
+
+  /// [label] as it is painted, see [keepPairs].
+  final String shown;
   final bool japanese;
   final TextStyle style;
   final TextScaler? textScaler;
@@ -777,7 +955,8 @@ class _Option extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Text(
-      label,
+      shown,
+      semanticsLabel: label,
       maxLines: japanese ? 1 : null,
       textScaler: textScaler,
       style: style.copyWith(
@@ -849,19 +1028,19 @@ class _Option extends StatelessWidget {
                 ),
                 if (answered && isAnswer)
                   Positioned(
-                    left: 27,
-                    top: -6,
-                    height: height + 12,
+                    left: 29,
+                    top: -11,
+                    height: height + 20,
                     width: min(
                       measureText(
                             context,
-                            label,
+                            shown,
                             style,
                             maxWidth: japanese ? double.infinity : textRoom,
                             textScaler: textScaler,
                           ).width +
                           70,
-                      box.maxWidth - 27,
+                      box.maxWidth - 29,
                     ),
                     child: IgnorePointer(
                       child: PenMark.right(

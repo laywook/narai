@@ -778,13 +778,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get coverAnswers => 'Tutup bacaan dan arti';
-
-  @override
-  String get coverOnHelp => 'Ketuk lembar merah untuk melihatnya';
-
-  @override
-  String get coverOffHelp => 'Uji dirimu sebelum mulai ulasan';
+  String get coverAnswers => 'Geser, tutup semua jawaban';
 
   @override
   String showAnswer(String word) {
@@ -970,4 +964,18 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get deckNameHint => 'Misalnya JLPT N5';
+
+  @override
+  String get openAnswers => 'Geser, buka semua jawaban';
+
+  @override
+  String get slideSheet => 'Geser';
+
+  @override
+  String get slideSheetHint => 'atau per kata';
+
+  @override
+  String editEntryOf(String word) {
+    return 'Ubah $word';
+  }
 }

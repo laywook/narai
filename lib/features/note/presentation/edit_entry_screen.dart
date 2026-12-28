@@ -343,7 +343,7 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen>
           }
           // The form is saved, so leave without the unsaved-changes check.
           final navigator = Navigator.of(context);
-          if (navigator.canPop()) navigator.pop();
+          if (navigator.canPop()) navigator.pop(true);
       }
     } catch (_) {
       if (!mounted) return;
@@ -831,7 +831,7 @@ class _DecoyGroup extends StatelessWidget {
                 face: face,
                 family: questionFamily,
                 size: face == Face.kanji ? 26 : 24,
-                glossSize: 21,
+                glossSizes: const [21],
                 color: context.semanticColors.pen,
               ),
             ],

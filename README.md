@@ -4,7 +4,7 @@ Japanese vocabulary flashcards that you answer by choosing, not by grading
 yourself. Made for Indonesian speakers, with English supported too.
 
 <p>
-  <img src="docs/screenshots/words.png" width="30%" alt="A deck of six JLPT N5 words, with red sheets over the readings and meanings; one is slid aside to show them">
+  <img src="docs/screenshots/words.png" width="30%" alt="A deck of six JLPT N5 words, with one red sheet over the readings and meanings; it is cut away at one word to show them">
   <img src="docs/screenshots/question.png" width="30%" alt="A review question: choose the reading of 友達 from four similar readings">
   <img src="docs/screenshots/answer.png" width="30%" alt="The correct answer circled in red pen, with the meaning, an example sentence and a Next button">
 </p>

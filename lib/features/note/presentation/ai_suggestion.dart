@@ -7,6 +7,7 @@ import '../../../core/theme/question_font.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/ai_consent_dialog.dart';
 import '../../../core/widgets/form_row.dart';
+import '../../../core/widgets/page_body.dart';
 import '../../llm/domain/enrich.dart';
 import '../../llm/domain/llm.dart';
 import '../../settings/presentation/providers.dart';
@@ -140,8 +141,38 @@ class _AiSuggestionSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final line = BorderSide(color: theme.colorScheme.outlineVariant);
+    // Announced, because it takes the place of the pressed button.
+    final gloss = MergeSemantics(
+      child: Semantics(
+        liveRegion: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              suggestion.gloss,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: context.semanticColors.pen,
+              ),
+            ),
+            Text(
+              l10n.aiSuggestion,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final accept = FilledButton(
+      key: _acceptSuggestionButton,
+      onPressed: onAccept,
+      child: Text(l10n.useSuggestion),
+    );
 
     return Container(
+      constraints: const BoxConstraints(minHeight: 192),
+      margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.symmetric(vertical: 18),
       decoration: BoxDecoration(
         border: Border(top: line, bottom: line),
@@ -149,43 +180,20 @@ class _AiSuggestionSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // A long meaning or large text moves the button below it.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 8,
-            children: [
-              // Announced, because it takes the place of the pressed button.
-              MergeSemantics(
-                child: Semantics(
-                  liveRegion: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        suggestion.gloss,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          color: context.semanticColors.pen,
-                        ),
-                      ),
-                      Text(
-                        l10n.aiSuggestion,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              FilledButton(
-                key: _acceptSuggestionButton,
-                onPressed: onAccept,
-                child: Text(l10n.useSuggestion),
-              ),
-            ],
-          ),
+          // Large text moves the button below the Gloss.
+          if (usesLargeText(context)) ...[
+            gloss,
+            const SizedBox(height: 8),
+            Align(alignment: AlignmentDirectional.centerStart, child: accept),
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 16,
+              children: [
+                Expanded(child: gloss),
+                accept,
+              ],
+            ),
           if (suggestion.example.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 10),

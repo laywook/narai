@@ -178,7 +178,9 @@ class _AnswerRow extends StatelessWidget {
       answer.card.prompt,
       face: card.promptFace,
       family: questionFamily,
-      size: 28,
+      size: 29,
+      shortGlossSize: 21,
+      glossSizes: const [16, 14, 13],
     );
     final result = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,7 +189,9 @@ class _AnswerRow extends StatelessWidget {
           answer.card.answer,
           face: card.answerFace,
           family: questionFamily,
-          size: 20,
+          size: 19,
+          shortGlossSize: 17,
+          glossSizes: const [16, 14, 13],
           color: pen,
         ),
         if (!correct)
@@ -199,7 +203,7 @@ class _AnswerRow extends StatelessWidget {
               face: card.answerFace,
               family: questionFamily,
               size: 16,
-              glossSize: 15,
+              glossSizes: const [15, 14, 13],
               color: scheme.onSurfaceVariant,
               struck: true,
             ),
@@ -214,16 +218,21 @@ class _AnswerRow extends StatelessWidget {
         Grade.good => l10n.gradeGood,
         Grade.easy => l10n.gradeEasy,
       },
-      style: theme.textTheme.bodyMedium?.copyWith(
+      style: theme.textTheme.labelSmall?.copyWith(
         color: again ? pen : scheme.onSurfaceVariant,
-        fontWeight: again ? FontWeight.w700 : null,
       ),
+    );
+    final mark = SizedBox.square(
+      dimension: 26,
+      child: correct
+          ? PenMark.right(strokeWidth: 3, semanticLabel: l10n.correct)
+          : PenMark.wrong(strokeWidth: 3.2, semanticLabel: l10n.wrongAnswer),
     );
 
     return MergeSemantics(
       child: Container(
         constraints: const BoxConstraints(minHeight: 66),
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: 9),
         decoration: BoxDecoration(
           border: Border(
             top: first
@@ -231,34 +240,30 @@ class _AnswerRow extends StatelessWidget {
                 : BorderSide(color: scheme.outlineVariant),
           ),
         ),
-        child: Row(
-          children: [
-            SizedBox.square(
-              dimension: 26,
-              child: correct
-                  ? PenMark.right(strokeWidth: 3, semanticLabel: l10n.correct)
-                  : PenMark.wrong(
-                      strokeWidth: 3.2,
-                      semanticLabel: l10n.wrongAnswer,
+        child: usesLargeText(context)
+            ? Row(
+                spacing: 14,
+                children: [
+                  mark,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [prompt, result, grade],
                     ),
-            ),
-            const SizedBox(width: 14),
-            if (usesLargeText(context))
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [prompt, result, grade],
-                ),
+                  ),
+                ],
               )
-            else ...[
-              SizedBox(width: 110, child: prompt),
-              const SizedBox(width: 12),
-              Expanded(child: result),
-              const SizedBox(width: 12),
-              grade,
-            ],
-          ],
-        ),
+            : Row(
+                spacing: 10,
+                children: [
+                  SizedBox(
+                    width: MediaQuery.textScalerOf(context).scale(44),
+                    child: Column(spacing: 2, children: [mark, grade]),
+                  ),
+                  SizedBox(width: 118, child: prompt),
+                  Expanded(child: result),
+                ],
+              ),
       ),
     );
   }

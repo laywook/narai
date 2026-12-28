@@ -1442,20 +1442,8 @@ abstract class AppLocalizations {
   /// No description provided for @coverAnswers.
   ///
   /// In id, this message translates to:
-  /// **'Tutup bacaan dan arti'**
+  /// **'Geser, tutup semua jawaban'**
   String get coverAnswers;
-
-  /// No description provided for @coverOnHelp.
-  ///
-  /// In id, this message translates to:
-  /// **'Ketuk lembar merah untuk melihatnya'**
-  String get coverOnHelp;
-
-  /// No description provided for @coverOffHelp.
-  ///
-  /// In id, this message translates to:
-  /// **'Uji dirimu sebelum mulai ulasan'**
-  String get coverOffHelp;
 
   /// No description provided for @showAnswer.
   ///
@@ -1726,6 +1714,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Misalnya JLPT N5'**
   String get deckNameHint;
+
+  /// No description provided for @openAnswers.
+  ///
+  /// In id, this message translates to:
+  /// **'Geser, buka semua jawaban'**
+  String get openAnswers;
+
+  /// No description provided for @slideSheet.
+  ///
+  /// In id, this message translates to:
+  /// **'Geser'**
+  String get slideSheet;
+
+  /// No description provided for @slideSheetHint.
+  ///
+  /// In id, this message translates to:
+  /// **'atau per kata'**
+  String get slideSheetHint;
+
+  /// No description provided for @editEntryOf.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah {word}'**
+  String editEntryOf(String word);
 }
 
 class _AppLocalizationsDelegate

@@ -458,9 +458,7 @@
       }
     }
   },
-  "coverAnswers": "Tutup bacaan dan arti",
-  "coverOnHelp": "Ketuk lembar merah untuk melihatnya",
-  "coverOffHelp": "Uji dirimu sebelum mulai ulasan",
+  "coverAnswers": "Geser, tutup semua jawaban",
   "showAnswer": "Lihat jawaban {word}",
   "@showAnswer": {
     "placeholders": {
@@ -605,5 +603,16 @@
   "welcomeNext": "Lanjut",
   "firstDeckTitle": "Buat dek pertamamu",
   "firstDeckHelp": "Kamu bisa mulai menambah kata sambil menunggu kamus.",
-  "deckNameHint": "Misalnya JLPT N5"
+  "deckNameHint": "Misalnya JLPT N5",
+  "openAnswers": "Geser, buka semua jawaban",
+  "slideSheet": "Geser",
+  "slideSheetHint": "atau per kata",
+  "editEntryOf": "Ubah {word}",
+  "@editEntryOf": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  }
 }

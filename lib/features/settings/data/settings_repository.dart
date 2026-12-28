@@ -52,7 +52,6 @@ class DriftSettingsRepository implements SettingsRepository {
           QuestionFont.values.asNameMap()[values[SettingsKeys.questionFont]] ??
           defaults.questionFont,
       autoAdvance: values[SettingsKeys.autoAdvance] == 'true',
-      coverAnswers: values[SettingsKeys.coverAnswers] != 'false',
     );
   }
 
@@ -73,7 +72,6 @@ class DriftSettingsRepository implements SettingsRepository {
       }
       await _put(SettingsKeys.questionFont, settings.questionFont.name);
       await _put(SettingsKeys.autoAdvance, '${settings.autoAdvance}');
-      await _put(SettingsKeys.coverAnswers, '${settings.coverAnswers}');
     });
   }
 

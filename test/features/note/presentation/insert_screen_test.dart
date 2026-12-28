@@ -405,7 +405,8 @@ void main() {
 
       expect(find.text('Kelas kata: kata benda, kata sifat'), findsOneWidget);
       expect(find.text('Biasanya kana'), findsOneWidget);
-      expect(find.text('Kamus: a lot'), findsOneWidget);
+      // A long definition must not push the form down.
+      expect(tester.widget<Text>(find.text('Kamus: a lot')).maxLines, 2);
     },
   );
 
@@ -565,6 +566,32 @@ void main() {
     );
     expect(client.last?.task, LlmTask.enrich);
     expect(textOf(tester, _glossField), isEmpty);
+  });
+
+  testWidgets('a long suggested meaning wraps beside its button', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const gloss = 'cukup; bagus; tidak usah (menolak dengan halus)';
+    await tester.pumpWidget(
+      app(llm: FakeLlmClient(_enrichJson.replaceFirst('kucing', gloss))),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(_kanjiField), '猫');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(_suggestButton));
+    await tester.tap(find.byKey(_suggestButton));
+    await tester.pumpAndSettle();
+
+    final meaning = tester.getRect(find.text(gloss));
+    final button = tester.getRect(find.byKey(_acceptSuggestionButton));
+    expect(button.top, meaning.top);
+    expect(button.left, greaterThan(meaning.left + 100));
+    expect(meaning.height, greaterThan(button.height));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Suggest asks for AI consent before the first call', (

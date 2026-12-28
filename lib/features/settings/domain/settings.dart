@@ -29,7 +29,6 @@ abstract final class SettingsKeys {
   static const language = 'app_language';
   static const questionFont = 'question_font';
   static const autoAdvance = 'auto_advance';
-  static const coverAnswers = 'cover_answers';
   static const reminderEnabled = 'reminder_enabled';
   static const reminderTime = 'reminder_time';
 }
@@ -49,7 +48,6 @@ class AppSettings {
     this.language,
     this.questionFont = QuestionFont.mincho,
     this.autoAdvance = false,
-    this.coverAnswers = true,
   });
 
   final int roundSize;
@@ -78,9 +76,6 @@ class AppSettings {
   /// Whether a correct answer moves to the next Card by itself.
   final bool autoAdvance;
 
-  /// Whether a Deck's list hides Readings and Glosses under red strips.
-  final bool coverAnswers;
-
   AppSettings copyWith({
     int? roundSize,
     int? dayBoundaryHour,
@@ -94,7 +89,6 @@ class AppSettings {
     AppLanguage? language,
     QuestionFont? questionFont,
     bool? autoAdvance,
-    bool? coverAnswers,
   }) => AppSettings(
     roundSize: roundSize ?? this.roundSize,
     dayBoundaryHour: dayBoundaryHour ?? this.dayBoundaryHour,
@@ -108,7 +102,6 @@ class AppSettings {
     language: language ?? this.language,
     questionFont: questionFont ?? this.questionFont,
     autoAdvance: autoAdvance ?? this.autoAdvance,
-    coverAnswers: coverAnswers ?? this.coverAnswers,
   );
 }
 

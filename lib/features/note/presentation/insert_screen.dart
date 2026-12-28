@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
@@ -363,6 +363,8 @@ class _InsertScreenState extends ConsumerState<InsertScreen> with AiSuggestion {
     final family = ref.watch(questionFamilyProvider);
     final quiet = Theme.of(context).textTheme.bodyMedium
         ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    // Large text shows the whole definition.
+    final shortHint = _hint != null && !usesLargeText(context);
     final typedDecoys = [
       for (final decoy in _decoys)
         if (decoy.text.trim().isNotEmpty) decoy.text.trim(),
@@ -452,6 +454,8 @@ class _InsertScreenState extends ConsumerState<InsertScreen> with AiSuggestion {
                   _hint == null
                       ? l10n.glossLanguageHelp(widget.deck.language.name)
                       : l10n.dictionaryHint(_hint!),
+                  maxLines: shortHint ? 2 : null,
+                  overflow: shortHint ? TextOverflow.ellipsis : null,
                   style: quiet,
                 ),
                 if (_partOfSpeech.isNotEmpty)

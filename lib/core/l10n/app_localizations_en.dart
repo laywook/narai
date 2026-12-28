@@ -820,13 +820,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get coverAnswers => 'Cover readings and meanings';
-
-  @override
-  String get coverOnHelp => 'Tap a red sheet to look under it';
-
-  @override
-  String get coverOffHelp => 'Test yourself before you review';
+  String get coverAnswers => 'Slide, cover all answers';
 
   @override
   String showAnswer(String word) {
@@ -1017,4 +1011,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deckNameHint => 'For example, JLPT N5';
+
+  @override
+  String get openAnswers => 'Slide, show all answers';
+
+  @override
+  String get slideSheet => 'Slide';
+
+  @override
+  String get slideSheetHint => 'or one word';
+
+  @override
+  String editEntryOf(String word) {
+    return 'Edit $word';
+  }
 }
