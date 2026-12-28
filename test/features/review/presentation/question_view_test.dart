@@ -276,6 +276,182 @@ void main() {
     });
   }
 
+  SessionCard longCard(
+    Face answer,
+    String word,
+    List<String> decoys,
+  ) => SessionCard(
+    card: Card(id: 1, entryId: 1, promptFace: Face.kanji, answerFace: answer),
+    entry: Entry(
+      id: 1,
+      kanji: '結構',
+      reading: answer == Face.reading ? word : 'けっこう',
+      gloss: answer == Face.gloss ? word : 'cukup; bagus',
+      glossLanguage: GlossLanguage.id,
+      exampleJa: 'いいえ、もう結構です。',
+      exampleTr: 'Tidak, terima kasih, sudah cukup.',
+    ),
+    decoySet: DecoySet(id: 1, entryId: 1, answerFace: answer, decoys: decoys),
+    random: Random(1),
+  );
+
+  testWidgets('four answers share one size, set by the longest', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 844));
+    // The size of the painted text, after any shrinking to fit.
+    Set<double> heights(SessionCard card) => {
+      for (final option in card.options)
+        tester.getRect(find.text(option)).height,
+    };
+    Set<double?> sizes(SessionCard card) => {
+      for (final option in card.options)
+        tester.widget<Text>(find.text(option)).style!.fontSize,
+    };
+
+    final readings = longCard(Face.reading, 'いっしょうけんめい', [
+      'けんめい',
+      'いっしょけんめい',
+      'いっしょう',
+    ]);
+    await pump(tester, readings);
+    expect(heights(readings), hasLength(1));
+    expect(sizes(readings).single, closeTo(240 / 9, 0.1));
+
+    for (final (word, decoys, size) in [
+      ('cukup', ['kurang', 'penting', 'sibuk'], 23.0),
+      (
+        'menggantung; memakai kacamata',
+        ['melepas', 'membuka', 'memotong'],
+        19.0,
+      ),
+      (
+        'cukup; bagus; tidak usah (menolak dengan halus)',
+        ['kurang', 'penting', 'sibuk'],
+        19.0,
+      ),
+    ]) {
+      final card = longCard(Face.gloss, word, decoys);
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, card);
+      expect(sizes(card), {size}, reason: word);
+      for (var i = 0; i < 4; i++) {
+        final row = find.byKey(Key('review.option.$i'));
+        expect(tester.getSize(row).height, 68, reason: '$word $i');
+      }
+    }
+  });
+
+  testWidgets('a long meaning and its example fit above the answers', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 844));
+    const gloss = 'cukup; bagus; tidak usah (menolak dengan halus)';
+    const example = 'いいえ、もう結構です。';
+    const translation = 'Tidak, terima kasih, sudah cukup.';
+    final card = longCard(Face.gloss, gloss, ['kurang', 'penting', 'sibuk']);
+    await pump(tester, card, chosen: 'kurang');
+    await tester.pumpAndSettle();
+
+    final meaning = tester.getRect(find.text(gloss).first);
+    final options = top(tester, reviewOption(card.options.first));
+    expect(meaning.bottom, lessThan(top(tester, find.text(example))));
+    expect(
+      tester.getRect(find.text(translation)).bottom,
+      lessThanOrEqualTo(options),
+    );
+    // They step down together, within the space every Card keeps for them.
+    expect(tester.widget<Text>(find.text(gloss).first).style!.fontSize, 19);
+    expect(
+      tester.getRect(find.text(translation)).bottom - meaning.top,
+      lessThanOrEqualTo(130),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the text under the prompt gives way step by step', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 844));
+    SessionCard card(String gloss, String example) => SessionCard(
+      card: const Card(
+        id: 1,
+        entryId: 1,
+        promptFace: Face.kanji,
+        answerFace: Face.reading,
+      ),
+      entry: Entry(
+        id: 1,
+        kanji: '会社',
+        reading: 'かいしゃ',
+        gloss: gloss,
+        glossLanguage: GlossLanguage.id,
+        exampleJa: example,
+        exampleTr: _exampleTr,
+      ),
+      decoySet: const DecoySet(
+        id: 1,
+        entryId: 1,
+        answerFace: Face.reading,
+        decoys: ['かいしや', 'がいしゃ', 'かしゃ'],
+      ),
+      random: Random(1),
+    );
+    double? size(String text) =>
+        tester.widget<Text>(find.text(text)).style!.fontSize;
+
+    // A Japanese sentence may break anywhere, so two lines are enough for it.
+    const sentence = '父は毎朝七時に家を出て、電車で会社に行きます。';
+    await pump(tester, card('kantor', sentence), chosen: 'かいしゃ');
+    await tester.pumpAndSettle();
+    expect([size('kantor'), size(sentence), size(_exampleTr)], [25, 17, 15]);
+
+    // The translation goes last, when a typed Gloss leaves it no room.
+    final gloss = List.filled(12, 'perusahaan besar').join('; ');
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, card(gloss, sentence), chosen: 'かいしゃ');
+    await tester.pumpAndSettle();
+    expect(find.text(sentence), findsOneWidget);
+    expect(find.text(_exampleTr), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a pair stays on one line, or breaks at its hyphen', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 844));
+    final card = longCard(Face.gloss, 'tidak ada apa-apa, berbondong-bondong', [
+      'kurang',
+      'penting',
+      'sibuk',
+    ]);
+    for (final (text, kept) in [
+      (1.0, 'tidak ada apa-\u2060apa, berbondong-\u2060bondong'),
+      // Too wide at this size: without the hyphen it would split anywhere.
+      (2.0, 'tidak ada apa-\u2060apa, berbondong-bondong'),
+    ]) {
+      screen(tester, const Size(390, 844), text: text);
+      await pump(tester, card);
+      expect(find.text(kept), findsOneWidget, reason: '$text');
+    }
+  });
+
+  testWidgets('a long card on a small phone loses nothing', (tester) async {
+    screen(tester, const Size(360, 560));
+    final card = longCard(
+      Face.gloss,
+      'cukup; bagus; tidak usah (menolak dengan halus); lumayan juga',
+      ['kurang', 'penting', 'sibuk'],
+    );
+    await pump(tester, card, chosen: 'kurang');
+    await tester.pumpAndSettle();
+    final translation = find.text('Tidak, terima kasih, sudah cukup.');
+    await tester.ensureVisible(translation);
+    await tester.pumpAndSettle();
+    expect(translation.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the sheet slides away or lands on the bar', (tester) async {
     const size = Size(390, 844);
     screen(tester, size);

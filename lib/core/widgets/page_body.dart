@@ -6,6 +6,12 @@ import 'package:material_ui/material_ui.dart';
 bool usesLargeText(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(10) > 13;
 
+/// [duration], or none when the device reduces motion.
+Duration motion(BuildContext context, int milliseconds) =>
+    MediaQuery.disableAnimationsOf(context)
+    ? Duration.zero
+    : Duration(milliseconds: milliseconds);
+
 /// Keeps a screen's content inside the safe area and, on tablets and in
 /// landscape, no wider than is comfortable to read.
 class PageBody extends StatelessWidget {

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/di/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/theme/question_font.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../../core/widgets/paper_stack.dart';
@@ -34,8 +35,9 @@ class FinishView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return ListView(
-      padding: PageBody.gutters(context).copyWith(top: 16, bottom: 24),
+    final gutters = PageBody.gutters(context);
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
           header: true,
@@ -52,16 +54,33 @@ class FinishView extends StatelessWidget {
             height: 30 / 21,
           ),
         ),
-        const SizedBox(height: 44),
         if (missed.isNotEmpty) ...[
+          const SizedBox(height: 40),
           _MissedWords(
             deck: deck,
             missed: missed,
             questionFamily: questionFamily,
           ),
-          const SizedBox(height: 32),
         ],
-        SessionSeal(size: 146, averageMs: totals.averageMs),
+      ],
+    );
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: gutters.copyWith(top: 16),
+          sliver: SliverToBoxAdapter(child: words),
+        ),
+        // The seal closes the page: at its foot, or after a long list.
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
+            padding: gutters.copyWith(top: 34, bottom: 24),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: SessionSeal(size: 146, averageMs: totals.averageMs),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -252,9 +271,10 @@ class _MissedRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final quiet = theme.colorScheme.onSurfaceVariant;
+    final quiet = theme.textTheme.bodyMedium!.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final pen = context.semanticColors.pen;
-    final large = usesLargeText(context);
     final word = FaceText(
       entry.kanji,
       face: Face.kanji,
@@ -279,56 +299,53 @@ class _MissedRow extends StatelessWidget {
           size: 17,
           color: pen,
         ),
+        const SizedBox(height: 2),
+        Text.rich(
+          TextSpan(
+            text: '${l10n.yourChoice} ',
+            children: [
+              TextSpan(
+                text: chosen,
+                style: struckText(
+                  chosenFace == Face.gloss
+                      ? quiet
+                      : studyTextStyle(
+                          questionFamily,
+                          size: 17,
+                          line: 22,
+                          color: quiet.color,
+                        ),
+                ),
+              ),
+            ],
+          ),
+          style: quiet,
+        ),
       ],
     );
-    final choice = Column(
-      crossAxisAlignment: large
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.end,
-      children: [
-        Text(
-          l10n.yourChoice,
-          style: theme.textTheme.bodySmall?.copyWith(color: quiet),
-        ),
-        FaceText(
-          chosen,
-          face: chosenFace,
-          family: questionFamily,
-          size: 18,
-          color: quiet,
-          struck: true,
-        ),
-      ],
-    );
-
     return Semantics(
       button: true,
       onTapHint: l10n.editEntry,
       child: InkWell(
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 96),
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          constraints: const BoxConstraints(minHeight: 100),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(color: theme.colorScheme.outlineVariant),
             ),
           ),
-          child: large
+          child: usesLargeText(context)
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [word, meaning, choice],
+                  children: [word, meaning],
                 )
               : Row(
+                  spacing: 8,
                   children: [
-                    SizedBox(width: 100, child: word),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 104, child: word),
                     Expanded(child: meaning),
-                    const SizedBox(width: 12),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 110),
-                      child: choice,
-                    ),
                   ],
                 ),
         ),

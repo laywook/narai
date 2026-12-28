@@ -130,9 +130,7 @@ void main() {
     tester,
   ) async {
     final repository = DriftSettingsRepository(db);
-    await repository.save(
-      const AppSettings(autoAdvance: true, coverAnswers: false),
-    );
+    await repository.save(const AppSettings(autoAdvance: true, roundSize: 5));
     await pumpSettings(tester);
 
     await tester.tap(find.byKey(const Key('settings.save')));
@@ -140,6 +138,6 @@ void main() {
 
     final stored = await repository.load();
     expect(stored.autoAdvance, isTrue);
-    expect(stored.coverAnswers, isFalse);
+    expect(stored.roundSize, 5);
   });
 }

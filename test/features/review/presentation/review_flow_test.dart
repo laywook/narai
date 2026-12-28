@@ -613,10 +613,10 @@ void main() {
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
 
-    // Each attempt shows its prompt, its answer and its Grade side by side.
+    // Each Review shows its Grade, its prompt and its answer side by side.
     Rect first(String text) => tester.getRect(find.text(text).first);
+    expect(first('猫').left, greaterThan(first('Again').right));
     expect(first('kucing').left, greaterThan(first('猫').right));
-    expect(first('Again').left, greaterThan(first('kucing').right));
     // The wrong choice is struck out below the answer.
     expect(first('anjing').top, greaterThanOrEqualTo(first('kucing').bottom));
     expect(
@@ -624,7 +624,7 @@ void main() {
       TextDecoration.lineThrough,
     );
 
-    // Both attempts are listed; the wrong one comes first.
+    // Both Reviews are listed; the wrong one comes first.
     expect(find.text('猫'), findsNWidgets(2));
     expect(first('Again').top, lessThan(first('Good').top));
   });
@@ -675,7 +675,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Session finished'), findsOneWidget);
-    expect(find.byType(HankoStamp), findsOneWidget);
+    // The seal stands at the foot of the page.
+    final seal = tester.getRect(find.byType(HankoStamp));
+    final done = tester.getRect(find.byKey(const Key('review.done')));
+    expect(done.top - seal.bottom, inInclusiveRange(0, 40));
     await tester.tap(find.byKey(const Key('review.done')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('deck.startReview')), findsOneWidget);
@@ -699,8 +702,11 @@ void main() {
 
     expect(find.text('1 of 3 correct'), findsOneWidget);
     expect(find.text('1 word you got wrong'), findsOneWidget);
-    expect(find.text('burung'), findsOneWidget);
-    expect(find.text('anjing'), findsNothing);
+    final choice = tester.getRect(find.text('Your choice burung'));
+    final gloss = tester.getRect(find.text('kucing'));
+    expect(choice.top, greaterThanOrEqualTo(gloss.bottom));
+    expect(choice.left, gloss.left);
+    expect(find.textContaining('anjing'), findsNothing);
 
     // Edit saves what it is given, so it must not get this session's copy.
     await db

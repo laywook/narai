@@ -7,20 +7,19 @@ import '../../../core/di/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/widgets/action_bar.dart';
-import '../../../core/widgets/answer_oval.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/load_error.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../note/domain/entry.dart';
 import '../../note/domain/repositories.dart';
-import '../../settings/domain/settings.dart';
 import '../../settings/presentation/providers.dart';
 import '../domain/deck.dart';
+import 'answer_sheet.dart';
 import 'entry_row.dart';
 import 'providers.dart';
 
-/// A Deck's words. Red strips can cover their Readings and Glosses, so the
-/// list doubles as a self-test before a Review.
+/// A Deck's words. A red sheet covers their Readings and Glosses, so the list
+/// doubles as a self-test before a Review.
 class DeckScreen extends ConsumerStatefulWidget {
   const DeckScreen({super.key, required this.deck});
 
@@ -30,22 +29,22 @@ class DeckScreen extends ConsumerStatefulWidget {
   ConsumerState<DeckScreen> createState() => _DeckScreenState();
 }
 
-class _DeckScreenState extends ConsumerState<DeckScreen> {
+class _DeckScreenState extends ConsumerState<DeckScreen>
+    with SingleTickerProviderStateMixin {
   final _search = TextEditingController();
 
   /// While searching, Back closes the search before it leaves the page.
   LocalHistoryEntry? _searching;
 
-  /// The switch as just tapped, ahead of the saved setting.
-  bool? _covered;
-
-  /// Entries whose strip is lifted on its own.
-  final _lifted = <int>{};
+  /// Covers every answer again on each visit.
+  late final _sheet = AnswerSheet(this);
+  final _listKey = GlobalKey();
 
   Deck get _deck => widget.deck;
 
   @override
   void dispose() {
+    _sheet.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -61,24 +60,17 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
     setState(() => _searching = entry);
   }
 
-  Future<void> _setCovered(bool covered) async {
-    setState(() {
-      _covered = covered;
-      _lifted.clear();
-    });
-    try {
-      final repository = ref.read(settingsRepositoryProvider);
-      final settings = await repository.load();
-      await repository.save(settings.copyWith(coverAnswers: covered));
-      if (mounted) ref.invalidate(appSettingsProvider);
-    } catch (_) {
-      if (mounted) _show(AppLocalizations.of(context).settingsSaveError);
-    }
+  Future<Object?> _open(String route, Object arguments) async {
+    final result = await Navigator.of(context)
+        .pushNamed(route, arguments: arguments);
+    if (mounted) _refresh();
+    return result;
   }
 
-  Future<void> _open(String route, Object arguments) async {
-    await Navigator.of(context).pushNamed(route, arguments: arguments);
-    if (mounted) _refresh();
+  Future<void> _edit(Deck deck, Entry entry) async {
+    final saved = await _open(Routes.editEntry, (deck: deck, entry: entry));
+    // The change is in sight.
+    if (mounted && saved == true) _sheet.open(entry.id);
   }
 
   void _refresh() {
@@ -196,27 +188,32 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
   Widget _list(Deck deck, List<EntryWithCards> entries) {
     final l10n = AppLocalizations.of(context);
     final questionFamily = ref.watch(questionFamilyProvider);
-    final settings =
-        ref.watch(appSettingsProvider).value ?? const AppSettings();
-    final covered = _covered ?? settings.coverAnswers;
+    // Matches must show why they match.
     final filtered = _search.text.trim().isNotEmpty;
-    final found = [
-      for (final item in entries)
-        if (item.entry.matches(_search.text)) item,
+    // A failure has a line of its own, which the sheet leaves free.
+    final rows = [
+      for (final EntryWithCards(:entry, :failedPools) in entries)
+        if (entry.matches(_search.text)) ...[
+          (entry: entry, failed: failedPools.isNotEmpty, failure: false),
+          if (failedPools.isNotEmpty)
+            (entry: entry, failed: true, failure: true),
+        ],
     ];
+    _sheet
+      ..keepOnly({for (final item in entries) item.entry.id})
+      ..travel =
+          MediaQuery.sizeOf(context).width -
+          AnswerSheetHeader.edge(context) -
+          AnswerSheetHeader.edgeInSight(context)
+      ..reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return CustomScrollView(
       slivers: [
         if (_searching == null)
           SliverToBoxAdapter(
-            child: _Header(
-              deck: deck,
-              entryCount: entries.length,
-              covered: covered,
-              onCovered: _setCovered,
-            ),
+            child: _Header(deck: deck, entryCount: entries.length),
           ),
-        if (found.isEmpty)
+        if (rows.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
             child: EmptyState(
@@ -229,39 +226,44 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
             ),
           )
         else ...[
-          // The search field brings a line of its own.
-          if (_searching == null)
-            SliverToBoxAdapter(
-              child: Container(
-                height: 2,
-                margin: PageBody.gutters(context).copyWith(top: 10),
-                color: Theme.of(context).colorScheme.onSurface,
+          if (!filtered)
+            PinnedHeaderSliver(
+              child: AnswerSheetHeader(
+                sheet: _sheet,
+                listKey: _listKey,
+                shareOf: (index) => rows[index].failure
+                    ? 1
+                    : _sheet.shown(rows[index].entry.id),
               ),
             ),
           SliverList.builder(
-            itemCount: found.length,
+            key: _listKey,
+            itemCount: rows.length,
             itemBuilder: (context, index) {
-              final EntryWithCards(:entry, :failedPools) = found[index];
-              final lifted = _lifted.contains(entry.id);
-              return EntryRow(
-                key: ValueKey(entry.id),
-                index: index,
-                entry: entry,
-                failed: failedPools.isNotEmpty,
-                questionFamily: questionFamily,
-                // Matches must show why they match.
-                strip: !covered || filtered
-                    ? StripPosition.away
-                    : lifted
-                    ? StripPosition.lifted
-                    : StripPosition.covering,
-                onEdit: () =>
-                    _open(Routes.editEntry, (deck: deck, entry: entry)),
-                onLift: () => setState(
-                  () =>
-                      lifted ? _lifted.remove(entry.id) : _lifted.add(entry.id),
-                ),
-                onRetry: () => _regenerate(entry),
+              final (:entry, :failed, :failure) = rows[index];
+              return Column(
+                key: ValueKey((entry.id, failure)),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (failure)
+                    _FailedDecoys(
+                      entryId: entry.id,
+                      onRetry: () => _regenerate(entry),
+                    )
+                  else
+                    EntryRow(
+                      entry: entry,
+                      questionFamily: questionFamily,
+                      sheet: filtered ? null : _sheet,
+                      onEdit: () => _edit(deck, entry),
+                    ),
+                  if (failure || !failed)
+                    Container(
+                      height: 1,
+                      margin: PageBody.gutters(context),
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
+                ],
               );
             },
           ),
@@ -273,53 +275,57 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.deck,
-    required this.entryCount,
-    required this.covered,
-    required this.onCovered,
-  });
+  const _Header({required this.deck, required this.entryCount});
 
   final Deck deck;
   final int entryCount;
-  final bool covered;
-  final ValueChanged<bool> onCovered;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: PageBody.gutters(context).copyWith(bottom: 18),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PageTitle(deck.name),
+        const SizedBox(height: 3),
+        Text(
+          AppLocalizations.of(context)
+              .deckSummary(entryCount, deck.language.name),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Says that some Decoys of the word above could not be made.
+class _FailedDecoys extends StatelessWidget {
+  const _FailedDecoys({required this.entryId, required this.onRetry});
+
+  final int entryId;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final quiet = text.bodyMedium?.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    );
     return Padding(
-      padding: PageBody.gutters(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: PageBody.gutters(context)
+          .copyWith(right: AnswerSheetHeader.edgeInSight(context) + 8),
+      child: Wrap(
+        spacing: 12,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          PageTitle(deck.name),
-          const SizedBox(height: 3),
-          Text(l10n.deckSummary(entryCount, deck.language.name), style: quiet),
-          if (entryCount > 0) ...[
-            const SizedBox(height: 15),
-            OvalChoice(
-              key: const Key('deck.cover'),
-              selected: covered,
-              ovalWidth: 24,
-              gap: 14,
-              onTap: () => onCovered(!covered),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.coverAnswers, style: text.titleSmall),
-                  Text(
-                    covered ? l10n.coverOnHelp : l10n.coverOffHelp,
-                    style: quiet,
-                  ),
-                ],
-              ),
-            ),
-          ],
+          Text(
+            l10n.decoyPoolFailed,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          TextButton(
+            key: Key('entry.retry.$entryId'),
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            onPressed: onRetry,
+            child: Text(l10n.retry),
+          ),
         ],
       ),
     );

@@ -1,282 +1,290 @@
 import 'dart:math';
-import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/question_font.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/measure_text.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../../core/widgets/red_sheet.dart';
 import '../../note/domain/entry.dart';
-import '../../review/presentation/review_text.dart';
+import 'answer_sheet.dart';
 
-/// Where a row's red strip is: over the answer, slid aside with its end still
-/// in reach, or off the page.
-enum StripPosition { covering, lifted, away }
-
-/// How far the strip reaches past the answer on both sides.
-const _overlap = 4.0;
-
-/// One word of a Deck. While its [strip] is in use, the word opens Edit and
-/// the answer beside it moves the strip; otherwise the whole row opens Edit.
+/// One word of a Deck. The word opens Edit, and the answer beside it slides
+/// the [sheet]. Without a sheet the whole row opens Edit.
 class EntryRow extends StatelessWidget {
   const EntryRow({
     super.key,
-    required this.index,
     required this.entry,
-    required this.failed,
     required this.questionFamily,
-    required this.strip,
+    required this.sheet,
     required this.onEdit,
-    required this.onLift,
-    required this.onRetry,
   });
 
-  final int index;
   final Entry entry;
-
-  /// Some of its Decoys could not be made.
-  final bool failed;
   final String? questionFamily;
-  final StripPosition strip;
+  final AnswerSheet? sheet;
   final VoidCallback onEdit;
-  final VoidCallback onLift;
-  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final gutters = PageBody.gutters(context);
+    // Clear of the sheet when it is slid away.
+    final right = max(
+      gutters.right,
+      AnswerSheetHeader.edgeInSight(context) + 12,
+    );
     // Large text puts the answer below the word instead of beside it.
     final stacked = usesLargeText(context);
+    final text = stacked || entry.kanji.length < 6
+        ? entry.kanji
+        : breakWord(entry.kanji);
+    final size = stacked ? 40.0 : _wordSize(text);
 
-    final word = Text(
-      entry.kanji,
-      maxLines: 1,
-      style: studyTextStyle(questionFamily, size: 40, line: 48),
-    );
-    final fittedWord = FittedBox(
+    Widget word = FittedBox(
       fit: BoxFit.scaleDown,
       alignment: AlignmentDirectional.centerStart,
-      child: word,
+      child: Text(
+        text,
+        // A line break of the layout's is not part of the word.
+        semanticsLabel: entry.kanji,
+        style: studyTextStyle(questionFamily, size: size, line: size * 1.2),
+      ),
     );
-    final answer = _Answer(
-      index: index,
+    Widget answer = _Answer(
       entry: entry,
       questionFamily: questionFamily,
-      strip: strip,
-      onLift: onLift,
-      // The answer reaches the screen's edge, where a lifted strip waits.
       padding: EdgeInsets.only(
-        left: stacked ? gutters.left : 0,
-        top: stacked ? 4 : 14,
-        right: gutters.right,
-        bottom: 15,
+        left: stacked ? gutters.left : 12,
+        top: stacked ? 4 : 13,
+        right: right,
+        bottom: 13,
       ),
+      maxWidth:
+          MediaQuery.sizeOf(context).width -
+          gutters.left -
+          (stacked ? 0 : AnswerSheetHeader.wordWidth + 12) -
+          right,
+      // A search result shows why it matches.
+      maxLines: stacked || sheet == null ? null : 4,
     );
+    if (sheet case final sheet?) {
+      word = _Word(word: entry.kanji, onTap: onEdit, child: word);
+      answer = _Covered(entry: entry, sheet: sheet, child: answer);
+    }
 
-    return Semantics(
-      container: true,
-      button: true,
-      child: InkWell(
-        onTap: onEdit,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (stacked) ...[
-              Padding(padding: gutters.copyWith(top: 14), child: fittedWord),
+    final row = stacked
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(padding: gutters.copyWith(top: 14), child: word),
               answer,
-            ] else
-              Stack(
-                children: [
-                  // First, so that it is read out before its answer.
-                  Positioned(
-                    left: gutters.left,
-                    top: 0,
-                    bottom: 0,
-                    width: 124,
-                    child: fittedWord,
-                  ),
-                  Padding(
-                    padding: EdgeInsets.only(left: gutters.left + 138),
-                    child: answer,
-                  ),
-                ],
+            ],
+          )
+        : Stack(
+            children: [
+              // First, so that it is read out before its answer.
+              Positioned(
+                left: gutters.left,
+                top: 0,
+                bottom: 0,
+                width: 126,
+                child: word,
               ),
-            if (failed)
               Padding(
-                padding: gutters,
-                child: Wrap(
-                  spacing: 12,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      l10n.decoyPoolFailed,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                    TextButton(
-                      key: Key('entry.retry.${entry.id}'),
-                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                      onPressed: onRetry,
-                      child: Text(l10n.retry),
-                    ),
-                  ],
+                padding: EdgeInsets.only(
+                  left: gutters.left + AnswerSheetHeader.wordWidth,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 79),
+                  child: answer,
                 ),
               ),
-            Container(
-              height: 1,
-              margin: gutters,
-              color: theme.colorScheme.outlineVariant,
-            ),
-          ],
-        ),
-      ),
+            ],
+          );
+    return sheet == null
+        ? Semantics(
+            container: true,
+            button: true,
+            child: InkWell(onTap: onEdit, child: row),
+          )
+        : row;
+  }
+
+  /// The size at which the longest line of [word] fits the 124 left of the
+  /// sheet.
+  static double _wordSize(String word) {
+    final lines = word.split('\n');
+    final longest = lines.map((line) => line.length).reduce(max);
+    return min(
+      lines.length > 1 ? 30 : 40,
+      (124 / max(1, longest)).floorToDouble(),
     );
   }
+}
+
+/// The word, dimmed while it is pressed.
+class _Word extends StatefulWidget {
+  const _Word({required this.word, required this.onTap, required this.child});
+
+  final String word;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  State<_Word> createState() => _WordState();
+}
+
+class _WordState extends State<_Word> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    excludeSemantics: true,
+    label: AppLocalizations.of(context).editEntryOf(widget.word),
+    onTap: widget.onTap,
+    child: InkWell(
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
+      onTap: widget.onTap,
+      onHighlightChanged: (pressed) => setState(() => _pressed = pressed),
+      child: Opacity(opacity: _pressed ? 0.55 : 1, child: widget.child),
+    ),
+  );
 }
 
 class _Answer extends StatelessWidget {
   const _Answer({
-    required this.index,
     required this.entry,
     required this.questionFamily,
-    required this.strip,
-    required this.onLift,
     required this.padding,
+    required this.maxWidth,
+    required this.maxLines,
   });
 
-  final int index;
   final Entry entry;
   final String? questionFamily;
-  final StripPosition strip;
-  final VoidCallback onLift;
   final EdgeInsets padding;
+  final double maxWidth;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final pen = context.semanticColors.pen;
+    final style = Theme.of(context).textTheme.bodyLarge!;
+    final (gloss, size) = wholeWords(
+      context,
+      entry.gloss,
+      style,
+      sizes: const [17, 15, 14, 13],
+      maxWidth: maxWidth,
+    );
+    return Padding(
+      padding: padding,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (entry.hasReading)
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                entry.reading,
+                style: studyTextStyle(
+                  questionFamily,
+                  size: 18,
+                  line: 25,
+                  color: pen,
+                ),
+              ),
+            ),
+          Text(
+            gloss,
+            semanticsLabel: entry.gloss,
+            maxLines: maxLines,
+            overflow: maxLines == null ? null : TextOverflow.ellipsis,
+            style: style.copyWith(fontSize: size, height: 1.35, color: pen),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// An answer under the [sheet]. A slide or a tap there moves the sheet.
+class _Covered extends StatelessWidget {
+  const _Covered({
+    required this.entry,
+    required this.sheet,
+    required this.child,
+  });
+
+  final Entry entry;
+  final AnswerSheet sheet;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final pen = context.semanticColors.pen;
-    final inUse = strip != StripPosition.away;
-
-    return Semantics(
-      container: inUse,
-      button: inUse ? true : null,
-      excludeSemantics: inUse,
-      onTap: inUse ? onLift : null,
-      label: switch (strip) {
-        StripPosition.covering => l10n.showAnswer(entry.kanji),
-        StripPosition.lifted => [
-          if (entry.hasReading) entry.reading,
-          entry.gloss,
-          l10n.hideAnswer(entry.kanji),
-        ].join('. '),
-        StripPosition.away => null,
-      },
-      child: InkWell(
-        key: Key('entry.answer.${entry.id}'),
-        onTap: inUse ? onLift : null,
-        child: Padding(
-          padding: padding,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: 50,
-                  minWidth: double.infinity,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    void toggle() => sheet.toggle(entry.id);
+    return ListenableBuilder(
+      listenable: sheet,
+      builder: (context, child) => Semantics(
+        container: true,
+        button: true,
+        excludeSemantics: true,
+        onTap: toggle,
+        label: sheet.covers(entry.id)
+            ? l10n.showAnswer(entry.kanji)
+            : [
+                if (entry.hasReading) entry.reading,
+                entry.gloss,
+                l10n.hideAnswer(entry.kanji),
+              ].join('. '),
+        child: child,
+      ),
+      child: SheetSlider(
+        sheet: sheet,
+        entry: entry.id,
+        child: InkWell(
+          key: Key('entry.answer.${entry.id}'),
+          onTap: toggle,
+          child: usesLargeText(context)
+              ? Stack(
                   children: [
-                    if (entry.hasReading)
-                      Text(
-                        entry.reading,
-                        style: studyTextStyle(
-                          questionFamily,
-                          size: 18,
-                          line: 25,
-                          color: pen,
-                        ),
-                      ),
-                    Text(
-                      entry.gloss,
-                      style: theme.textTheme.bodyLarge?.copyWith(color: pen),
+                    child,
+                    Positioned.fill(
+                      left: PageBody.gutters(context).left - 4,
+                      bottom: 9,
+                      child: _Strip(entry: entry.id, sheet: sheet),
                     ),
                   ],
-                ),
-              ),
-              Positioned.fill(
-                left: -_overlap,
-                right: -_overlap,
-                child: _Strip(index: index, position: strip),
-              ),
-            ],
-          ),
+                )
+              : child,
         ),
       ),
     );
   }
 }
 
-/// The red strip on its way between [StripPosition]s.
-class _Strip extends StatefulWidget {
-  const _Strip({required this.index, required this.position});
+/// Large text puts words between the answers, where one sheet would cover them
+/// too. So each answer has a strip that moves as the [sheet] would.
+class _Strip extends StatelessWidget {
+  const _Strip({required this.entry, required this.sheet});
 
-  final int index;
-  final StripPosition position;
-
-  @override
-  State<_Strip> createState() => _StripState();
-}
-
-class _StripState extends State<_Strip> {
-  static const _tilts = [-1.2, 0.8, 0.9, -0.7, -1.3, 0.8, -0.9, 1.1, -0.8, 1.0];
-
-  int _delay = 0;
+  final int entry;
+  final AnswerSheet sheet;
 
   @override
-  void didUpdateWidget(_Strip old) {
-    super.didUpdateWidget(old);
-    if (old.position == widget.position) return;
-    // The switch moves every strip, one row after another. A strip lifted by
-    // hand follows at once.
-    final bySwitch =
-        old.position == StripPosition.away ||
-        widget.position == StripPosition.away;
-    _delay = bySwitch ? 32 * min(widget.index, 12) : 0;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final total = 300 + _delay;
-    return LayoutBuilder(
-      builder: (context, box) => TweenAnimationBuilder<double>(
-        tween: Tween(end: widget.position.index.toDouble()),
-        duration: motion(context, total),
-        curve: Interval(
-          _delay / total,
-          1,
-          curve: const Cubic(0.3, 0.75, 0.2, 1),
-        ),
-        builder: (context, at, _) {
-          if (at >= 2) return const SizedBox.shrink();
-          final width = box.maxWidth;
-          final away = MediaQuery.sizeOf(context).width;
-          final tilt = _tilts[widget.index % _tilts.length];
-          final (shift, degrees) = at <= 1
-              ? (width * at, lerpDouble(tilt, 2.4, at)!)
-              : (lerpDouble(width, away, at - 1)!, lerpDouble(2.4, 5, at - 1)!);
-          return Transform.translate(
-            offset: Offset(shift, 0),
-            // A wide strip tilts less, or its ends would bare the answer.
-            child: RedSheet(degrees: degrees * min(1, 212 / width)),
-          );
-        },
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: sheet,
+    builder: (context, child) => Transform.translate(
+      offset: Offset(sheet.shown(entry) * sheet.travel, 0),
+      child: child,
+    ),
+    child: const RedSheet(degrees: -0.5),
+  );
 }

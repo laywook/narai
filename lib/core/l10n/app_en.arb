@@ -430,9 +430,7 @@
       }
     }
   },
-  "coverAnswers": "Cover readings and meanings",
-  "coverOnHelp": "Tap a red sheet to look under it",
-  "coverOffHelp": "Test yourself before you review",
+  "coverAnswers": "Slide, cover all answers",
   "showAnswer": "Show the answer for {word}",
   "@showAnswer": {
     "placeholders": {
@@ -577,5 +575,16 @@
   "welcomeNext": "Continue",
   "firstDeckTitle": "Create your first deck",
   "firstDeckHelp": "You can start adding words while you wait for the dictionary.",
-  "deckNameHint": "For example, JLPT N5"
+  "deckNameHint": "For example, JLPT N5",
+  "openAnswers": "Slide, show all answers",
+  "slideSheet": "Slide",
+  "slideSheetHint": "or one word",
+  "editEntryOf": "Edit {word}",
+  "@editEntryOf": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  }
 }
