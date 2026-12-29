@@ -448,6 +448,17 @@
     }
   },
   "closeSearch": "Close search",
+  "wordHint": "Write the word",
+  "readingHint": "Write the reading",
+  "readingAutomatic": "Filled in for you",
+  "moreMatches": "Show {count} more",
+  "@moreMatches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "glossHint": "Write the meaning",
   "glossLanguageHelp": "In {language, select, id{Indonesian} other{English}}",
   "@glossLanguageHelp": {

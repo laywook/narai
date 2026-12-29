@@ -51,6 +51,9 @@ void main() {
         (scheme.onError, scheme.error),
         (scheme.onInverseSurface, scheme.inverseSurface),
         (colors.onSheet, colors.sheet),
+        (scheme.surface, colors.gradeHard),
+        (scheme.surface, colors.gradeGood),
+        (scheme.surface, colors.gradeEasy),
       ]) {
         expect(_contrast(text, background), greaterThanOrEqualTo(4.5));
       }

@@ -6,7 +6,6 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/question_font.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/ai_consent_dialog.dart';
-import '../../../core/widgets/form_row.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../llm/domain/enrich.dart';
 import '../../llm/domain/llm.dart';
@@ -91,7 +90,6 @@ mixin AiSuggestion<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     required VoidCallback? onSuggest,
     required VoidCallback onAccept,
   }) {
-    final theme = Theme.of(context);
     if (_suggestion case final suggestion?) {
       return _AiSuggestionSection(
         key: _suggestionCard,
@@ -100,25 +98,18 @@ mixin AiSuggestion<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         onAccept: onAccept,
       );
     }
-    final onTap = _suggesting ? null : onSuggest;
-    return Semantics(
-      button: true,
-      enabled: onTap != null,
-      child: InkWell(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: OutlinedButton.icon(
         key: _suggestButton,
-        onTap: onTap,
-        child: FormRowContent(
-          label: AppLocalizations.of(context).suggestWithAi,
-          style: theme.textTheme.titleSmall?.copyWith(
-            color: onTap == null ? theme.disabledColor : null,
-          ),
-          trailing: _suggesting
-              ? const SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const SizedBox.shrink(),
-        ),
+        onPressed: _suggesting ? null : onSuggest,
+        icon: _suggesting
+            ? const SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.auto_awesome_outlined, size: 20),
+        label: Text(AppLocalizations.of(context).suggestWithAi),
       ),
     );
   }

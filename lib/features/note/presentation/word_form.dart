@@ -40,6 +40,7 @@ class FaceField extends StatelessWidget {
     required this.onChanged,
     this.onNext,
     this.wordSize = 100,
+    this.hint,
     this.autofocus = false,
   });
 
@@ -55,6 +56,9 @@ class FaceField extends StatelessWidget {
 
   /// See [formWordSize].
   final double wordSize;
+
+  /// Shown in an empty word or Reading. A Gloss has its own.
+  final String? hint;
   final bool autofocus;
 
   @override
@@ -66,6 +70,10 @@ class FaceField extends StatelessWidget {
     final label = faceLabel(face, l10n);
     final quiet = theme.textTheme.bodySmall!.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
+    );
+
+    final hintStyle = theme.textTheme.headlineSmall!.copyWith(
+      color: quiet.color,
     );
 
     Widget field(TextStyle style, double padding) => TextField(
@@ -85,10 +93,13 @@ class FaceField extends StatelessWidget {
       decoration: InputDecoration(
         isDense: true,
         contentPadding: EdgeInsets.symmetric(vertical: padding),
-        hintText: face == Face.gloss ? l10n.glossHint : null,
+        hintText: face == Face.gloss ? l10n.glossHint : hint,
         // A hint that wraps must not leave an empty line under the text.
         maintainHintSize: false,
-        hintStyle: style.copyWith(color: quiet.color),
+        hintStyle: hintStyle.copyWith(
+          fontSize: style.fontSize,
+          height: style.height,
+        ),
         focusedBorder: face == Face.kanji
             ? null
             : UnderlineInputBorder(
@@ -133,14 +144,20 @@ class FaceField extends StatelessWidget {
                       ).width;
                       // The label, its gap and the cursor.
                       final room = box.maxWidth - labelWidth - 16;
+                      // An empty field takes its hint's size: a hint sits on
+                      // the text's baseline, at the foot of a tall field.
+                      final empty = hint != null && controller.text.isEmpty;
+                      final most = empty ? min(full, scaler.scale(25)) : full;
                       final width = measureText(
                         context,
-                        controller.text,
-                        style(full),
+                        empty ? hint! : controller.text,
+                        empty
+                            ? hintStyle.copyWith(fontSize: most)
+                            : style(most),
                       ).width;
                       final size = width <= room
-                          ? full
-                          : max(24.0, full * room / width);
+                          ? most
+                          : max(24.0, most * room / width);
                       return field(style(size), (height - size * 1.16) / 2);
                     },
                   ),

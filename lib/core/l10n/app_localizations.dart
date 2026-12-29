@@ -1463,6 +1463,30 @@ abstract class AppLocalizations {
   /// **'Tutup pencarian'**
   String get closeSearch;
 
+  /// No description provided for @wordHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis katanya'**
+  String get wordHint;
+
+  /// No description provided for @readingHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis bacaannya'**
+  String get readingHint;
+
+  /// No description provided for @readingAutomatic.
+  ///
+  /// In id, this message translates to:
+  /// **'Terisi otomatis'**
+  String get readingAutomatic;
+
+  /// No description provided for @moreMatches.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan {count} lagi'**
+  String moreMatches(int count);
+
   /// No description provided for @glossHint.
   ///
   /// In id, this message translates to:

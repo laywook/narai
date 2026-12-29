@@ -476,6 +476,17 @@
     }
   },
   "closeSearch": "Tutup pencarian",
+  "wordHint": "Tulis katanya",
+  "readingHint": "Tulis bacaannya",
+  "readingAutomatic": "Terisi otomatis",
+  "moreMatches": "Tampilkan {count} lagi",
+  "@moreMatches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "glossHint": "Tulis artinya",
   "glossLanguageHelp": "Dalam {language, select, id{bahasa Indonesia} other{bahasa Inggris}}",
   "@glossLanguageHelp": {

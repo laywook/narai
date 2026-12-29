@@ -18,7 +18,6 @@ import '../application/insert_entry.dart';
 import '../domain/entry.dart';
 import '../domain/face.dart';
 import 'ai_suggestion.dart';
-import 'labels.dart';
 import 'providers.dart';
 import 'word_form.dart';
 
@@ -28,6 +27,9 @@ const _glossField = Key('entry.gloss');
 const _saveButton = Key('entry.save');
 const _saveAndAddButton = Key('entry.saveAndAdd');
 const _decoysToggle = Key('entry.decoys');
+
+/// As many as fit above a phone's keyboard.
+const _firstMatches = 3;
 
 Key decoyField(int index) => Key('entry.decoy${index + 1}');
 
@@ -58,6 +60,7 @@ class _InsertScreenState extends ConsumerState<InsertScreen> with AiSuggestion {
   Timer? _debounce;
   int _request = 0;
   List<DictionaryWord>? _matches;
+  bool _allMatches = false;
   bool _failed = false;
   bool _notReady = false;
   bool _composing = false;
@@ -167,6 +170,7 @@ class _InsertScreenState extends ConsumerState<InsertScreen> with AiSuggestion {
       }
       _autoFilled.clear();
       _matches = null;
+      _allMatches = false;
       _failed = false;
       _notReady = false;
       _readingEdited = false;
@@ -209,6 +213,7 @@ class _InsertScreenState extends ConsumerState<InsertScreen> with AiSuggestion {
       final word = exact ?? typedReading;
       setState(() {
         _matches = matches;
+        _allMatches = false;
         _failed = false;
         _notReady = false;
         if (!_readingEdited && word != null) {
@@ -404,6 +409,13 @@ class _InsertScreenState extends ConsumerState<InsertScreen> with AiSuggestion {
                 FaceField(
                   fieldKey: _readingField,
                   face: Face.reading,
+                  hint:
+                      _readingEdited ||
+                          _failed ||
+                          _notReady ||
+                          (_matches?.isEmpty ?? false)
+                      ? l10n.readingHint
+                      : l10n.readingAutomatic,
                   controller: _reading,
                   focusNode: _readingFocus,
                   questionFamily: family,
@@ -420,6 +432,7 @@ class _InsertScreenState extends ConsumerState<InsertScreen> with AiSuggestion {
                 FaceField(
                   fieldKey: _kanjiField,
                   face: Face.kanji,
+                  hint: l10n.wordHint,
                   controller: _kanji,
                   focusNode: _kanjiFocus,
                   questionFamily: family,
@@ -434,13 +447,22 @@ class _InsertScreenState extends ConsumerState<InsertScreen> with AiSuggestion {
                   _LookupMessage(l10n.lookupError, isError: true)
                 else if (_matches case final matches? when matches.isEmpty)
                   _LookupMessage(l10n.dictionaryNoMatch)
-                else if (_matches case final matches?)
-                  for (final word in matches)
+                else if (_matches case final matches?) ...[
+                  for (final word in matches.take(
+                    _allMatches ? matches.length : _firstMatches,
+                  ))
                     _Suggestion(
                       word: word,
                       questionFamily: family,
                       onTap: () => _select(word),
                     ),
+                  if (!_allMatches && matches.length > _firstMatches)
+                    FormRow(
+                      label: l10n.moreMatches(matches.length - _firstMatches),
+                      open: false,
+                      onTap: () => setState(() => _allMatches = true),
+                    ),
+                ],
                 FaceField(
                   fieldKey: _glossField,
                   face: Face.gloss,
@@ -458,12 +480,6 @@ class _InsertScreenState extends ConsumerState<InsertScreen> with AiSuggestion {
                   overflow: shortHint ? TextOverflow.ellipsis : null,
                   style: quiet,
                 ),
-                if (_partOfSpeech.isNotEmpty)
-                  Text(
-                    '${l10n.partOfSpeech}: '
-                    '${partOfSpeechLabel(_partOfSpeech, l10n)}',
-                    style: quiet,
-                  ),
                 const SizedBox(height: 12),
                 suggestionControls(
                   onSuggest:
@@ -550,47 +566,70 @@ class _Suggestion extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final pen = context.semanticColors.pen;
-    final details = [
-      partOfSpeechLabel(word.partOfSpeech, l10n),
-      if (word.jlptLevel case final level?) l10n.jlptLevel(level),
-    ].join(' · ');
+    final large = usesLargeText(context);
+    final quiet = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: theme.colorScheme.outlineVariant),
-        ),
-      ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(vertical: 4),
-        title: Text(
-          word.headword,
-          style: studyTextStyle(questionFamily, size: 26, line: 34),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text.rich(
-              TextSpan(
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: theme.colorScheme.outlineVariant),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                spacing: 12,
                 children: [
-                  if (word.headword != word.reading)
-                    TextSpan(
-                      text: word.reading,
-                      style: TextStyle(color: pen),
+                  Expanded(
+                    child: Wrap(
+                      spacing: 12,
+                      children: [
+                        Text(
+                          word.headword,
+                          style: studyTextStyle(
+                            questionFamily,
+                            size: 22,
+                            line: 28,
+                          ),
+                        ),
+                        if (word.headword != word.reading)
+                          Text(
+                            word.reading,
+                            // The same line height keeps one baseline.
+                            style: studyTextStyle(
+                              questionFamily,
+                              size: 16,
+                              line: 28,
+                              color: context.semanticColors.pen,
+                            ),
+                          ),
+                      ],
                     ),
-                  if (word.headword != word.reading)
-                    const TextSpan(text: ' · '),
-                  TextSpan(text: details),
+                  ),
+                  if (word.jlptLevel case final level?)
+                    Text(l10n.jlptLevel(level), style: quiet),
                 ],
               ),
-              locale: const Locale('ja'),
-              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-            ),
-            if (word.definition.isNotEmpty) Text(word.definition),
-          ],
+              if (word.definition.isNotEmpty)
+                Text(
+                  word.definition,
+                  maxLines: large ? null : 1,
+                  overflow: large ? null : TextOverflow.ellipsis,
+                  style: quiet,
+                ),
+            ],
+          ),
         ),
-        onTap: onTap,
       ),
     );
   }

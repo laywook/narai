@@ -794,6 +794,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get closeSearch => 'Tutup pencarian';
 
   @override
+  String get wordHint => 'Tulis katanya';
+
+  @override
+  String get readingHint => 'Tulis bacaannya';
+
+  @override
+  String get readingAutomatic => 'Terisi otomatis';
+
+  @override
+  String moreMatches(int count) {
+    return 'Tampilkan $count lagi';
+  }
+
+  @override
   String get glossHint => 'Tulis artinya';
 
   @override

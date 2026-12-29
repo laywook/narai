@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:narai/core/l10n/app_localizations.dart';
 import 'package:narai/core/theme/theme.dart';
+import 'package:narai/core/widgets/pen_mark.dart';
 import 'package:narai/core/widgets/red_sheet.dart';
 import 'package:narai/features/deck/domain/gloss_language.dart';
 import 'package:narai/features/decoy/domain/decoy_set.dart';
@@ -156,6 +157,21 @@ void main() {
       expect(shown, greaterThan(asked), reason: reason);
       expect(shown, lessThan(top(tester, reviewOption(card.options.first))));
     }
+  });
+
+  testWidgets('one to three kanji share one size and four fit the width', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 844));
+    final rects = <Rect>[];
+    for (final kanji in ['木', '友達', '図書館', '地下鉄駅']) {
+      await pump(tester, _card(Face.kanji, Face.gloss, kanji: kanji));
+      rects.add(tester.getRect(find.byKey(const Key('review.prompt'))));
+    }
+    final [one, two, three, four] = rects;
+    expect(two.height, one.height);
+    expect(three.height, one.height);
+    expect(four.right, lessThanOrEqualTo(390 - 24));
   });
 
   testWidgets('a word without a Reading of its own leaves its place empty', (
@@ -479,6 +495,42 @@ void main() {
           expect(sheet.top, bar.top);
           expect(sheet.left, lessThan(0));
           expect(sheet.right, greaterThan(size.width));
+        }
+      }
+    }
+  });
+
+  testWidgets('the circle on the last option stays clear of the bar', (
+    tester,
+  ) async {
+    for (final size in const [Size(360, 740), Size(412, 915)]) {
+      screen(tester, size);
+      for (final answer in [Face.reading, Face.gloss]) {
+        final card = _card(Face.kanji, answer);
+        card.options
+          ..remove(card.answer)
+          ..add(card.answer);
+        for (final chosen in [card.answer, card.options.first]) {
+          await tester.pumpWidget(const SizedBox());
+          await pump(tester, card, chosen: chosen);
+          await tester.pumpAndSettle();
+          final circle = tester.getRect(
+            find.descendant(
+              of: find.byKey(const Key('review.option.3')),
+              matching: find.byType(PenMark),
+            ),
+          );
+          var top = tester.getRect(find.byKey(const Key('review.bar'))).top;
+          if (chosen != card.answer) {
+            // The painted sheet is tilted, so its right corner is the highest.
+            final sheet = find.descendant(
+              of: find.byType(RedSheet),
+              matching: find.byType(DecoratedBox),
+            );
+            top = min(top, tester.getTopRight(sheet).dy);
+          }
+          // The stroke dips just out of its box.
+          expect(circle.bottom + 2, lessThan(top), reason: '$size $chosen');
         }
       }
     }

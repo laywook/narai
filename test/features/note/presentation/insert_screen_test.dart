@@ -13,6 +13,7 @@ import 'package:narai/features/llm/domain/llm.dart';
 import 'package:narai/features/llm/domain/repositories.dart';
 import 'package:narai/features/note/domain/entry.dart';
 import 'package:narai/features/note/presentation/insert_screen.dart';
+import 'package:narai/features/note/presentation/labels.dart';
 import 'package:narai/core/l10n/app_localizations.dart';
 import 'package:narai/core/theme/theme.dart';
 import 'package:narai/core/di/providers.dart';
@@ -77,9 +78,10 @@ void main() {
   String textOf(WidgetTester tester, Key key) =>
       tester.widget<TextField>(find.byKey(key)).controller!.text;
 
-  testWidgets('typing a kanji word suggests its Reading and part of speech', (
+  testWidgets('typing a kanji word suggests its Reading, level and meaning', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
@@ -87,8 +89,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
-    expect(find.text('ねこ · kata benda · JLPT N5'), findsOneWidget);
-    expect(find.text('cat'), findsOneWidget);
+    final match = find.ancestor(
+      of: find.text('cat'),
+      matching: find.byType(InkWell),
+    );
+    expect(
+      tester.getSemantics(match),
+      isSemantics(
+        isButton: true,
+        hasTapAction: true,
+        label: '猫\nねこ\nJLPT N5\ncat',
+      ),
+    );
+    semantics.dispose();
   });
 
   testWidgets('a word absent from the dictionary shows a clear empty result', (
@@ -104,17 +117,71 @@ void main() {
     expect(find.text('Tidak ada di kamus.'), findsOneWidget);
   });
 
-  testWidgets('part-of-speech tags are grouped into a learner category', (
+  test('part-of-speech tags are grouped into a learner category', () {
+    final l10n = lookupAppLocalizations(const Locale('id'));
+    expect(partOfSpeechLabel(const ['v1', 'vt'], l10n), 'kata kerja');
+    expect(
+      partOfSpeechLabel(const ['n', 'adj-na'], l10n),
+      'kata benda, kata sifat',
+    );
+  });
+
+  testWidgets('the Reading asks to be typed once no lookup will fill it', (
     tester,
   ) async {
+    String? hint() => tester
+        .widget<TextField>(find.byKey(_readingField))
+        .decoration!
+        .hintText;
+    Future<void> type(Key key, String text) async {
+      await tester.enterText(find.byKey(key), text);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(hint(), 'Terisi otomatis');
+    await type(_kanjiField, '犬');
+    expect(hint(), 'Tulis bacaannya');
+    await type(_kanjiField, '猫');
+    expect(hint(), 'Terisi otomatis');
+    await type(_readingField, '');
+    expect(hint(), 'Tulis bacaannya');
+
+    for (final source in const [
+      FailingReadingSource(),
+      NotReadyReadingSource(),
+    ]) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(app(source: source));
+      await tester.pumpAndSettle();
+      expect(hint(), 'Terisi otomatis');
+      await type(_kanjiField, '猫');
+      expect(hint(), 'Tulis bacaannya', reason: '$source');
+    }
+  });
+
+  testWidgets('the word hint sits in the middle of its tall field', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(_kanjiField), '食べる');
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pumpAndSettle();
+    final field = tester.getRect(find.byKey(_kanjiField));
+    final hint = tester.getRect(find.text('Tulis katanya'));
+    expect(hint.center.dy, closeTo(field.center.dy, 4));
 
-    expect(find.text('たべる · kata kerja · JLPT N5'), findsOneWidget);
+    // Typing must not move the rest of the form.
+    await tester.enterText(find.byKey(_kanjiField), '猫');
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byKey(_kanjiField)).height,
+      closeTo(field.height, 1),
+    );
   });
 
   testWidgets('a dictionary read failure shows an error instead of crashing', (
@@ -394,7 +461,8 @@ void main() {
   testWidgets(
     'picking a candidate fills POS, writing type and the gloss hint',
     (tester) async {
-      await tester.pumpWidget(app());
+      final entries = FakeEntryRepository();
+      await tester.pumpWidget(app(entries: entries));
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byKey(_kanjiField), 'た');
@@ -403,10 +471,15 @@ void main() {
       await tester.tap(find.text('沢山'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Kelas kata: kata benda, kata sifat'), findsOneWidget);
       expect(find.text('Biasanya kana'), findsOneWidget);
       // A long definition must not push the form down.
       expect(tester.widget<Text>(find.text('Kamus: a lot')).maxLines, 2);
+
+      await tester.enterText(find.byKey(_glossField), 'banyak');
+      await tester.pump();
+      await tester.tap(find.byKey(_saveButton));
+      await tester.pumpAndSettle();
+      expect(entries.entries.single.partOfSpeech, ['n', 'adj-na']);
     },
   );
 
@@ -494,16 +567,27 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(app(source: ManyReadingSource()));
     await tester.pumpAndSettle();
+    List<String> shown() => [
+      for (final text in tester.widgetList<Text>(find.byType(Text)))
+        if (text.data case final word? when word.startsWith('猫')) word,
+    ];
 
     await tester.enterText(find.byKey(_kanjiField), '猫');
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
+    expect(shown(), ['猫', '猫0', '猫1']);
 
-    final suggestions = tester
-        .widgetList<ListTile>(find.byType(ListTile))
-        .toList();
-    expect(suggestions, hasLength(10));
-    expect((suggestions.first.title! as Text).data, '猫');
+    await tester.tap(find.text('Tampilkan 7 lagi'));
+    await tester.pumpAndSettle();
+    expect(shown(), hasLength(10));
+    expect(shown().first, '猫');
+    expect(find.textContaining('Tampilkan'), findsNothing);
+
+    // The next word starts folded again.
+    await tester.enterText(find.byKey(_kanjiField), '猫5');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(shown(), ['猫5', '猫', '猫0']);
   });
 
   testWidgets('a duplicate word shows a message and is not saved', (
@@ -566,6 +650,41 @@ void main() {
     );
     expect(client.last?.task, LlmTask.enrich);
     expect(textOf(tester, _glossField), isEmpty);
+  });
+
+  testWidgets('Suggest with AI is a wide button that waits for a word', (
+    tester,
+  ) async {
+    final client = PendingLlmClient();
+    await tester.pumpWidget(app(llm: client));
+    await tester.pumpAndSettle();
+    OutlinedButton button() =>
+        tester.widget<OutlinedButton>(find.byKey(_suggestButton));
+    expect(button().enabled, isFalse);
+    expect(
+      tester.getSize(find.byKey(_suggestButton)).width,
+      tester.getSize(find.byKey(_glossField)).width,
+    );
+
+    await tester.enterText(find.byKey(_kanjiField), '猫');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(button().enabled, isTrue);
+
+    await tester.ensureVisible(find.byKey(_suggestButton));
+    await tester.tap(find.byKey(_suggestButton));
+    await tester.pump();
+    expect(button().enabled, isFalse);
+    expect(
+      find.descendant(
+        of: find.byKey(_suggestButton),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+      findsOneWidget,
+    );
+    client.finish(_enrichJson);
+    await tester.pumpAndSettle();
+    expect(find.byKey(_suggestionCard), findsOneWidget);
   });
 
   testWidgets('a long suggested meaning wraps beside its button', (

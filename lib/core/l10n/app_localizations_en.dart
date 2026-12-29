@@ -836,6 +836,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeSearch => 'Close search';
 
   @override
+  String get wordHint => 'Write the word';
+
+  @override
+  String get readingHint => 'Write the reading';
+
+  @override
+  String get readingAutomatic => 'Filled in for you';
+
+  @override
+  String moreMatches(int count) {
+    return 'Show $count more';
+  }
+
+  @override
   String get glossHint => 'Write the meaning';
 
   @override

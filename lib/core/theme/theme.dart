@@ -5,12 +5,16 @@ const uiFontFamily = 'ZenKakuGothicNew';
 
 /// The red pen and the red sheet a learner covers answers with. Red covers an
 /// answer, marks one, or warns before deleting; ordinary buttons are never red.
+/// It also marks the Grade "again"; the other Grades have colours of their own.
 @immutable
 class NaraiColors extends ThemeExtension<NaraiColors> {
   const NaraiColors({
     required this.pen,
     required this.sheet,
     required this.onSheet,
+    required this.gradeHard,
+    required this.gradeGood,
+    required this.gradeEasy,
   });
 
   /// Answers and pen marks, readable as text on the page.
@@ -20,25 +24,45 @@ class NaraiColors extends ThemeExtension<NaraiColors> {
   final Color sheet;
   final Color onSheet;
 
+  /// Behind a Grade's label, which takes the page's colour. "Again" uses [pen].
+  final Color gradeHard;
+  final Color gradeGood;
+  final Color gradeEasy;
+
   static const light = NaraiColors(
     pen: Color(0xFF9A3F40),
     sheet: Color(0xFF9A3F40),
     onSheet: Color(0xFFFFFFFF),
+    gradeHard: Color(0xFF7A4F00),
+    gradeGood: Color(0xFF1B6E3A),
+    gradeEasy: Color(0xFF005A8C),
   );
 
   static const dark = NaraiColors(
     pen: Color(0xFFDD7D79),
     sheet: Color(0xFF9A3F40),
     onSheet: Color(0xFFFFFFFF),
+    gradeHard: Color(0xFFF2C46B),
+    gradeGood: Color(0xFF7FD99B),
+    gradeEasy: Color(0xFF8FD3FF),
   );
 
   @override
-  NaraiColors copyWith({Color? pen, Color? sheet, Color? onSheet}) =>
-      NaraiColors(
-        pen: pen ?? this.pen,
-        sheet: sheet ?? this.sheet,
-        onSheet: onSheet ?? this.onSheet,
-      );
+  NaraiColors copyWith({
+    Color? pen,
+    Color? sheet,
+    Color? onSheet,
+    Color? gradeHard,
+    Color? gradeGood,
+    Color? gradeEasy,
+  }) => NaraiColors(
+    pen: pen ?? this.pen,
+    sheet: sheet ?? this.sheet,
+    onSheet: onSheet ?? this.onSheet,
+    gradeHard: gradeHard ?? this.gradeHard,
+    gradeGood: gradeGood ?? this.gradeGood,
+    gradeEasy: gradeEasy ?? this.gradeEasy,
+  );
 
   @override
   NaraiColors lerp(ThemeExtension<NaraiColors>? other, double t) {
@@ -47,6 +71,9 @@ class NaraiColors extends ThemeExtension<NaraiColors> {
       pen: Color.lerp(pen, other.pen, t)!,
       sheet: Color.lerp(sheet, other.sheet, t)!,
       onSheet: Color.lerp(onSheet, other.onSheet, t)!,
+      gradeHard: Color.lerp(gradeHard, other.gradeHard, t)!,
+      gradeGood: Color.lerp(gradeGood, other.gradeGood, t)!,
+      gradeEasy: Color.lerp(gradeEasy, other.gradeEasy, t)!,
     );
   }
 }

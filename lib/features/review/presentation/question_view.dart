@@ -261,9 +261,10 @@ class _QuestionState extends State<_Question> {
                       onPressed: () => view.onSelect(option),
                       onReport: () => view.onReport(option),
                     ),
+                  const SizedBox(height: _circleRoom),
                   if (answered && layout.crowded)
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding: const EdgeInsets.only(bottom: 16),
                       child: _Explanation(
                         word: lowerAfterOptions ? lower : null,
                         example: example,
@@ -323,6 +324,15 @@ class _QuestionState extends State<_Question> {
 const _slotGap = 6.0;
 const _exampleGap = 6.0;
 const _sheetOverhang = 8.0;
+
+/// The largest Japanese prompt and its line: three kanji fill a phone's width at
+/// this size, so shorter words do not outgrow them.
+const _promptSize = 112.0;
+const _promptLine = 118.0;
+
+/// Kept free under the last option: its circle hangs about 11 below the row,
+/// and the tilted sheet of a wrong answer rises 8 above the bar.
+const _circleRoom = 20.0;
 
 /// The option's oval and the gap after it.
 const _optionIndent = 54.0;
@@ -388,7 +398,7 @@ class _Styles {
   TextStyle get onSheet => _text.bodyMedium!.copyWith(color: _onSheet);
 
   TextStyle prompt({required bool japanese}) => japanese
-      ? studyTextStyle(_family, size: 152, line: 160)
+      ? studyTextStyle(_family, size: _promptSize, line: _promptLine)
       : _text.headlineMedium!.copyWith(fontSize: 84, height: 1.15);
   TextStyle lower(_Step size, {required bool japanese}) => japanese
       ? studyTextStyle(_family, size: size.font, line: size.line)
@@ -679,9 +689,11 @@ class _QuestionLayout {
             ? (faces.askedAbove ? 0 : wordHeight + 6)
             : belowHeight + (belowHeight > 0 ? 4 : 0),
       );
-      final fixed = upper + 2 * _slotGap;
+      final fixed = upper + 2 * _slotGap + _circleRoom;
       final least = 8 + fixed + leastPrompt + leastLower + leastRows.sum;
-      final mostPrompt = max(160.0, leastPrompt);
+      final mostPrompt = faces.promptIsJapanese
+          ? _promptLine
+          : max(160.0, leastPrompt);
       final mostLower = max(crowded ? 0.0 : 134.0, leastLower);
       final most = 20 + fixed + mostPrompt + mostLower + mostRows.sum;
       final roomy = ((room - least) / (most - least)).clamp(0.0, 1.0);
@@ -690,7 +702,7 @@ class _QuestionLayout {
       final spare = max(0.0, room - most) / 2;
       final prompt = between(leastPrompt, mostPrompt);
       final promptSize = faces.promptIsJapanese
-          ? min(152.0, prompt * 0.95)
+          ? min(_promptSize, prompt * 0.95)
           : glossSize(84, leastGloss, prompt);
 
       layout = _QuestionLayout(

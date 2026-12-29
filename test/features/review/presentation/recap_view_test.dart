@@ -23,6 +23,7 @@ SessionAnswer _answer(
   String reading = 'ともだち',
   String gloss = 'teman',
   String? chosen,
+  Grade? grade,
 }) {
   final card = SessionCard(
     card: Card(id: 1, entryId: 1, promptFace: prompt, answerFace: answer),
@@ -45,7 +46,7 @@ SessionAnswer _answer(
     card: card,
     review: Review(
       cardId: 1,
-      grade: chosen == null ? Grade.good : Grade.again,
+      grade: grade ?? (chosen == null ? Grade.good : Grade.again),
       responseMs: 1000,
       chosen: chosen ?? card.answer,
       correct: chosen == null,
@@ -111,6 +112,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('each Grade has a colour of its own', (tester) async {
+    await pump(tester, [
+      for (final grade in Grade.values)
+        _answer(Face.kanji, Face.reading, grade: grade),
+    ]);
+    final colors = {
+      for (final label in ['Ulangi', 'Sulit', 'Baik', 'Mudah'])
+        tester
+            .widget<ColoredBox>(
+              find
+                  .ancestor(
+                    of: find.text(label),
+                    matching: find.byType(ColoredBox),
+                  )
+                  .first,
+            )
+            .color,
+    };
+    expect(colors, hasLength(Grade.values.length));
+  });
+
   testWidgets('short meanings stay large and long ones step down', (
     tester,
   ) async {
@@ -149,7 +171,15 @@ void main() {
       tester.getRect(find.text('ともだち')).top,
       greaterThanOrEqualTo(tester.getRect(find.text('友達')).bottom),
     );
-    expect(find.text('Ulangi'), findsOneWidget);
+    // Its colour hugs the Grade instead of filling the row.
+    final tag = find.ancestor(
+      of: find.text('Ulangi'),
+      matching: find.byType(ColoredBox),
+    );
+    expect(
+      tester.getSize(tag.first).width,
+      tester.getSize(find.text('Ulangi')).width + 10,
+    );
     expect(tester.takeException(), isNull);
   });
 }

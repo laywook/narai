@@ -171,7 +171,8 @@ class _AnswerRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final pen = context.semanticColors.pen;
+    final colors = context.semanticColors;
+    final pen = colors.pen;
     final correct = answer.review.correct;
     final card = answer.card.card;
     final prompt = FaceText(
@@ -210,16 +211,21 @@ class _AnswerRow extends StatelessWidget {
           ),
       ],
     );
-    final again = answer.review.grade == Grade.again;
-    final grade = Text(
-      switch (answer.review.grade) {
-        Grade.again => l10n.gradeAgain,
-        Grade.hard => l10n.gradeHard,
-        Grade.good => l10n.gradeGood,
-        Grade.easy => l10n.gradeEasy,
-      },
-      style: theme.textTheme.labelSmall?.copyWith(
-        color: again ? pen : scheme.onSurfaceVariant,
+    final (gradeLabel, gradeColor) = switch (answer.review.grade) {
+      Grade.again => (l10n.gradeAgain, pen),
+      Grade.hard => (l10n.gradeHard, colors.gradeHard),
+      Grade.good => (l10n.gradeGood, colors.gradeGood),
+      Grade.easy => (l10n.gradeEasy, colors.gradeEasy),
+    };
+    final grade = Container(
+      color: gradeColor,
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      child: Text(
+        gradeLabel,
+        style: theme.textTheme.labelSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: scheme.surface,
+        ),
       ),
     );
     final mark = SizedBox.square(
@@ -257,8 +263,8 @@ class _AnswerRow extends StatelessWidget {
                 spacing: 10,
                 children: [
                   SizedBox(
-                    width: MediaQuery.textScalerOf(context).scale(44),
-                    child: Column(spacing: 2, children: [mark, grade]),
+                    width: MediaQuery.textScalerOf(context).scale(52),
+                    child: Column(spacing: 3, children: [mark, grade]),
                   ),
                   SizedBox(width: 118, child: prompt),
                   Expanded(child: result),
