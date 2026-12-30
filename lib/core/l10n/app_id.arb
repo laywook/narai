@@ -625,5 +625,21 @@
         "type": "String"
       }
     }
-  }
+  },
+  "reportProblem": "Laporkan masalah",
+  "reportDescription": "Apa yang terjadi?",
+  "reportDetails": "Detail teknis",
+  "reportDetailsHelp": "Detail ini membantu kami mencari penyebabnya. Isinya bisa memuat kata dari dekmu. Hapus apa pun yang tidak ingin kamu kirim.",
+  "reportHelp": "\"Kirim\" membuka aplikasi emailmu. Kamu juga bisa menyalin laporan ini dan mengirimnya ke {address}.",
+  "@reportHelp": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "reportCopy": "Salin laporan",
+  "reportSend": "Kirim",
+  "reportCopied": "Laporan disalin.",
+  "reportNoEmailApp": "Aplikasi email tidak bisa dibuka. Salin saja laporannya."
 }

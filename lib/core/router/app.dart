@@ -19,6 +19,7 @@ import '../../features/settings/presentation/providers.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/settings/presentation/welcome_screen.dart';
 import '../di/providers.dart';
+import '../diagnostics/report_problem_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/theme.dart';
 import 'routes.dart';
@@ -146,5 +147,6 @@ Map<String, WidgetBuilder> naraiRoutes() => {
   Routes.attribution: (_) => const AttributionScreen(),
   Routes.llmProviders: (_) => const LlmProvidersScreen(),
   Routes.dictionaryPack: (_) => const DictionaryPackScreen(),
+  Routes.reportProblem: (_) => const ReportProblemScreen(),
   Routes.settings: (_) => const SettingsScreen(),
 };

@@ -33,6 +33,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
   ReviewSession? _session;
   AppSettings _settings = const AppSettings();
   Object? _error;
+  StackTrace? _stackTrace;
   bool _loading = true;
   bool _reporting = false;
 
@@ -75,10 +76,11 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
         _loading = false;
       });
       _startTimerAfterFrame();
-    } catch (error) {
+    } catch (error, stackTrace) {
       if (!mounted) return;
       setState(() {
         _error = error;
+        _stackTrace = stackTrace;
         _loading = false;
       });
     }
@@ -293,9 +295,14 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
             ),
           ),
           Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : LoadError(onRetry: _start),
+            child: switch (_error) {
+              final error? when !_loading => LoadError(
+                error: error,
+                stackTrace: _stackTrace,
+                onRetry: _start,
+              ),
+              _ => const Center(child: CircularProgressIndicator()),
+            },
           ),
         ],
       );

@@ -242,7 +242,13 @@ class _StartupAppState extends State<StartupApp> {
         }
         return _StartupFrame(
           child: snapshot.hasError
-              ? SafeArea(child: LoadError(onRetry: _retry))
+              ? SafeArea(
+                  child: LoadError(
+                    error: snapshot.error!,
+                    stackTrace: snapshot.stackTrace,
+                    onRetry: _retry,
+                  ),
+                )
               : const Center(child: CircularProgressIndicator()),
         );
       },

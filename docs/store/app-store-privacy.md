@@ -16,13 +16,15 @@ None. The app has no account and does not identify the user.
 | Apple category | Data type | Collected | Purposes |
 | --- | --- | --- | --- |
 | Diagnostics | Crash Data | Yes | App Functionality |
+| Diagnostics | Other Diagnostic Data | Yes | App Functionality |
 | User Content | Other User Content | Yes | App Functionality |
 
-### Crash Data
+### Crash Data and Other Diagnostic Data
 
 Collected by the Sentry crash-reporting SDK. Stack trace, app version, operating
-system, device model and app state. No identity, API key, word, Reading, Gloss,
-Answer, screenshot or view hierarchy. Used only to find and fix crashes.
+system, device model and app state, from a crash, a failed start or a page that
+could not load. No identity, API key, word, Reading, Gloss, Answer, screenshot or
+view hierarchy. Used only to find and fix problems.
 
 ### Other User Content
 
@@ -38,12 +40,17 @@ The user can revoke consent per provider at any time.
 
 The connection test sends only "Reply with OK" and no user content.
 
+### Problem reports by email
+
+Not declared as collected: the app only fills in an email. The user reviews it
+and sends it from their own email app.
+
 ## Data collection not used in the app
 
 No contact info, health and fitness, financial info, location, sensitive info,
 contacts, user content other than the AI request above, browsing history, search
 history, identifiers, purchases, usage data, advertising data or diagnostics
-other than crash data.
+other than the error reports above.
 
 ## Notes
 

@@ -1762,6 +1762,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ubah {word}'**
   String editEntryOf(String word);
+
+  /// No description provided for @reportProblem.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporkan masalah'**
+  String get reportProblem;
+
+  /// No description provided for @reportDescription.
+  ///
+  /// In id, this message translates to:
+  /// **'Apa yang terjadi?'**
+  String get reportDescription;
+
+  /// No description provided for @reportDetails.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail teknis'**
+  String get reportDetails;
+
+  /// No description provided for @reportDetailsHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail ini membantu kami mencari penyebabnya. Isinya bisa memuat kata dari dekmu. Hapus apa pun yang tidak ingin kamu kirim.'**
+  String get reportDetailsHelp;
+
+  /// No description provided for @reportHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'\"Kirim\" membuka aplikasi emailmu. Kamu juga bisa menyalin laporan ini dan mengirimnya ke {address}.'**
+  String reportHelp(String address);
+
+  /// No description provided for @reportCopy.
+  ///
+  /// In id, this message translates to:
+  /// **'Salin laporan'**
+  String get reportCopy;
+
+  /// No description provided for @reportSend.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim'**
+  String get reportSend;
+
+  /// No description provided for @reportCopied.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporan disalin.'**
+  String get reportCopied;
+
+  /// No description provided for @reportNoEmailApp.
+  ///
+  /// In id, this message translates to:
+  /// **'Aplikasi email tidak bisa dibuka. Salin saja laporannya.'**
+  String get reportNoEmailApp;
 }
 
 class _AppLocalizationsDelegate

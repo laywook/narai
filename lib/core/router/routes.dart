@@ -9,5 +9,6 @@ abstract final class Routes {
   static const attribution = '/attribution';
   static const llmProviders = '/llm-providers';
   static const dictionaryPack = '/dictionary-pack';
+  static const reportProblem = '/report-problem';
   static const settings = '/settings';
 }

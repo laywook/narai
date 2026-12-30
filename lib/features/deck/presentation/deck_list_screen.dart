@@ -30,7 +30,11 @@ class DeckListScreen extends ConsumerWidget {
           slivers: [
             SliverFillRemaining(
               hasScrollBody: false,
-              child: LoadError(onRetry: () => ref.invalidate(decksProvider)),
+              child: LoadError(
+                error: error,
+                stackTrace: stackTrace,
+                onRetry: () => ref.invalidate(decksProvider),
+              ),
             ),
           ],
         ),

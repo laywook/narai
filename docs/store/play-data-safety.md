@@ -24,9 +24,10 @@ Use these answers in Play Console → App content → Data safety. They match
 ### Crash logs
 
 Collected by the Sentry crash-reporting SDK. Contains a stack trace, app
-version, operating system, device model and app state. No user identity,
-account, API key, word, Reading, Gloss, Answer or screen content. Not linked to
-the user, not used for tracking.
+version, operating system, device model and app state, from a crash, a failed
+start or a page that could not load. No user identity, account, API key, word,
+Reading, Gloss, Answer or screen content. Not linked to the user, not used for
+tracking.
 
 ### Other user-generated content
 
@@ -41,6 +42,11 @@ developer never receives it. The user can revoke consent per provider at any
 time, and AI features are optional. Data is encrypted in transit (HTTPS),
 except to a custom provider address the user enters on the device or a private
 network, which may use plain HTTP.
+
+### Problem reports by email
+
+Not declared as collected: the app only fills in an email. The user reviews it
+and sends it from their own email app.
 
 ## Data types that are not collected
 

@@ -1039,4 +1039,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String editEntryOf(String word) {
     return 'Edit $word';
   }
+
+  @override
+  String get reportProblem => 'Report a problem';
+
+  @override
+  String get reportDescription => 'What happened?';
+
+  @override
+  String get reportDetails => 'Technical details';
+
+  @override
+  String get reportDetailsHelp =>
+      'These details help us find the cause. They can contain words from your decks. Remove anything you don\'t want to send.';
+
+  @override
+  String reportHelp(String address) {
+    return '\"Send\" opens your email app. You can also copy the report and email it to $address.';
+  }
+
+  @override
+  String get reportCopy => 'Copy report';
+
+  @override
+  String get reportSend => 'Send';
+
+  @override
+  String get reportCopied => 'Report copied.';
+
+  @override
+  String get reportNoEmailApp =>
+      'Could not open an email app. Copy the report instead.';
 }

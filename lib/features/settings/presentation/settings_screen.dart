@@ -484,6 +484,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (_backupBusy)
         const LinearProgressIndicator(key: Key('settings.backupProgress')),
       FormRow(
+        key: const Key('settings.reportProblem'),
+        label: l10n.reportProblem,
+        minHeight: 62,
+        onTap: () => open(Routes.reportProblem),
+      ),
+      FormRow(
         key: const Key('settings.about'),
         label: l10n.attributionTitle,
         minHeight: 62,
