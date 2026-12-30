@@ -26,6 +26,24 @@ void main() {
     expect(scrubbed.extra, isNull);
   });
 
+  test('crash events keep the device model but not its ID or name', () {
+    final event = SentryEvent(
+      contexts: Contexts(
+        device: SentryDevice.fromJson({
+          'model': 'Pixel',
+          'id': 'install-1',
+          'name': 'Ana phone',
+        }),
+      ),
+    );
+
+    final scrubbed = scrubCrashEvent(event, Hint())!;
+
+    expect(scrubbed.contexts.device!.model, 'Pixel');
+    expect('${scrubbed.toJson()}', isNot(contains('install-1')));
+    expect('${scrubbed.toJson()}', isNot(contains('Ana phone')));
+  });
+
   test('crash events keep the exception type but never its text', () {
     final stackTrace = SentryStackTrace(frames: [SentryStackFrame()]);
     final event = SentryEvent(
