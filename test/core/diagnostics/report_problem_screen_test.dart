@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:narai/core/di/providers.dart';
 import 'package:narai/core/diagnostics/crash_reporting.dart';
 import 'package:narai/core/diagnostics/report_problem_screen.dart';
 import 'package:narai/core/l10n/app_localizations.dart';
@@ -184,7 +185,6 @@ void main() {
     );
     addTearDown(Sentry.close);
 
-    // Riverpod shows the error only after 38 seconds of its own retries.
     var attempts = 0;
     final failing = FutureProvider<int>((ref) async {
       attempts++;
@@ -194,6 +194,7 @@ void main() {
     await pump(
       tester,
       ProviderScope(
+        retry: retryBriefly,
         child: Consumer(
           builder: (context, ref, _) => Scaffold(
             body: ref
@@ -211,7 +212,7 @@ void main() {
         ),
       ),
     );
-    for (var i = 0; i < 80; i++) {
+    for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }
     // Sentry's own work alternates between real and fake time.
@@ -222,7 +223,7 @@ void main() {
       await tester.pump();
     }
 
-    expect(attempts, greaterThan(1));
+    expect(attempts, 4);
     expect(events, hasLength(1));
     expect(events.single.exceptions!.single.type, 'FormatException');
     expect(events.single.exceptions!.single.value, isNull);

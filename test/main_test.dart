@@ -77,6 +77,7 @@ void main() {
     );
     expect(container.read(upgradeDecoyPoolsProvider), same(upgrade));
     expect(container.read(llmClientProvider), same(llm));
+    expect(container.retry, retryBriefly);
   });
 }
 
