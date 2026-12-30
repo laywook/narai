@@ -78,6 +78,10 @@ final editDecoyPoolProvider = Provider<EditDecoyPool?>((ref) {
       : EditDecoyPool(decoys, readings: ref.watch(readingSourceProvider));
 });
 
+/// Riverpod's own ten retries hide a failure behind a spinner for 38 seconds.
+Duration? retryBriefly(int retryCount, Object error) =>
+    ProviderContainer.defaultRetry(retryCount, error, maxRetries: 3);
+
 final readingSourceProvider = Provider<ReadingSource>(
   (ref) => throw UnimplementedError('readingSourceProvider must be overridden'),
 );

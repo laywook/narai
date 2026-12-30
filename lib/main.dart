@@ -200,6 +200,7 @@ class _StartupAppState extends State<StartupApp> {
           _startQuestionFont(services);
           final decoys = DriftDecoyRepository(services.db);
           return ProviderScope(
+            retry: retryBriefly,
             overrides: [
               questionFontControllerProvider.overrideWithValue(_questionFont),
               deckRepositoryProvider.overrideWithValue(
