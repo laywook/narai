@@ -51,11 +51,12 @@ content.
 
 ## Crash and error reports
 
-Release builds can send a report to Sentry, which acts as a processor for the
-developer, when the app crashes, cannot start or cannot load a page. A report
-contains the stack trace, app version, operating system, device model and the
-state of the app at that moment. Error messages are removed before sending, so
-only the error type is kept. It never contains the user's identity, API keys, request headers or bodies, words, readings,
+Release builds send a report to Sentry, which acts as a processor for the
+developer and stores it in the European Union, when the app crashes, cannot start or cannot load a page. A report
+contains the stack trace, app version, operating system, device model, device
+details such as language, time zone, memory and battery level, and the state of
+the app at that moment. Sentry adds the country, worked out from the connection.
+Error messages are removed before sending, so only the error type is kept. It never contains the user's identity, API keys, request headers or bodies, words, readings,
 Glosses, Answers, screen contents or database contents. Screenshots and view
 hierarchies are disabled, as are session tracking and default personally
 identifiable information. These reports are used only to find and fix problems.

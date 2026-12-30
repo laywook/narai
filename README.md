@@ -118,10 +118,14 @@ flutter test
 
 AI features are opt-in per provider: adding a key shows a data-sharing notice,
 and the choice is revocable from the provider menu. The About screen carries
-the JMdict, JLPT and font credits. Release crash reporting uses Sentry
-and stays off unless a DSN is supplied:
+the JMdict, JLPT and font credits.
+
+Release builds send crash reports to Narai's Sentry project; debug and profile
+builds never do. For your own release build, turn them off or use your own
+project:
 
 ```sh
+flutter build apk --dart-define=SENTRY_DSN=
 flutter build apk --dart-define=SENTRY_DSN=https://...
 ```
 
