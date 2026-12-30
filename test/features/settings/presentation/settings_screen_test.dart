@@ -319,6 +319,15 @@ void main() {
     );
   });
 
+  testWidgets('opens the problem report', (tester) async {
+    await pumpApp(tester);
+    await openSettings(tester);
+    await show(tester, 'settings.reportProblem');
+    await tester.tap(find.byKey(const Key('settings.reportProblem')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('report.description')), findsOneWidget);
+  });
+
   testWidgets('a small phone with large text shows every setting', (
     tester,
   ) async {

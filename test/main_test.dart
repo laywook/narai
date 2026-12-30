@@ -59,6 +59,13 @@ void main() {
 
     expect(find.text('Could not load the card.'), findsOneWidget);
 
+    // The report must work while the database cannot open.
+    await tester.tap(find.byKey(const Key('loadError.report')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('no storage'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
 

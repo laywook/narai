@@ -4,7 +4,7 @@ Narai is a Japanese vocabulary flashcard app. It has no account, no ads, no
 analytics and no app backend. This policy explains when data leaves the
 device.
 
-_Last updated: 2026-12-24._
+_Last updated: 2026-12-30._
 
 ## Data kept on the device
 
@@ -49,16 +49,27 @@ with anyone else. The chosen provider processes the data under its own privacy
 policy and terms. The connection test sends only "Reply with OK" and no user
 content.
 
-## Crash reports
+## Crash and error reports
 
-Release builds can send crash reports to Sentry, which acts as a processor for
-the developer. A report contains the stack trace, app version, operating
-system, device model and the state of the app at the crash. Error messages are
-removed before sending, so only the error type is kept. It never contains
-the user's identity, API keys, request headers or bodies, words, readings,
+Release builds can send a report to Sentry, which acts as a processor for the
+developer, when the app crashes, cannot start or cannot load a page. A report
+contains the stack trace, app version, operating system, device model and the
+state of the app at that moment. Error messages are removed before sending, so
+only the error type is kept. It never contains the user's identity, API keys, request headers or bodies, words, readings,
 Glosses, Answers, screen contents or database contents. Screenshots and view
 hierarchies are disabled, as are session tracking and default personally
-identifiable information. Crash reporting is used only to find and fix crashes.
+identifiable information. These reports are used only to find and fix problems.
+
+## Problem reports by email
+
+"Report a problem" fills in an email that the user sends from their own email
+app. The app itself sends nothing. The email contains what the user writes, the
+app version, the system version and, when opened from an error screen, the error
+message and stack trace. An error message can quote words from the user's Decks.
+The user sees these details in the app first and can edit or remove them.
+
+The developer receives the email together with the sender's address, uses both
+only to fix the problem and to reply, and deletes them within 12 months.
 
 ## Dictionary download
 
@@ -80,6 +91,6 @@ anyone.
 
 ## Changes and contact
 
-Material changes to this policy will be published with the app. Questions and
-requests can be opened at
-<https://github.com/laywook/narai/issues>.
+Material changes to this policy will be published with the app. Send privacy
+questions and requests to <support@laywook.com>. Other questions can also be
+opened at <https://github.com/laywook/narai/issues>, which is public.

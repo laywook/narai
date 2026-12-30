@@ -149,8 +149,11 @@ class _DeckScreenState extends ConsumerState<DeckScreen>
       bottomNavigationBar: entries.hasValue ? _bar(deck, hasEntries) : null,
       body: entries.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) =>
-            LoadError(onRetry: () => ref.invalidate(entriesProvider(_deck.id))),
+        error: (error, stackTrace) => LoadError(
+          error: error,
+          stackTrace: stackTrace,
+          onRetry: () => ref.invalidate(entriesProvider(_deck.id)),
+        ),
         data: (entries) => _list(deck, entries),
       ),
     );

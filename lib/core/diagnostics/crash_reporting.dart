@@ -21,6 +21,11 @@ Future<void> startCrashReporting() async {
   }
 }
 
+/// Reports an error the app caught and showed, which Sentry cannot see by
+/// itself. Does nothing while reporting is off.
+Future<void> reportHandledError(Object error, StackTrace? stackTrace) =>
+    Sentry.captureException(error, stackTrace: stackTrace);
+
 /// Drops the fields that could carry words, keys or identity.
 SentryEvent? scrubCrashEvent(SentryEvent event, Hint hint) {
   event

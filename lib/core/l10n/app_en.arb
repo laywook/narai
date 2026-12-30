@@ -597,5 +597,21 @@
         "type": "String"
       }
     }
-  }
+  },
+  "reportProblem": "Report a problem",
+  "reportDescription": "What happened?",
+  "reportDetails": "Technical details",
+  "reportDetailsHelp": "These details help us find the cause. They can contain words from your decks. Remove anything you don't want to send.",
+  "reportHelp": "\"Send\" opens your email app. You can also copy the report and email it to {address}.",
+  "@reportHelp": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "reportCopy": "Copy report",
+  "reportSend": "Send",
+  "reportCopied": "Report copied.",
+  "reportNoEmailApp": "Could not open an email app. Copy the report instead."
 }

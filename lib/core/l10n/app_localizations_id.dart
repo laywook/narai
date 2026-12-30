@@ -992,4 +992,35 @@ class AppLocalizationsId extends AppLocalizations {
   String editEntryOf(String word) {
     return 'Ubah $word';
   }
+
+  @override
+  String get reportProblem => 'Laporkan masalah';
+
+  @override
+  String get reportDescription => 'Apa yang terjadi?';
+
+  @override
+  String get reportDetails => 'Detail teknis';
+
+  @override
+  String get reportDetailsHelp =>
+      'Detail ini membantu kami mencari penyebabnya. Isinya bisa memuat kata dari dekmu. Hapus apa pun yang tidak ingin kamu kirim.';
+
+  @override
+  String reportHelp(String address) {
+    return '\"Kirim\" membuka aplikasi emailmu. Kamu juga bisa menyalin laporan ini dan mengirimnya ke $address.';
+  }
+
+  @override
+  String get reportCopy => 'Salin laporan';
+
+  @override
+  String get reportSend => 'Kirim';
+
+  @override
+  String get reportCopied => 'Laporan disalin.';
+
+  @override
+  String get reportNoEmailApp =>
+      'Aplikasi email tidak bisa dibuka. Salin saja laporannya.';
 }

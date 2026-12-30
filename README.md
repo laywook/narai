@@ -125,6 +125,9 @@ and stays off unless a DSN is supplied:
 flutter build apk --dart-define=SENTRY_DSN=https://...
 ```
 
+"Report a problem" in Settings and on error screens fills in an email to
+`support@laywook.com`. The user reviews it and sends it from their own email app.
+
 The policy and store-form answers live in
 [docs/store](docs/store): [privacy policy](docs/store/privacy-policy.md),
 [Play data safety](docs/store/play-data-safety.md) and
