@@ -7,6 +7,7 @@ import '../../llm/domain/llm.dart';
 import '../../note/domain/entry.dart';
 import '../../note/domain/face.dart';
 import '../../note/domain/gloss.dart';
+import 'decoy_guard.dart';
 import 'decoy_pool.dart';
 import 'decoy_validator.dart';
 import 'generation_job.dart';
@@ -180,17 +181,12 @@ class UpgradeDecoyPools {
     final eligible = <DecoyUpgradeTarget>[];
     for (final target in targets) {
       if (face == Face.kanji) {
-        try {
-          final words = await readings.homophones(target.entry.reading);
-          forbidden[target.entry.id] = {
-            for (final word in words)
-              if (word.headword != target.entry.kanji) word.headword,
-          };
-        } on DictionaryNotReady {
-          // The local dictionary retries; without it a same-reading real word
-          // cannot be rejected, so this kanji pool must wait.
-          continue;
-        }
+        final spellings = await DecoyGuard(readings)
+            .forbiddenFor(target.entry, face);
+        // Without the Dictionary Pack a same-reading real word cannot be
+        // rejected, so this kanji pool must wait.
+        if (spellings == null) continue;
+        forbidden[target.entry.id] = spellings;
       } else {
         final others = deckEntries[target.deckId] ??= await decoys
             .entriesInDeck(target.deckId);

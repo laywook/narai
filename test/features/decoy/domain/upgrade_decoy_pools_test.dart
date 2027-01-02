@@ -199,6 +199,14 @@ class _OneTargetDecoys implements DecoyRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _NotReadyReadings extends _NoReadings {
+  const _NotReadyReadings();
+
+  @override
+  Future<List<DictionaryWord>> homophones(String reading) async =>
+      throw const DictionaryNotReady();
+}
+
 class _PendingLlmClient implements LlmClient {
   final started = Completer<LlmRequest>();
   final _response = Completer<LlmResponse>();
@@ -772,6 +780,54 @@ void main() {
     expect(pool.source, DecoySources.llm);
     expect(pool.decoys, ['致る', '室る', '窒る']);
     expect(pool.decoys, isNot(contains('到る')));
+  });
+
+  test('a reported spelling is rejected as an AI kanji Decoy', () async {
+    final entry = await addEntry('至る', 'いたる', 'mencapai');
+    await savePool(entry, Face.kanji);
+    final pool = (await decoys.poolFor(entry.id, Face.kanji))!;
+    await decoys.report(pool.id, '致る', now);
+
+    final client = _BatchClient(
+      kanji: {
+        entry.id: const [
+          ['致', '室', '窒', '握'],
+        ],
+      },
+    );
+    await UpgradeDecoyPools(
+      decoys: decoys,
+      llm: client,
+      readings: const _NoReadings(),
+    ).run(now);
+
+    final saved = (await decoys.poolFor(entry.id, Face.kanji))!;
+    expect(saved.source, DecoySources.llm);
+    expect(saved.decoys, ['室る', '窒る', '握る']);
+  });
+
+  test('AI kanji pools wait while the Dictionary Pack is not ready', () async {
+    final entry = await addEntry('至る', 'いたる', 'mencapai');
+    await savePool(entry, Face.kanji);
+
+    final client = _BatchClient(
+      kanji: {
+        entry.id: const [
+          ['致', '室', '窒'],
+        ],
+      },
+    );
+    await UpgradeDecoyPools(
+      decoys: decoys,
+      llm: client,
+      readings: const _NotReadyReadings(),
+    ).run(now);
+
+    expect(client.requests, isEmpty);
+    final pool = (await decoys.poolFor(entry.id, Face.kanji))!;
+    expect(pool.source, DecoySources.fallback);
+    expect(pool.status, DecoyPoolStatus.pending);
+    expect(pool.decoys, isEmpty);
   });
 
   test('upgrades matched and unmatched kanji pools with local hints', () async {
