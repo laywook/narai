@@ -219,9 +219,14 @@ void main() {
   });
 
   test('new Entry counts only use first Reviews inside the window', () async {
+    // Two Reviews of the same Card count as one Card.
+    await reviews.record(review(Grade.again, correct: false), schedule());
     await reviews.record(review(Grade.good, correct: true), schedule());
 
-    expect(await reviews.countSince(now.subtract(const Duration(hours: 1))), 1);
+    expect(
+      await reviews.countCardsSince(now.subtract(const Duration(hours: 1))),
+      1,
+    );
     expect(
       await reviews.countNewEntriesSince(
         now.subtract(const Duration(hours: 1)),

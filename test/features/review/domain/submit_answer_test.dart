@@ -208,7 +208,7 @@ class FakeReviewRepository implements ReviewRepository {
   Future<int> count() async => recorded == null ? 0 : 1;
 
   @override
-  Future<int> countSince(DateTime since) async => 0;
+  Future<int> countCardsSince(DateTime since) async => 0;
 
   @override
   Future<int> countNewEntriesSince(DateTime since) async => 0;

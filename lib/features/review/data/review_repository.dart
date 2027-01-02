@@ -94,8 +94,8 @@ class DriftReviewRepository implements ReviewRepository {
   }
 
   @override
-  Future<int> countSince(DateTime since) async {
-    final count = db.reviewLogs.id.count();
+  Future<int> countCardsSince(DateTime since) async {
+    final count = db.reviewLogs.cardId.count(distinct: true);
     final row =
         await (db.selectOnly(db.reviewLogs)
               ..addColumns([count])

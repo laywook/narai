@@ -342,7 +342,7 @@ class FakeReviews implements ReviewRepository {
   int newEntriesToday;
 
   @override
-  Future<int> countSince(DateTime since) async => reviewsToday;
+  Future<int> countCardsSince(DateTime since) async => reviewsToday;
 
   @override
   Future<int> countNewEntriesSince(DateTime since) async => newEntriesToday;
