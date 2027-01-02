@@ -95,4 +95,8 @@ class Card {
   final int lapses;
   final DateTime? buriedUntil;
   final bool suspended;
+
+  /// Whether the last Review happened at or after [since].
+  bool reviewedSince(DateTime since) =>
+      !(lastReviewedAt?.isBefore(since) ?? true);
 }

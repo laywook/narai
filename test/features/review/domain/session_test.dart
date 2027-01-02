@@ -266,13 +266,8 @@ void main() {
   });
 
   group('after a wrong answer', () {
-    test('the Card says it returns only when the Round can reach it', () async {
-      // Card 1 is wrong, Card 2 comes next, so its retry is the third Review.
-      for (final (dailyReviews, expected) in [
-        (3, AfterWrong.returns),
-        (2, AfterWrong.neither),
-        (1, AfterWrong.neither),
-      ]) {
+    test('the Card returns even when the daily limit is used up', () async {
+      for (final dailyReviews in [3, 2, 1]) {
         final study = FakeStudy(2);
         final session = sessionFor(
           study,
@@ -281,7 +276,7 @@ void main() {
         );
         await session.start();
         await session.submit('anjing', 500);
-        expect(session.afterWrong, expected, reason: '$dailyReviews');
+        expect(session.afterWrong, AfterWrong.returns, reason: '$dailyReviews');
 
         await session.next();
         while (session.phase == ReviewPhase.card) {
@@ -292,9 +287,39 @@ void main() {
         }
         expect(
           session.recap!.answers.where((answer) => answer.card.repeat).length,
-          expected == AfterWrong.returns ? 1 : 0,
+          1,
         );
       }
+    });
+
+    test('a later session still asks it after the daily limit', () async {
+      final study = FakeStudy(3);
+      final reviews = FakeReviews(study);
+      final first = sessionFor(study, reviews, dailyReviews: 1);
+      await first.start();
+      await first.submit('anjing', 500);
+      await first.finish();
+
+      Future<int> due() => eligibleDueCount(
+        study: study,
+        reviews: reviews,
+        now: DateTime.utc(2026, 12, 8, 10),
+        settings: const AppSettings(dailyReviews: 1),
+      );
+      expect(await due(), 1);
+
+      final second = sessionFor(study, reviews, dailyReviews: 1);
+      await second.start();
+      expect((second.current?.card.id, second.dueTotal), (1, 1));
+      await second.submit('kucing', 500);
+      await second.next();
+      expect(second.recap!.last, isTrue);
+      expect(await due(), 0);
+
+      final third = sessionFor(study, reviews, dailyReviews: 1);
+      await third.start();
+      expect(third.phase, ReviewPhase.finished);
+      expect(third.endReason, ReviewEndReason.dailyLimit);
     });
 
     test('a suspended Card says so instead', () async {
@@ -337,14 +362,17 @@ void main() {
     expect(session.roundPending, 1);
   });
 
-  test('what is still to come stops at the daily Review cap', () async {
-    final study = FakeStudy(5);
-    final session = sessionFor(study, FakeReviews(study), dailyReviews: 3);
-    await session.start();
-    expect(session.roundPending, 2);
-    await session.submit('anjing', 500);
-    expect(session.roundPending, 2);
-  });
+  test(
+    'what is still to come stops at the daily limit, plus retries',
+    () async {
+      final study = FakeStudy(5);
+      final session = sessionFor(study, FakeReviews(study), dailyReviews: 3);
+      await session.start();
+      expect(session.roundPending, 2);
+      await session.submit('anjing', 500);
+      expect(session.roundPending, 3);
+    },
+  );
 
   test('missed words list each Entry once with its latest choice', () async {
     final study = FakeStudy(2);
@@ -733,8 +761,10 @@ class FakeReviews implements ReviewRepository {
   Future<int> count() async => logs.length;
 
   @override
-  Future<int> countSince(DateTime since) async =>
-      logs.where((log) => !log.reviewedAt.isBefore(since)).length;
+  Future<int> countCardsSince(DateTime since) async => {
+    for (final log in logs)
+      if (!log.reviewedAt.isBefore(since)) log.cardId,
+  }.length;
 
   @override
   Future<int> countNewEntriesSince(DateTime since) async => 0;

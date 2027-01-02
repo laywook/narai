@@ -38,14 +38,18 @@ class BuildSession {
 
   /// A random presentable Card due in the study day of [now], passing over
   /// suspended and locked Cards. [skip] holds Cards already presented in the
-  /// current Round; [only] limits the choice to that session's Cards.
+  /// current Round; [only] limits the choice to that session's Cards. With
+  /// [reviewedTodayOnly], Cards not yet reviewed in that study day are passed
+  /// over too.
   Future<SessionCard?> call(
     DateTime now, {
     int? deckId,
     AppSettings settings = const AppSettings(),
     Set<int> skip = const {},
     Set<int>? only,
+    bool reviewedTodayOnly = false,
   }) async {
+    final dayStart = studyDayStart(now, settings.dayBoundaryHour);
     final cardsByEntry = <int, List<Card>>{};
     final cards = await study.dueCards(
       studyDayEnd(now, settings.dayBoundaryHour),
@@ -56,6 +60,7 @@ class BuildSession {
     for (final card in cards) {
       if (skip.contains(card.id)) continue;
       if (only != null && !only.contains(card.id)) continue;
+      if (reviewedTodayOnly && !card.reviewedSince(dayStart)) continue;
       if (!await _unlocked(
         card,
         settings.unlockStability,
@@ -77,7 +82,9 @@ class BuildSession {
 
   /// The ids of the Cards [call] could still present, without building them.
   /// [newEntryLimit] caps how many never-reviewed Entries are included, in due
-  /// order or, when [shuffled], at random.
+  /// order or, when [shuffled], at random. [cardLimit] caps the Cards not yet
+  /// reviewed in the study day of [now]; the others, such as wrong ones, always
+  /// stay available.
   Future<Set<int>> available(
     DateTime now, {
     int? deckId,
@@ -85,6 +92,7 @@ class BuildSession {
     Set<int> skip = const {},
     Set<int>? only,
     int? newEntryLimit,
+    int? cardLimit,
     bool shuffled = false,
   }) async {
     final cards = await study.dueCards(
@@ -94,11 +102,17 @@ class BuildSession {
     );
     final cardsByEntry = <int, List<Card>>{};
     final reviewedByEntry = <int, bool>{};
+    final dayStart = studyDayStart(now, settings.dayBoundaryHour);
+    var notReviewedToday = 0;
     final newEntries = <int>{};
     final available = <int>{};
     for (final card in cards) {
       if (skip.contains(card.id)) continue;
       if (only != null && !only.contains(card.id)) continue;
+      final usesLimit = !card.reviewedSince(dayStart);
+      if (usesLimit && cardLimit != null && notReviewedToday >= cardLimit) {
+        continue;
+      }
       if (await _unlocked(
         card,
         settings.unlockStability,
@@ -114,6 +128,7 @@ class BuildSession {
           newEntries.add(card.entryId);
         }
         available.add(card.id);
+        if (usesLimit) notReviewedToday++;
       }
     }
     return available;

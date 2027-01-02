@@ -148,6 +148,55 @@ void main() {
       expect(card.due.isAfter(tomorrow), isTrue);
     }
   });
+
+  testWidgets('a wrong Card can be reviewed again after the daily limit', (
+    tester,
+  ) async {
+    await _seedEntry(
+      db,
+      (await db.select(db.decks).get()).single.id,
+      const Entry(
+        id: 0,
+        kanji: '虎',
+        reading: 'とら',
+        gloss: 'harimau',
+        glossLanguage: GlossLanguage.id,
+      ),
+    );
+    await DriftSettingsRepository(db)
+        .save(const AppSettings(roundSize: 1, dailyReviews: 1));
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('deck.startReview')));
+    await tester.pumpAndSettle();
+
+    final cat = find.text('猫').evaluate().isNotEmpty;
+    final prompt = cat ? '猫' : '虎';
+    Future<void> answer(String option) async {
+      expect(find.text(prompt), findsOneWidget);
+      await tester.tap(find.text(option));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+    }
+
+    // The wrong answer uses up the limit, yet the Card returns this Round.
+    await answer('burung');
+    await answer(cat ? 'kucing' : 'harimau');
+    expect(find.textContaining('1 card remaining'), findsOneWidget);
+    await tester.tap(find.text('Finish session'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('review.done')));
+    await tester.pumpAndSettle();
+
+    // A new session still asks it, and only it.
+    await tester.tap(find.byKey(const Key('deck.startReview')));
+    await tester.pumpAndSettle();
+    await answer(cat ? 'kucing' : 'harimau');
+    expect(find.textContaining('Daily review limit reached.'), findsOneWidget);
+    final logs = await db.select(db.reviewLogs).get();
+    expect(logs, hasLength(3));
+    expect({for (final log in logs) log.cardId}, hasLength(1));
+  });
 }
 
 Future<void> _seedReview(AppDatabase db) async {

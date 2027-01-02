@@ -1359,7 +1359,7 @@ class _WrongBar extends StatelessWidget {
     final note = switch (afterWrong) {
       AfterWrong.returns => l10n.comesBack,
       AfterWrong.suspended => l10n.cardPaused,
-      AfterWrong.neither || null => null,
+      null => null,
     };
     // Read out as one message, apart from the Next button.
     final verdict = Semantics(

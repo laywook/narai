@@ -44,8 +44,8 @@ abstract interface class ReviewRepository {
 
   Future<int> count();
 
-  /// Reviews logged at or after [since].
-  Future<int> countSince(DateTime since);
+  /// Different Cards reviewed at or after [since].
+  Future<int> countCardsSince(DateTime since);
 
   /// Entries whose first Review happened at or after [since].
   Future<int> countNewEntriesSince(DateTime since);

@@ -211,7 +211,6 @@ void main() {
     for (final (after, note) in [
       (AfterWrong.returns, returns),
       (AfterWrong.suspended, paused),
-      (AfterWrong.neither, null),
     ]) {
       await tester.pumpWidget(const SizedBox());
       await pump(tester, card, chosen: 'ともたち', afterWrong: after);
@@ -221,7 +220,7 @@ void main() {
         expect(find.text(text), text == note ? findsOneWidget : findsNothing);
       }
       // Read out in one go, and apart from the Next button.
-      final verdict = ['Salah. Jawaban yang benar: ともだち', ?note].join('. ');
+      final verdict = ['Salah. Jawaban yang benar: ともだち', note].join('. ');
       expect(find.semantics.byLabel(verdict), findsOne);
       expect(find.semantics.byLabel('Berikutnya'), findsOne);
     }
