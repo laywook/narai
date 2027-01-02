@@ -551,6 +551,8 @@ class UpgradeDecoyPools {
       faces: remaining,
       status: remaining.isEmpty ? 'done' : 'pending',
       attempts: remaining.isEmpty ? 0 : job.attempts,
+      // A success must not end the wait another Answer Face's failure set.
+      nextRetryAt: remaining.isEmpty ? null : job.nextRetryAt,
       expectedGeneration: generation,
     );
   }

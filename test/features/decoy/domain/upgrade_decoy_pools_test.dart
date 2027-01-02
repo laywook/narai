@@ -651,6 +651,61 @@ void main() {
     expect(client.requests, hasLength(3));
   });
 
+  for (final faces in const [
+    [Face.gloss, Face.kanji],
+    [Face.kanji, Face.gloss],
+  ]) {
+    test('a ${faces.last.name} pool upgraded after a ${faces.first.name} pool '
+        'keeps the failed meaning waiting', () async {
+      final entry = await addEntry('猫', 'ねこ', 'kucing');
+      // Pools are upgraded in the order they were stored.
+      await (db.delete(db.decoyPools)..where(
+            (pool) => pool.face.isIn([Face.gloss.name, Face.kanji.name]),
+          ))
+          .go();
+      for (final face in faces) {
+        await savePool(entry, face);
+      }
+      // Saving the Entry also queued its Reading, which no upgrade covers.
+      await decoys.updateJob(
+        id: (await decoys.jobFor(entry.id))!.id,
+        faces: faces,
+        status: 'pending',
+        attempts: 0,
+      );
+      final client = _BatchClient(
+        kanji: {
+          entry.id: const [
+            ['描', '狛', '犯'],
+          ],
+        },
+      );
+      final upgrade = UpgradeDecoyPools(
+        decoys: decoys,
+        llm: client,
+        readings: const _NoReadings(),
+      );
+
+      await upgrade.run(now);
+      await upgrade.run(now);
+
+      final kanjiRequests = client.requests.where(
+        (request) => request.system.contains('kanji quiz'),
+      );
+      expect(kanjiRequests, hasLength(1));
+      // One attempt and its follow-up, then nothing until the wait is over.
+      expect(client.requests, hasLength(3));
+      expect(
+        (await decoys.poolFor(entry.id, Face.kanji))!.status,
+        DecoyPoolStatus.ready,
+      );
+      final job = (await decoys.jobFor(entry.id))!;
+      expect(job.faces, [Face.gloss]);
+      expect(job.attempts, 1);
+      expect(job.nextRetryAt?.toUtc(), now.add(const Duration(minutes: 1)));
+    });
+  }
+
   test('AI kanji decoys preserve hiragana in place', () async {
     final entry = await addEntry('至る', 'いたる', 'mencapai');
     await savePool(entry, Face.kanji);
