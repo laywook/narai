@@ -259,26 +259,35 @@ class DriftDecoyRepository implements DecoyRepository {
 
   @override
   Future<DateTime?> nextUpgradeRetryAt() async {
-    final rows = await _upgradeablePools();
-    DateTime? earliest;
-    for (final row in rows) {
-      final retryAt = (await jobFor(row.entryId))?.nextRetryAt;
-      if (retryAt == null) continue;
-      if (earliest == null || retryAt.isBefore(earliest)) earliest = retryAt;
-    }
-    return earliest;
+    final jobs = db.generationJobs;
+    final earliest = jobs.nextRetryAt.min();
+    // As in [jobFor], only an Entry's newest job counts.
+    final newest = db.selectOnly(jobs)
+      ..addColumns([jobs.id.max()])
+      ..groupBy([jobs.entryId]);
+    final query = db.selectOnly(db.decoyPools)
+      ..join([
+        innerJoin(
+          jobs,
+          jobs.entryId.equalsExp(db.decoyPools.entryId) &
+              jobs.id.isInQuery(newest),
+          useColumns: false,
+        ),
+      ])
+      ..addColumns([earliest])
+      ..where(_isUpgradeable(db.decoyPools));
+    return (await query.getSingle()).read(earliest);
   }
 
   /// The SQL form of [DecoySources.isUpgradeable].
+  Expression<bool> _isUpgradeable($DecoyPoolsTable pool) =>
+      (pool.source.equals(DecoySources.fallback) &
+          pool.face.isIn([Face.gloss.name, Face.kanji.name])) |
+      (pool.source.equals(DecoySources.dictionary) &
+          pool.face.equals(Face.kanji.name));
+
   Future<List<DecoyPoolRow>> _upgradeablePools() =>
-      (db.select(db.decoyPools)..where(
-            (pool) =>
-                (pool.source.equals(DecoySources.fallback) &
-                    pool.face.isIn([Face.gloss.name, Face.kanji.name])) |
-                (pool.source.equals(DecoySources.dictionary) &
-                    pool.face.equals(Face.kanji.name)),
-          ))
-          .get();
+      (db.select(db.decoyPools)..where(_isUpgradeable)).get();
 
   Future<bool> _entryExists(int id) async =>
       await (db.select(

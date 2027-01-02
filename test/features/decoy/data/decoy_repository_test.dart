@@ -53,6 +53,100 @@ void main() {
     expect(resumed.single.nextRetryAt, tomorrow);
   });
 
+  group('the next upgrade retry', () {
+    final now = DateTime(2026, 12, 12);
+    late int deckId;
+
+    setUp(() async => deckId = (await seedDeck(db)).id);
+
+    Future<int> entryWithPool(String source, Face face) async {
+      final entryId = await db
+          .into(db.entries)
+          .insert(
+            EntriesCompanion.insert(
+              deckId: Value(deckId),
+              writing: 'kanji',
+              kanji: '猫',
+              reading: 'ねこ',
+              gloss: 'kucing',
+              createdAt: now,
+            ),
+          );
+      await decoys.savePool(
+        entryId: entryId,
+        answerFace: face,
+        lang: 'id',
+        decoys: const ['anjing', 'burung', 'ikan'],
+        status: DecoyPoolStatus.ready,
+        source: source,
+        promptVersion: '',
+        now: now,
+      );
+      return entryId;
+    }
+
+    Future<void> addJob(int entryId, DateTime? retryAt) async {
+      await decoys.enqueueJob(entryId, [Face.gloss]);
+      await decoys.updateJob(
+        id: (await decoys.jobFor(entryId))!.id,
+        faces: [Face.gloss],
+        status: 'failed',
+        attempts: 1,
+        nextRetryAt: retryAt,
+      );
+    }
+
+    test('is none without a waiting job', () async {
+      expect(await decoys.nextUpgradeRetryAt(), isNull);
+
+      await entryWithPool(DecoySources.fallback, Face.gloss);
+      await addJob(
+        await entryWithPool(DecoySources.fallback, Face.gloss),
+        null,
+      );
+
+      expect(await decoys.nextUpgradeRetryAt(), isNull);
+    });
+
+    test('is the earliest wait, even one already past', () async {
+      final past = DateTime(2026, 12, 11);
+      for (final (source, face, retryAt) in [
+        (DecoySources.fallback, Face.gloss, DateTime(2026, 12, 14)),
+        (DecoySources.fallback, Face.kanji, past),
+        (DecoySources.dictionary, Face.kanji, DateTime(2026, 12, 13)),
+      ]) {
+        await addJob(await entryWithPool(source, face), retryAt);
+      }
+
+      expect(await decoys.nextUpgradeRetryAt(), past);
+    });
+
+    test('ignores a job whose pools cannot be upgraded', () async {
+      for (final (source, face) in [
+        (DecoySources.llm, Face.gloss),
+        (DecoySources.manual, Face.kanji),
+        (DecoySources.dictionary, Face.gloss),
+        (DecoySources.fallback, Face.reading),
+      ]) {
+        await addJob(await entryWithPool(source, face), now);
+      }
+
+      expect(await decoys.nextUpgradeRetryAt(), isNull);
+    });
+
+    test("follows only an Entry's newest job", () async {
+      final entryId = await entryWithPool(DecoySources.fallback, Face.gloss);
+      await addJob(entryId, DateTime(2026, 12, 13));
+      await addJob(entryId, DateTime(2026, 12, 14));
+
+      expect(await decoys.nextUpgradeRetryAt(), DateTime(2026, 12, 14));
+
+      await addJob(entryId, null);
+
+      expect(await decoys.nextUpgradeRetryAt(), isNull);
+    });
+  });
+
   test('a source-guarded save never replaces another source', () async {
     final deck = await seedDeck(db);
     final entryId = await db
