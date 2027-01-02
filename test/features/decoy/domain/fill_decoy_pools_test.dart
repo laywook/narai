@@ -244,6 +244,35 @@ void main() {
     expect(gloss?.source, DecoySources.manual);
   });
 
+  test('regenerating three Entries loads the Deck once', () async {
+    final saved = [
+      for (final (kanji, reading, gloss) in const [
+        ('犬', 'いぬ', 'anjing'),
+        ('鳥', 'とり', 'burung'),
+        ('魚', 'さかな', 'ikan'),
+      ])
+        await add(
+          Entry(
+            id: 0,
+            kanji: kanji,
+            reading: reading,
+            gloss: gloss,
+            glossLanguage: GlossLanguage.id,
+          ),
+        ),
+    ];
+    final counting = _CountingDecoyRepository(db);
+
+    await FillDecoyPools(
+      decoys: counting,
+      readings: const _EmptyReadingSource(),
+    ).regenerateDeck(deckId, now);
+
+    expect(counting.deckLoads, 1);
+    final gloss = await decoys.poolFor(saved.first.id, Face.gloss);
+    expect(gloss?.decoys, ['burung', 'ikan']);
+  });
+
   Future<Entry> addWithDeckGlosses(List<String> manualDecoys) async {
     for (final (kanji, reading, gloss) in const [
       ('犬', 'いぬ', 'anjing'),
@@ -1338,6 +1367,18 @@ void main() {
     );
     expect(await db.select(db.reviewLogs).get(), hasLength(1));
   });
+}
+
+class _CountingDecoyRepository extends DriftDecoyRepository {
+  _CountingDecoyRepository(super.db);
+
+  int deckLoads = 0;
+
+  @override
+  Future<List<Entry>> entriesInDeck(int deckId) {
+    deckLoads++;
+    return super.entriesInDeck(deckId);
+  }
 }
 
 class _CountingReadingSource implements ReadingSource {

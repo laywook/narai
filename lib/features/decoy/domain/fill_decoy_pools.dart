@@ -34,6 +34,8 @@ class FillDecoyPools {
   ///
   /// The Decoys in [avoid], and those a regenerated pool holds, come back only
   /// when nothing else completes the pool.
+  ///
+  /// Meaning Decoys come from [deckEntries], or the Deck is loaded for them.
   Future<void> forEntry(
     Entry entry, {
     required int deckId,
@@ -44,6 +46,7 @@ class FillDecoyPools {
     bool replaceManual = false,
     List<String> avoid = const [],
     int? expectedGeneration,
+    List<Entry>? deckEntries,
   }) async {
     final at = now ?? DateTime.now();
     final generation = expectedGeneration ?? decoys.dataGeneration;
@@ -68,6 +71,7 @@ class FillDecoyPools {
           entryChanged: entryChanged,
           replaceManual: replaceManual,
           avoid: avoid,
+          deckEntries: deckEntries,
         );
         if (attempt.decoys.length < 3 &&
             !entryChanged &&
@@ -183,7 +187,8 @@ class FillDecoyPools {
   Future<bool> regenerateDeck(int deckId, DateTime now) async {
     final generation = decoys.dataGeneration;
     var complete = true;
-    for (final entry in await decoys.entriesInDeck(deckId)) {
+    final deckEntries = await decoys.entriesInDeck(deckId);
+    for (final entry in deckEntries) {
       if (decoys.dataGeneration != generation) return complete;
       await forEntry(
         entry,
@@ -191,6 +196,7 @@ class FillDecoyPools {
         now: now,
         regenerate: true,
         expectedGeneration: generation,
+        deckEntries: deckEntries,
       );
       for (final face in await decoys.answerFacesFor(entry.id)) {
         final pool = await decoys.poolFor(entry.id, face);
@@ -258,6 +264,7 @@ class FillDecoyPools {
     bool entryChanged = false,
     bool replaceManual = false,
     List<String> avoid = const [],
+    List<Entry>? deckEntries,
   }) async {
     final reported = pool == null
         ? const <String>[]
@@ -340,7 +347,7 @@ class FillDecoyPools {
         return attempt(items, source);
 
       case Face.gloss:
-        final others = await decoys.entriesInDeck(deckId);
+        final others = deckEntries ?? await decoys.entriesInDeck(deckId);
         // Glosses with more meanings than the answer are dropped below.
         final candidates = ordered(
           mostSensesFirst([
