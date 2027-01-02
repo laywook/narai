@@ -93,6 +93,22 @@ void main() {
     },
   );
 
+  test('a common Entry gets a ready kanji pool without an LLM', () async {
+    const entry = Entry(
+      id: 0,
+      kanji: '手紙',
+      reading: 'てがみ',
+      gloss: 'surat',
+      glossLanguage: GlossLanguage.id,
+    );
+    final saved = await add(entry);
+
+    final kanji = await decoys.poolFor(saved.id, Face.kanji);
+    expect(kanji?.status, DecoyPoolStatus.ready);
+    expect(kanji?.decoys, hasLength(3));
+    expect(kanji?.source, DecoySources.dictionary);
+  });
+
   test('kanji Decoys for 至る keep hiragana and reject 到る', () async {
     final directory = await Directory.systemTemp.createTemp('seikai_guard');
     addTearDown(() => directory.delete(recursive: true));
