@@ -94,7 +94,7 @@ void main() {
     () async {
       final transport = _FakeTransport([
         const LlmHttpResponse(200, '''
-        {"model":"gpt-4o-mini",
+        {"model":"gpt-6-luna",
          "choices":[{"message":{"content":"{\\"decoys\\":[]}"}}],
          "usage":{"prompt_tokens":120,"completion_tokens":30,
                   "prompt_tokens_details":{"cached_tokens":20}}}
@@ -109,7 +109,7 @@ void main() {
 
       expect(transport.url!.path, '/v1/chat/completions');
       expect(transport.headers!['authorization'], 'Bearer sk-test');
-      expect(transport.body!['model'], 'gpt-4o-mini');
+      expect(transport.body!['model'], 'gpt-6-luna');
       expect(transport.body!['max_completion_tokens'], 64);
       expect(transport.body, isNot(contains('max_tokens')));
       expect(transport.body, isNot(contains('temperature')));

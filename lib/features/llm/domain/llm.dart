@@ -16,11 +16,11 @@ enum LlmProviderType {
   openai(
     label: 'OpenAI',
     baseUrl: 'https://api.openai.com/v1',
-    defaultModel: 'gpt-4o-mini',
-    inputPerMillion: 0.15,
-    cachedPerMillion: 0.075,
-    outputPerMillion: 0.60,
-    maxOutputTokens: 16384,
+    defaultModel: 'gpt-6-luna',
+    inputPerMillion: 0.10,
+    cachedPerMillion: 0.01,
+    outputPerMillion: 0.50,
+    maxOutputTokens: 32000,
   ),
   anthropic(
     label: 'Anthropic',

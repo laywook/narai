@@ -59,6 +59,42 @@ void main() {
     expect((await repository.providers()).single.model, 'claude-haiku-5-5');
   });
 
+  for (final (type, saved, used) in [
+    (LlmProviderType.openai, 'gpt-4o-mini', 'gpt-6-luna'),
+    (LlmProviderType.openai, 'gpt-5', 'gpt-5'),
+    (LlmProviderType.custom, 'gpt-4o-mini', 'gpt-4o-mini'),
+  ]) {
+    test('a saved ${type.name} model $saved calls $used', () async {
+      await repository.saveProvider(
+        LlmProvider(type: type, label: type.label, defaultModel: saved),
+      );
+
+      expect((await repository.providers()).single.model, used);
+    });
+  }
+
+  for (final (type, used) in [
+    (LlmProviderType.openai, 'gpt-6-luna'),
+    (LlmProviderType.custom, 'gpt-4o-mini'),
+  ]) {
+    test('a ${type.name} route with gpt-4o-mini calls $used', () async {
+      final saved = await repository.saveProvider(
+        LlmProvider(type: type, label: type.label),
+      );
+      await repository.saveRoute(
+        LlmRoute(
+          task: LlmTask.verify,
+          providerId: saved.id!,
+          model: 'gpt-4o-mini',
+        ),
+      );
+
+      final route = (await repository.routes()).single;
+      final provider = (await repository.providers()).single;
+      expect(route.model ?? provider.model, used);
+    });
+  }
+
   test('consent is stored per provider and can be revoked', () async {
     final first = await repository.saveProvider(provider(label: 'First'));
     final second = await repository.saveProvider(provider(label: 'Second'));

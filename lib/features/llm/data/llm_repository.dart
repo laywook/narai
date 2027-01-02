@@ -63,10 +63,18 @@ class DriftLlmRepository implements LlmRepository {
   @override
   Future<List<LlmRoute>> routes() async {
     final rows = await db.select(db.llmRoutes).get();
+    final types = {
+      for (final row in await db.select(db.llmProviders).get())
+        row.id: row.type,
+    };
     return [
       for (final row in rows)
         if (LlmTask.values.asNameMap()[row.task] case final task?)
-          LlmRoute(task: task, providerId: row.providerId, model: row.model),
+          LlmRoute(
+            task: task,
+            providerId: row.providerId,
+            model: _currentModel(types[row.providerId], row.model),
+          ),
     ];
   }
 
@@ -164,18 +172,22 @@ class DriftLlmRepository implements LlmRepository {
     return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
+  /// Null, meaning "use the default", for a former default its provider has
+  /// retired.
+  static String? _currentModel(String? type, String? model) =>
+      switch ((type, model)) {
+        ('anthropic', 'claude-3-5-haiku-latest') ||
+        ('openai', 'gpt-4o-mini') => null,
+        _ => model,
+      };
+
   LlmProvider _toProvider(LlmProviderRow row) => LlmProvider(
     id: row.id,
     type:
         LlmProviderType.values.asNameMap()[row.type] ?? LlmProviderType.custom,
     label: row.label,
     baseUrl: row.baseUrl,
-    // Anthropic retired this former default; fall back to the current one.
-    defaultModel:
-        row.type == LlmProviderType.anthropic.name &&
-            row.defaultModel == 'claude-3-5-haiku-latest'
-        ? null
-        : row.defaultModel,
+    defaultModel: _currentModel(row.type, row.defaultModel),
     priority: row.priority,
     enabled: row.enabled,
     dailyTokenCap: row.dailyTokenCap,
