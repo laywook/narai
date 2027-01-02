@@ -353,6 +353,41 @@
           ]
         }
       ]
+    },
+    {
+      "id": "11",
+      "kanji": [
+        {
+          "common": true,
+          "text": "依存",
+          "tags": []
+        }
+      ],
+      "kana": [
+        {
+          "common": true,
+          "text": "いそん",
+          "tags": []
+        },
+        {
+          "common": true,
+          "text": "いぞん",
+          "tags": []
+        }
+      ],
+      "sense": [
+        {
+          "partOfSpeech": [
+            "n"
+          ],
+          "gloss": [
+            {
+              "lang": "eng",
+              "text": "dependence"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

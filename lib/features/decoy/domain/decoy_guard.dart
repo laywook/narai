@@ -24,10 +24,12 @@ class DecoyGuard {
   Future<Set<String>?> _otherReadings(Entry entry) async {
     try {
       final words = await readings.search(entry.kanji);
+      // Some kana words and spellings such as 行けない are only searchable
+      // words; Readings outside the JLPT list are only in the forms table.
       return {
-        for (final word in words)
-          if (word.reading != entry.reading) word.reading,
-      };
+        for (final word in words) word.reading,
+        ...await readings.readingsOf(entry.kanji),
+      }..remove(entry.reading);
     } on DictionaryNotReady {
       return null;
     }

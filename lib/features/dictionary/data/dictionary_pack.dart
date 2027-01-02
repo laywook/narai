@@ -64,6 +64,15 @@ class SqliteDictionarySource implements ReadingSource {
     ];
   }
 
+  @override
+  Future<List<String>> readingsOf(String spelling) async => [
+    for (final row in _db.select(
+      'SELECT reading FROM forms WHERE headword = ?',
+      [spelling.trim()],
+    ))
+      row['reading'] as String,
+  ];
+
   List<DictionaryWord> _query(String sql, List<Object?> parameters) {
     final query = (parameters.first as String).trim();
     if (query.isEmpty) return const [];

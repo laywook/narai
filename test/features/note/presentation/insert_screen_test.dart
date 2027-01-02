@@ -1259,6 +1259,9 @@ class FakeReadingSource implements ReadingSource {
 
   @override
   Future<List<DictionaryWord>> homophones(String reading) async => const [];
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async => const [];
 }
 
 class FailingReadingSource implements ReadingSource {
@@ -1271,6 +1274,9 @@ class FailingReadingSource implements ReadingSource {
   @override
   Future<List<DictionaryWord>> homophones(String reading) async =>
       throw StateError('unreadable');
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async => const [];
 }
 
 class NotReadyReadingSource implements ReadingSource {
@@ -1283,6 +1289,9 @@ class NotReadyReadingSource implements ReadingSource {
   @override
   Future<List<DictionaryWord>> homophones(String reading) async =>
       throw const DictionaryNotReady();
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async => const [];
 }
 
 class PendingReadingSource implements ReadingSource {
@@ -1318,6 +1327,9 @@ class PendingReadingSource implements ReadingSource {
 
   @override
   Future<List<DictionaryWord>> homophones(String reading) async => const [];
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async => const [];
 }
 
 class CountingReadingSource implements ReadingSource {
@@ -1331,6 +1343,9 @@ class CountingReadingSource implements ReadingSource {
 
   @override
   Future<List<DictionaryWord>> homophones(String reading) async => const [];
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async => const [];
 }
 
 class ManyReadingSource implements ReadingSource {
@@ -1354,4 +1369,7 @@ class ManyReadingSource implements ReadingSource {
 
   @override
   Future<List<DictionaryWord>> homophones(String reading) async => const [];
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async => const [];
 }

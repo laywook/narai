@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narai/core/database/database.dart';
@@ -11,6 +13,7 @@ import 'package:narai/features/note/domain/card.dart';
 import 'package:narai/features/note/domain/entry.dart';
 import 'package:narai/features/note/domain/face.dart';
 
+import '../../../support/fixture_dictionary.dart';
 import '../../../support/seed.dart';
 
 void main() {
@@ -173,6 +176,40 @@ void main() {
       expect(await decoys.poolFor(saved.id, Face.reading), isNull);
     },
   );
+
+  test(
+    'a typed Decoy cannot be a Reading only the forms table knows',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('seikai_guard');
+      addTearDown(() => directory.delete(recursive: true));
+      final source = await openFixtureDictionary(directory);
+      addTearDown(source.close);
+      final deck = await seedDeck(db);
+      const word = Entry(
+        id: 0,
+        kanji: '依存',
+        reading: 'いそん',
+        gloss: 'ketergantungan',
+        glossLanguage: GlossLanguage.id,
+      );
+      final saved = await entries.add(
+        deck.id,
+        word,
+        materialiseCards(word),
+        now,
+      );
+
+      final rejected = await EditDecoyPool(decoys, readings: source)(
+        entry: saved,
+        answerFace: Face.reading,
+        decoys: const ['いぞん', 'いそう', 'いそ'],
+        now: now,
+      );
+
+      expect(rejected, ['いぞん']);
+      expect(await decoys.poolFor(saved.id, Face.reading), isNull);
+    },
+  );
 }
 
 class _GuardDictionary implements ReadingSource {
@@ -196,4 +233,7 @@ class _GuardDictionary implements ReadingSource {
         ],
         _ => const [],
       };
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async => const [];
 }

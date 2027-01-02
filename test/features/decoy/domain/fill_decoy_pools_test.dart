@@ -155,6 +155,40 @@ void main() {
     expect(kanji.decoys, ['反央', '反暎']);
   });
 
+  test(
+    'the dictionary never offers a second Reading of the spelling',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('seikai_guard');
+      addTearDown(() => directory.delete(recursive: true));
+      final source = await openFixtureDictionary(directory);
+      addTearDown(source.close);
+      const entry = Entry(
+        id: 0,
+        kanji: '依存',
+        reading: 'いそん',
+        gloss: 'ketergantungan',
+        glossLanguage: GlossLanguage.id,
+      );
+      final saved = await entries.add(
+        deckId,
+        entry,
+        materialiseCards(entry),
+        now,
+      );
+      await FillDecoyPools(decoys: decoys, readings: source).forEntry(
+        saved,
+        deckId: deckId,
+        answerFaces: const {Face.reading},
+        now: now,
+      );
+
+      final reading = (await decoys.poolFor(saved.id, Face.reading))!;
+      expect(reading.status, DecoyPoolStatus.ready);
+      expect(reading.decoys, hasLength(3));
+      expect(reading.decoys, isNot(contains('いぞん')));
+    },
+  );
+
   test('manual meaning Decoys make a ready gloss pool', () async {
     const entry = Entry(
       id: 0,
@@ -1304,6 +1338,9 @@ class _CountingReadingSource implements ReadingSource {
     lookups++;
     return const [];
   }
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async => const [];
 }
 
 class _EmptyReadingSource implements ReadingSource {
@@ -1314,6 +1351,9 @@ class _EmptyReadingSource implements ReadingSource {
 
   @override
   Future<List<DictionaryWord>> homophones(String reading) async => const [];
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async => const [];
 }
 
 class _HomophoneReadingSource implements ReadingSource {
@@ -1326,6 +1366,9 @@ class _HomophoneReadingSource implements ReadingSource {
   Future<List<DictionaryWord>> homophones(String reading) async => const [
     DictionaryWord(headword: '描', reading: 'ねこ', partOfSpeech: ['n']),
   ];
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async => const [];
 }
 
 class _ItaruHomophoneReadingSource implements ReadingSource {
@@ -1338,6 +1381,9 @@ class _ItaruHomophoneReadingSource implements ReadingSource {
   Future<List<DictionaryWord>> homophones(String reading) async => const [
     DictionaryWord(headword: '到る', reading: 'いたる', partOfSpeech: ['v5r']),
   ];
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async => const [];
 }
 
 class _NotReadyReadingSource implements ReadingSource {
@@ -1350,6 +1396,9 @@ class _NotReadyReadingSource implements ReadingSource {
   @override
   Future<List<DictionaryWord>> homophones(String reading) async =>
       throw const DictionaryNotReady();
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async => const [];
 }
 
 class _FailingReadingSource implements ReadingSource {
@@ -1362,4 +1411,7 @@ class _FailingReadingSource implements ReadingSource {
   @override
   Future<List<DictionaryWord>> homophones(String reading) async =>
       throw StateError('unreadable');
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async => const [];
 }

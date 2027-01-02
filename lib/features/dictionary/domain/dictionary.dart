@@ -51,4 +51,8 @@ abstract interface class ReadingSource {
   /// Every normal spelling read as [reading] in full JMdict, used to reject
   /// kanji Decoys that would also be correct answers.
   Future<List<DictionaryWord>> homophones(String reading);
+
+  /// Every normal Reading of [spelling] in full JMdict, used to reject Reading
+  /// Decoys that would also be correct answers.
+  Future<List<String>> readingsOf(String spelling);
 }

@@ -175,6 +175,10 @@ class DictionaryService implements ReadingSource, DictionaryDownloads {
   Future<List<DictionaryWord>> homophones(String reading) async =>
       _requireSource().homophones(reading);
 
+  @override
+  Future<List<String>> readingsOf(String spelling) async =>
+      _requireSource().readingsOf(spelling);
+
   ReadingSource _requireSource() =>
       _source ?? (throw const DictionaryNotReady());
 

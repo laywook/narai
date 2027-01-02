@@ -75,6 +75,9 @@ class _NoReadings implements ReadingSource {
 
   @override
   Future<List<DictionaryWord>> homophones(String reading) async => const [];
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async => const [];
 }
 
 class _FixedClient implements LlmClient {

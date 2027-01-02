@@ -20,7 +20,7 @@ void main() {
       levels: const {5, 4},
       version: 'test',
     );
-    expect(count, 5);
+    expect(count, 6);
   });
 
   tearDown(() => directory.delete(recursive: true));

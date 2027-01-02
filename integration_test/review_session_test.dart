@@ -269,4 +269,7 @@ class _EmptyReadingSource implements ReadingSource {
 
   @override
   Future<List<DictionaryWord>> homophones(String reading) async => const [];
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async => const [];
 }
