@@ -698,6 +698,40 @@ void main() {
     expect(repo.lastSince, DateTime(2026, 12, 12));
   });
 
+  test('the default model over its daily dollar cap is skipped', () async {
+    final adapter = _FakeAdapter((_) async => _response);
+    const capped = LlmProvider(
+      id: 1,
+      type: LlmProviderType.deepseek,
+      label: 'Capped',
+      dailyCostCap: 1,
+      aiConsented: true,
+    );
+    final repo = repository(
+      providers: [capped],
+      usage: {
+        1: const [
+          LlmTaskUsage(
+            task: LlmTask.decoys,
+            usage: LlmTokenUsage(output: 1000000),
+          ),
+        ],
+      },
+    );
+
+    await expectLater(
+      service(repo, {1: adapter}).complete(request),
+      throwsA(
+        isA<LlmFailure>().having(
+          (failure) => failure.kind,
+          'kind',
+          LlmFailureKind.capped,
+        ),
+      ),
+    );
+    expect(adapter.requests, isEmpty);
+  });
+
   test('all providers at their daily cap raise a cap failure', () async {
     final repo = repository(
       providers: [_provider(1, tokenCap: 10), _provider(2, costCap: 0.0001)],

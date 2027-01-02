@@ -523,6 +523,106 @@ void main() {
     expect(find.textContaining('130 tokens'), findsOneWidget);
   });
 
+  const noDollarCap =
+      "This model's price is unknown, so there is no dollar cap. "
+      'Use the token cap.';
+  const uncheckedCap =
+      'The dollar cap cannot be checked for this model. '
+      'Set a daily token cap.';
+
+  testWidgets('a dollar cap is offered only for the default model', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(400, 1600)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpScreen(tester);
+    await tester.tap(find.byKey(const Key('llm.add')));
+    await tester.pumpAndSettle();
+
+    final costCap = find.byKey(const Key('llm.costCap'));
+    final model = find.byKey(const Key('llm.model'));
+    await tester.enterText(costCap, '1');
+    await tester.enterText(model, 'deepseek-pro');
+    await tester.pumpAndSettle();
+    expect(costCap, findsNothing);
+    expect(find.text(noDollarCap), findsOneWidget);
+
+    await tester.enterText(model, '');
+    await tester.pumpAndSettle();
+    expect(costCap, findsOneWidget);
+    expect(find.text(noDollarCap), findsNothing);
+
+    await tester.enterText(model, 'deepseek-pro');
+    await tester.tap(find.byKey(const Key('llm.save')));
+    await tester.pumpAndSettle();
+
+    final stored = (await repository.providers()).single;
+    expect(stored.defaultModel, 'deepseek-pro');
+    expect(stored.dailyCostCap, isNull);
+  });
+
+  for (final (name, model, routeModel) in [
+    ('another model', 'deepseek-pro', null),
+    ('a route to another model', null, 'deepseek-pro'),
+  ]) {
+    testWidgets('a saved dollar cap with $name warns and shows tokens only', (
+      tester,
+    ) async {
+      final saved = await repository.saveProvider(
+        LlmProvider(
+          type: LlmProviderType.deepseek,
+          label: 'Capped',
+          defaultModel: model,
+          dailyCostCap: 1,
+        ),
+      );
+      if (routeModel != null) {
+        await repository.saveRoute(
+          LlmRoute(
+            task: LlmTask.decoys,
+            providerId: saved.id!,
+            model: routeModel,
+          ),
+        );
+      }
+      await repository.recordUsage(
+        providerId: saved.id!,
+        task: LlmTask.decoys,
+        usage: const LlmTokenUsage(input: 100, output: 30),
+        at: DateTime.now(),
+      );
+
+      await pumpScreen(tester);
+
+      expect(find.text(uncheckedCap), findsOneWidget);
+      expect(find.text('130 tokens today'), findsOneWidget);
+      expect((await repository.providers()).single.dailyCostCap, 1);
+    });
+  }
+
+  testWidgets('the form says that saving removes an unchecked dollar cap', (
+    tester,
+  ) async {
+    await repository.saveProvider(
+      const LlmProvider(
+        type: LlmProviderType.deepseek,
+        label: 'Capped',
+        defaultModel: 'deepseek-pro',
+        dailyCostCap: 1,
+      ),
+    );
+    await pumpScreen(tester);
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Saving removes the dollar cap. Set a daily token cap.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('shows today usage, estimated spend and a reached cap', (
     tester,
   ) async {

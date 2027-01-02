@@ -1055,6 +1055,24 @@ abstract class AppLocalizations {
   /// **'Perkiraan dari harga model bawaan.'**
   String get providerCostCapHint;
 
+  /// No description provided for @providerNoCostCap.
+  ///
+  /// In id, this message translates to:
+  /// **'Harga model ini tidak diketahui, jadi tidak ada batas dolar. Gunakan batas token.'**
+  String get providerNoCostCap;
+
+  /// No description provided for @providerCostCapRemoved.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyimpan akan menghapus batas dolar. Atur batas token harian.'**
+  String get providerCostCapRemoved;
+
+  /// No description provided for @costCapUnchecked.
+  ///
+  /// In id, this message translates to:
+  /// **'Batas dolar tidak bisa diperiksa untuk model ini. Atur batas token harian.'**
+  String get costCapUnchecked;
+
   /// No description provided for @providerPriority.
   ///
   /// In id, this message translates to:

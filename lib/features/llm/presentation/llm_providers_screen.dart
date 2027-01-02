@@ -232,6 +232,15 @@ class _ProviderSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final id = provider.id;
+    // A route can send a task to this provider with another, unpriced model.
+    final routes = ref.watch(llmRoutesProvider).value ?? const <LlmRoute>[];
+    final priced =
+        provider.hasKnownPrice &&
+        routes.every(
+          (route) =>
+              route.providerId != id ||
+              provider.copyWith(defaultModel: route.model).hasKnownPrice,
+        );
     final usage = id == null
         ? const <LlmTaskUsage>[]
         : ref.watch(providerUsageProvider(id)).value;
@@ -293,9 +302,17 @@ class _ProviderSection extends ConsumerWidget {
               const SizedBox(height: 10),
               if (problem != null)
                 Text(problem, style: theme.textTheme.bodyLarge),
+              if (!priced && provider.dailyCostCap != null)
+                Text(
+                  l10n.costCapUnchecked,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
               if (usage != null)
                 _Usage(
                   provider: provider,
+                  priced: priced,
                   usage: usage,
                   // Next to the reason it is unused, a zero says nothing.
                   hideUnused: problem != null,
@@ -324,11 +341,13 @@ class _ProviderSection extends ConsumerWidget {
 class _Usage extends StatelessWidget {
   const _Usage({
     required this.provider,
+    required this.priced,
     required this.usage,
     required this.hideUnused,
   });
 
   final LlmProvider provider;
+  final bool priced;
   final List<LlmTaskUsage> usage;
   final bool hideUnused;
 
@@ -360,8 +379,7 @@ class _Usage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          // A custom model's price is unknown.
-          cost == 0
+          !priced || cost == 0
               ? l10n.usageTokensToday(total)
               : cost < 0.01
               ? l10n.usageTodayUnder(total, dollars.format(0.01))

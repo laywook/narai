@@ -101,8 +101,12 @@ class _LlmProviderFormScreenState extends ConsumerState<LlmProviderFormScreen> {
     super.dispose();
   }
 
-  /// A custom provider's price is unknown, so a dollar cap would never trigger.
-  bool get _hasCostCap => _type != LlmProviderType.custom;
+  /// A dollar cap is only as good as the price it is counted with.
+  bool get _hasCostCap => LlmProvider(
+    type: _type,
+    label: '',
+    defaultModel: _model.text,
+  ).hasKnownPrice;
 
   bool get _insecureBaseUrl =>
       _type == LlmProviderType.custom && !isSafeEndpoint(_baseUrl.text);
@@ -345,6 +349,7 @@ class _LlmProviderFormScreenState extends ConsumerState<LlmProviderFormScreen> {
             TextField(
               key: _modelField,
               controller: _model,
+              onChanged: (_) => setState(() {}),
               decoration: InputDecoration(labelText: l10n.providerModel),
             ),
             const SizedBox(height: 16),
@@ -369,6 +374,12 @@ class _LlmProviderFormScreenState extends ConsumerState<LlmProviderFormScreen> {
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: l10n.providerDailyTokenCap,
+                helperText: _hasCostCap
+                    ? null
+                    : _editing?.dailyCostCap != null
+                    ? l10n.providerCostCapRemoved
+                    : l10n.providerNoCostCap,
+                helperMaxLines: 3,
               ),
             ),
             if (_hasCostCap) ...[

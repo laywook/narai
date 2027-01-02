@@ -124,6 +124,10 @@ class LlmProvider {
     return type.defaultModel;
   }
 
+  /// Only a built-in type's default model has a known price.
+  bool get hasKnownPrice =>
+      type != LlmProviderType.custom && model == type.defaultModel;
+
   /// Whether today's [usage] has reached either optional daily cap.
   bool isOverCap(LlmTokenUsage usage) {
     final tokenCap = dailyTokenCap;

@@ -548,6 +548,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get providerCostCapHint => 'Perkiraan dari harga model bawaan.';
 
   @override
+  String get providerNoCostCap =>
+      'Harga model ini tidak diketahui, jadi tidak ada batas dolar. Gunakan batas token.';
+
+  @override
+  String get providerCostCapRemoved =>
+      'Menyimpan akan menghapus batas dolar. Atur batas token harian.';
+
+  @override
+  String get costCapUnchecked =>
+      'Batas dolar tidak bisa diperiksa untuk model ini. Atur batas token harian.';
+
+  @override
   String get providerPriority => 'Prioritas (kecil lebih dulu)';
 
   @override

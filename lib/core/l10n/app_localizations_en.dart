@@ -566,6 +566,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Estimated from the default model\'s price.';
 
   @override
+  String get providerNoCostCap =>
+      'This model\'s price is unknown, so there is no dollar cap. Use the token cap.';
+
+  @override
+  String get providerCostCapRemoved =>
+      'Saving removes the dollar cap. Set a daily token cap.';
+
+  @override
+  String get costCapUnchecked =>
+      'The dollar cap cannot be checked for this model. Set a daily token cap.';
+
+  @override
   String get providerPriority => 'Priority (lower first)';
 
   @override
