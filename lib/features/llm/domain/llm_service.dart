@@ -109,9 +109,15 @@ class LlmService implements LlmClient, LlmConnectionTester {
               (route != null && route.providerId == id ? route.model : null) ??
               current.model;
           final adapter = adapterFor(current, apiKey);
+          // Other OpenAI models, such as gpt-4o, reject more than 16,384.
+          final outputLimit =
+              current.type == LlmProviderType.openai &&
+                  model != current.type.defaultModel
+              ? 16384
+              : current.type.maxOutputTokens;
           final effective = request.copyWith(
             model: model,
-            maxTokens: min(request.maxTokens, current.type.maxOutputTokens),
+            maxTokens: min(request.maxTokens, outputLimit),
           );
 
           try {

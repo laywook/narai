@@ -189,7 +189,6 @@ void main() {
         id: 1,
         type: type,
         label: type.name,
-        defaultModel: 'model',
         aiConsented: true,
       );
       await service(repository(providers: [provider]), {1: adapter}).complete(
@@ -198,6 +197,34 @@ void main() {
       expect(adapter.requests.single.maxTokens, type.maxOutputTokens);
     }
   });
+
+  for (final (name, type, model, routeModel, cap) in [
+    ('the default OpenAI model', LlmProviderType.openai, null, null, 32000),
+    ('another OpenAI model', LlmProviderType.openai, 'gpt-4o', null, 16384),
+    ('a route to another model', LlmProviderType.openai, null, 'gpt-4o', 16384),
+    ('another DeepSeek model', LlmProviderType.deepseek, 'other', null, 32000),
+  ]) {
+    test('a large request to $name is capped at $cap', () async {
+      final adapter = _FakeAdapter((_) async => _response);
+      final provider = LlmProvider(
+        id: 1,
+        type: type,
+        label: type.name,
+        defaultModel: model,
+        aiConsented: true,
+      );
+      final routes = [
+        if (routeModel != null)
+          LlmRoute(task: LlmTask.decoys, providerId: 1, model: routeModel),
+      ];
+      await service(repository(providers: [provider], routes: routes), {
+        1: adapter,
+      }).complete(
+        const LlmRequest(task: LlmTask.decoys, prompt: 'x', maxTokens: 1000000),
+      );
+      expect(adapter.requests.single.maxTokens, cap);
+    });
+  }
 
   for (final kind in [
     LlmFailureKind.auth,
