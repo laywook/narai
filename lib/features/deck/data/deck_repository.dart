@@ -169,9 +169,13 @@ class DriftDeckRepository implements DeckRepository {
           ...?job?.faces,
           for (final direction in missing) direction.answer,
         };
+        // A new question type must not end the wait a failure set.
+        final waiting = job != null && job.attempts > 0;
         final pending = [
           for (final face in faces)
-            if ((await decoys.poolFor(entryId, face))?.isReady != true) face,
+            if (waiting && job.faces.contains(face) ||
+                (await decoys.poolFor(entryId, face))?.isReady != true)
+              face,
         ];
         if (pending.isEmpty) continue;
         if (job == null) {
@@ -180,8 +184,9 @@ class DriftDeckRepository implements DeckRepository {
           await decoys.updateJob(
             id: job.id,
             faces: pending,
-            status: 'pending',
-            attempts: 0,
+            status: waiting ? job.status : 'pending',
+            attempts: job.attempts,
+            nextRetryAt: job.nextRetryAt,
           );
         }
       }

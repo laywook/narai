@@ -5,7 +5,8 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narai/core/database/database.dart';
-import 'package:narai/features/deck/domain/gloss_language.dart';
+import 'package:narai/features/deck/data/deck_repository.dart';
+import 'package:narai/features/deck/domain/deck.dart';
 import 'package:narai/features/decoy/data/decoy_repository.dart';
 import 'package:narai/features/decoy/domain/decoy_pool.dart';
 import 'package:narai/features/decoy/domain/decoy_validator.dart';
@@ -78,6 +79,18 @@ class _NoReadings implements ReadingSource {
 
   @override
   Future<List<String>> readingsOf(String spelling) async => const [];
+}
+
+class _NoDictionary extends _NoReadings {
+  const _NoDictionary();
+
+  @override
+  Future<List<String>> readingsOf(String spelling) async =>
+      throw const DictionaryNotReady();
+
+  @override
+  Future<List<DictionaryWord>> homophones(String reading) async =>
+      throw const DictionaryNotReady();
 }
 
 class _FixedClient implements LlmClient {
@@ -1229,6 +1242,206 @@ void main() {
 
     expect(client.requests, hasLength(7));
     expect((await decoys.jobFor(entry.id))?.attempts, 7);
+  });
+
+  group('a failed Answer Face keeps its retry wait', () {
+    late _BatchClient client;
+    late FillDecoyPools fill;
+    late UpgradeDecoyPools upgrade;
+
+    setUp(() {
+      client = _BatchClient(
+        failure: const LlmFailure(LlmFailureKind.network, 'down'),
+      );
+      fill = FillDecoyPools(decoys: decoys, readings: const _NoReadings());
+      upgrade = UpgradeDecoyPools(
+        decoys: decoys,
+        llm: client,
+        readings: const _NoReadings(),
+      );
+    });
+
+    /// Three more Entries make the meaning pool usable without the LLM.
+    Future<void> addOthers() async {
+      await addEntry('犬', 'いぬ', 'anjing');
+      await addEntry('鳥', 'とり', 'burung');
+      await addEntry('魚', 'さかな', 'ikan');
+    }
+
+    /// Fills an Entry offline, then lets the upgrade of [face] fail.
+    Future<Entry> addWaiting({
+      Face face = Face.gloss,
+      bool usable = false,
+    }) async {
+      final entry = await addEntry('猫', 'ねこ', 'kucing');
+      if (usable) await addOthers();
+      // A typed pool is never upgraded, so only [face] can fail.
+      await savePool(
+        entry,
+        face == Face.gloss ? Face.kanji : Face.gloss,
+        source: DecoySources.manual,
+        items: const ['satu', 'dua', 'tiga'],
+        status: DecoyPoolStatus.ready,
+      );
+      await fill.forEntry(entry, deckId: deckId, now: now);
+      await upgrade.run(now);
+      expect(client.requests, hasLength(1));
+      return entry;
+    }
+
+    /// How many requests asked about [entry].
+    int asked(Entry entry) => client.requests
+        .where(
+          (request) =>
+              (jsonDecode(request.prompt) as Map).containsKey('${entry.id}'),
+        )
+        .length;
+
+    Future<void> report(Entry entry, Face face) async {
+      final pool = (await decoys.poolFor(entry.id, face))!;
+      await fill.reportBad(
+        entry: entry,
+        deckId: deckId,
+        answerFace: face,
+        item: pool.decoys.firstOrNull ?? 'anjing',
+        now: now,
+      );
+    }
+
+    /// What an edit does with the Answer Faces it changed.
+    Future<void> edit(Entry entry, Set<Face> changed) => fill.forEntry(
+      entry,
+      deckId: deckId,
+      answerFaces: changed,
+      now: now,
+      regenerate: true,
+      entryChanged: true,
+    );
+
+    Future<void> expectWaiting(Entry entry, Face face) async {
+      await upgrade.run(now);
+      expect(asked(entry), 1);
+      final job = (await decoys.jobFor(entry.id))!;
+      expect(job.faces, contains(face));
+      expect(job.attempts, 1);
+      expect(job.nextRetryAt?.toUtc(), now.add(const Duration(minutes: 1)));
+    }
+
+    Future<void> expectRetried(Entry entry) async {
+      await upgrade.run(now);
+      expect(asked(entry), greaterThan(1));
+    }
+
+    for (final usable in [false, true]) {
+      final pool = usable ? 'a usable' : 'a pending';
+
+      test('when another pool is reported, with $pool meaning pool', () async {
+        final entry = await addWaiting(usable: usable);
+        await report(entry, Face.reading);
+        await expectWaiting(entry, Face.gloss);
+      });
+
+      test('but not when its own is, with $pool meaning pool', () async {
+        final entry = await addWaiting(usable: usable);
+        await report(entry, Face.gloss);
+        await expectRetried(entry);
+      });
+
+      test(
+        'but not when an edit changes it, with $pool meaning pool',
+        () async {
+          final entry = await addWaiting(usable: usable);
+          await edit(entry, {Face.gloss});
+          await expectRetried(entry);
+        },
+      );
+    }
+
+    test('when a reported Reading pool is short too', () async {
+      fill = FillDecoyPools(decoys: decoys, readings: const _NoDictionary());
+      final entry = await addWaiting();
+      await report(entry, Face.reading);
+      await expectWaiting(entry, Face.gloss);
+    });
+
+    test('when an edit changes another Answer Face', () async {
+      final entry = await addWaiting(face: Face.kanji);
+      await edit(entry, {Face.gloss});
+      await expectWaiting(entry, Face.kanji);
+    });
+
+    test('but not when a pool, an Entry or a Deck is regenerated', () async {
+      for (final regenerate in <Future<void> Function(Entry)>[
+        (entry) => fill.forEntry(
+          entry,
+          deckId: deckId,
+          answerFaces: {Face.reading},
+          now: now,
+          regenerate: true,
+        ),
+        (entry) =>
+            fill.forEntry(entry, deckId: deckId, now: now, regenerate: true),
+        (_) => fill.regenerateDeck(deckId, now),
+      ]) {
+        client.requests.clear();
+        final entry = await addWaiting(usable: true);
+        await regenerate(entry);
+        await expectRetried(entry);
+        await entries.delete(entry.id);
+      }
+    });
+
+    for (final usable in [false, true]) {
+      final pool = usable ? 'a usable' : 'a pending';
+
+      test(
+        'when a question type is turned on, with $pool meaning pool',
+        () async {
+          const word = Entry(
+            id: 0,
+            kanji: '猫',
+            reading: 'ねこ',
+            gloss: 'kucing',
+            glossLanguage: GlossLanguage.id,
+            partOfSpeech: ['n'],
+          );
+          final entry = await entries.add(deckId, word, const [
+            CardDirection(Face.kanji, Face.gloss),
+          ], now);
+          if (usable) await addOthers();
+          await fill.forEntry(entry, deckId: deckId, now: now);
+          await upgrade.run(now);
+          expect(client.requests, hasLength(1));
+
+          await DriftDeckRepository(db)
+              .saveEnabledDirections(deckId, {...allCardDirections}, now);
+          await fill.fillDeck(deckId, now);
+
+          await expectWaiting(entry, Face.gloss);
+          for (final face in [Face.kanji, Face.reading]) {
+            final added = await decoys.poolFor(entry.id, face);
+            expect(added?.status, DecoyPoolStatus.ready, reason: face.name);
+          }
+        },
+      );
+    }
+
+    test('and keeps growing when a due retry fills the pool offline', () async {
+      final entry = await addWaiting();
+      await addOthers();
+      final later = now.add(const Duration(hours: 1));
+
+      await fill.retryDue(later);
+      expect(
+        (await decoys.poolFor(entry.id, Face.gloss))?.decoys,
+        hasLength(3),
+      );
+      await upgrade.run(later);
+
+      final job = (await decoys.jobFor(entry.id))!;
+      expect(job.attempts, 2);
+      expect(job.nextRetryAt?.toUtc(), later.add(const Duration(minutes: 2)));
+    });
   });
 
   test('never upgrades manual kanji pools', () async {

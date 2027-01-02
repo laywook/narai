@@ -120,6 +120,9 @@ class FillDecoyPools {
       faces: faces,
       attempted: attempted,
       failed: failed,
+      // An edit regenerates too, but only for the Answer Faces it changed.
+      regenerated: regenerate && !entryChanged,
+      changed: entryChanged ? faces : const {},
       expectedGeneration: generation,
     );
   }
@@ -127,6 +130,25 @@ class FillDecoyPools {
   /// Re-runs a job that failed or is due after backoff. Best effort: startup
   /// must not fail because a pool retry did.
   Future<void> retryDue(DateTime now) => _retry(now);
+
+  /// Fills the unfinished pools in [deckId], waiting jobs included: the Cards
+  /// of a new question type stay hidden until their pools are ready.
+  Future<void> fillDeck(int deckId, DateTime now) async {
+    final generation = decoys.dataGeneration;
+    for (final entry in await decoys.entriesInDeck(deckId)) {
+      if (decoys.dataGeneration != generation) return;
+      try {
+        await forEntry(
+          entry,
+          deckId: deckId,
+          now: now,
+          expectedGeneration: generation,
+        );
+      } catch (_) {
+        // One Entry must not keep the others' Cards hidden.
+      }
+    }
+  }
 
   /// Retries only the unfinished meaning pools in [deckId]: the ones a new
   /// Entry's Gloss can complete.
@@ -209,10 +231,22 @@ class FillDecoyPools {
         promptVersion: promptVersion,
         now: at,
       );
-      await _updateJob(entry.id, at, faces: {answerFace}, failed: true);
+      await _updateJob(
+        entry.id,
+        at,
+        faces: {answerFace},
+        changed: {answerFace},
+        failed: true,
+      );
       rethrow;
     }
-    await _updateJob(entry.id, at, faces: {answerFace}, failed: false);
+    await _updateJob(
+      entry.id,
+      at,
+      faces: {answerFace},
+      changed: {answerFace},
+      failed: false,
+    );
   }
 
   Future<_Attempt> _attempt(
@@ -351,12 +385,16 @@ class FillDecoyPools {
     expectedGeneration: expectedGeneration,
   );
 
+  /// A waiting job keeps its retry time, attempts and Answer Faces unless the
+  /// Deck, Entry or pool was [regenerated], or one of its faces is [changed].
   Future<void> _updateJob(
     int entryId,
     DateTime now, {
     required Set<Face> faces,
     required bool failed,
     bool attempted = true,
+    bool regenerated = false,
+    Set<Face> changed = const {},
     int? expectedGeneration,
   }) async {
     if (expectedGeneration != null &&
@@ -370,12 +408,12 @@ class FillDecoyPools {
     }
     final tracked = {...(job?.faces ?? const <Face>[]), ...faces};
     final pending = <Face>[];
-    var upgradeable = false;
+    final upgradeable = <Face>{};
     for (final face in tracked) {
       final pool = await decoys.poolFor(entryId, face);
       if (pool?.isReady != true) pending.add(face);
       if (pool != null && DecoySources.isUpgradeable(pool.source, face)) {
-        upgradeable = true;
+        upgradeable.add(face);
       }
     }
     if (expectedGeneration != null &&
@@ -394,8 +432,25 @@ class FillDecoyPools {
     }
     // Nothing was filled here, so the job is backing off after a failed LLM
     // upgrade. Resetting it would pay for the same failure at every app start.
-    if (!attempted && job.attempts > 0 && (pending.isNotEmpty || upgradeable)) {
+    if (!attempted &&
+        job.attempts > 0 &&
+        (pending.isNotEmpty || upgradeable.isNotEmpty)) {
       return;
+    }
+    final waiting =
+        job.attempts > 0 &&
+        !regenerated &&
+        // A Reading never goes to the AI, so its pool is never what waits for it.
+        !job.faces.any(
+          (face) => face != Face.reading && changed.contains(face),
+        );
+    if (waiting) {
+      // A usable pool still waits for its upgrade.
+      pending.addAll(
+        job.faces.where(
+          (face) => upgradeable.contains(face) && !pending.contains(face),
+        ),
+      );
     }
     if (pending.isEmpty) {
       await decoys.updateJob(
@@ -414,7 +469,9 @@ class FillDecoyPools {
       faces: pending,
       status: failed ? generationRetryStatus(attempts) : 'pending',
       attempts: attempts,
-      nextRetryAt: failed ? now.add(generationRetryDelay(attempts)) : null,
+      nextRetryAt: failed
+          ? now.add(generationRetryDelay(attempts))
+          : (waiting ? job.nextRetryAt : null),
       expectedGeneration: expectedGeneration,
     );
   }

@@ -45,11 +45,11 @@ class _DeckSettingsScreenState extends ConsumerState<DeckSettingsScreen> {
           .saveEnabledDirections(widget.deck.id, _directions, now);
       if (addedCards > 0) {
         // The new Cards stay out of review until their Decoys are ready. Their
-        // jobs are saved, so a failure here is retried on the next launch.
+        // jobs are saved, so a failure here is retried later.
         final upgrade = ref.read(upgradeDecoyPoolsProvider);
         await ref
             .read(fillDecoyPoolsProvider)
-            ?.retryDue(now)
+            ?.fillDeck(widget.deck.id, now)
             .catchError((_) {});
         if (upgrade != null) unawaited(upgrade.run(now));
       }
