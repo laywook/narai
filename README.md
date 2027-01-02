@@ -13,10 +13,19 @@ yourself. Made for Indonesian speakers, with English supported too.
 (Android 11 or later). On first launch, choose a language and a dictionary to
 download, about 25 MB.
 
+On the release page, try the file ending in `-arm64.apk` first: it is a smaller
+download for most phones. If it does not install or does not open, download the
+`.apk` file without `-arm64` instead. Do not uninstall Narai first, because that
+deletes your decks. If a release has only one APK, take that one.
+
 **Bahasa Indonesia:** Narai adalah aplikasi kartu kosakata bahasa Jepang untuk
 penutur bahasa Indonesia. Tambahkan kata, lalu jawab soal pilihan ganda;
 aplikasi menilai jawaban dan menjadwalkan ulasan berikutnya. Ulasan bisa
-dilakukan offline, tanpa akun dan tanpa iklan. Unduh APK dari tautan di atas.
+dilakukan offline, tanpa akun dan tanpa iklan. Unduh APK dari tautan di atas:
+coba dulu berkas yang berakhiran `-arm64.apk`, yang unduhannya lebih kecil dan
+cocok untuk kebanyakan ponsel. Kalau tidak bisa dipasang atau tidak bisa dibuka,
+unduh berkas `.apk` yang tanpa `-arm64`. Jangan hapus Narai dulu, karena dek
+Anda ikut terhapus. Kalau rilisnya hanya punya satu APK, ambil berkas itu.
 
 ## Features
 
@@ -83,6 +92,44 @@ password: without them no published install can be updated.
 
 Version 0.1.0 was signed with a debug key, so its users must export a backup,
 uninstall, install the new version and import the backup.
+
+## Build the release APKs
+
+Each release has two APKs: a small one with arm64 code only, and the full one,
+which old 32-bit phones need. Build both from the same commit, without changing
+the version in `pubspec.yaml` in between, and on the same machine with the same
+`android/key.properties`, so they share a version code and a signing key. Both
+builds write `build/app/outputs/flutter-apk/app-release.apk`, so rename the
+first file before building the second:
+
+```sh
+flutter build apk --target-platform android-arm64
+mv build/app/outputs/flutter-apk/app-release.apk narai-<version>-arm64.apk
+flutter build apk
+mv build/app/outputs/flutter-apk/app-release.apk narai-<version>.apk
+```
+
+Do not use `--split-per-abi`: it raises the version code by 1,000 or more, so a
+user of such an APK could not go back to a normal one later.
+
+Check the small APK before publishing it. This must print some lines, all
+starting with `lib/arm64-v8a/`:
+
+```sh
+unzip -Z1 narai-<version>-arm64.apk 'lib/*'
+```
+
+`--target-platform` limits only Flutter's own code, so `android/app/build.gradle.kts`
+leaves out what Android libraries such as Sentry's add for other processors. If
+any other line shows, do not publish the small file: a 32-bit phone could install
+it and then fail to open it.
+
+Attach both APKs to the release, along with the
+[dictionary manifests](#build-the-dictionary-pack), and list both under `Files`
+in the release notes:
+
+- `narai-<version>-arm64.apk`: for most phones (Android 11 or later).
+- `narai-<version>.apk`: for all phones, including old 32-bit ones.
 
 ## Test the dictionary download on a device
 

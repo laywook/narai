@@ -39,6 +39,12 @@ android {
         versionName = flutter.versionName
     }
 
+    // Flutter keeps every processor's libraries from Android dependencies, so a
+    // 32-bit phone could install the arm64 APK and then fail to open it.
+    if (project.findProperty("target-platform") == "android-arm64") {
+        packaging.jniLibs.excludes += listOf("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**")
+    }
+
     signingConfigs {
         if (keystorePropertiesFile.exists()) {
             create("release") {
